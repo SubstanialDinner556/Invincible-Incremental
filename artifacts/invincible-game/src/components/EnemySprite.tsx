@@ -1,6 +1,6 @@
-import type { HairStyle, HairSides, BodyType } from "@/types/game";
+import type { HairStyle, HairSides } from "@/types/game";
 
-// ─── ENEMY SPRITE ─────────────────────────────────────────────────────────────
+// ─── ENEMY SPRITES ────────────────────────────────────────────────────────────
 
 interface EnemySpriteProps {
   type: string;
@@ -11,66 +11,21 @@ interface EnemySpriteProps {
   hairTone?: string;
 }
 
-// Shared Viltrumite white outfit + gray waist cloth
-function ViltrumiteBody({ skin, hair }: { skin: string; hair: string }) {
-  const WHITE = "#f0f0f0";
-  const WHITE_SHADE = "#d8dfe2";
-  const SASH = "#8c9fa6";
+// Shared gray waist cloth for Viltrumite types
+function ViltrumiteCloth() {
+  const SASH      = "#8c9fa6";
   const SASH_DARK = "#6b7d83";
-
   return (
     <>
-      {/* Short hair */}
-      <rect x="13" y="3" width="6" height="2" fill={hair}/>
-      <rect x="11" y="5" width="10" height="2" fill={hair}/>
-      <rect x="10" y="7" width="12" height="1" fill={hair}/>
-      <rect x="10" y="7" width="1" height="4" fill={hair}/>
-      <rect x="21" y="7" width="1" height="4" fill={hair}/>
-      {/* Face */}
-      <rect x="10" y="7" width="12" height="8" fill={skin}/>
-      {/* Ears — medium size */}
-      <rect x="8" y="10" width="2" height="3" fill={skin}/>
-      <rect x="22" y="10" width="2" height="3" fill={skin}/>
-      {/* Eyes */}
-      <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
-      <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
-      <rect x="12" y="11" width="2" height="1" fill="#74b9ff"/>
-      <rect x="19" y="11" width="2" height="1" fill="#74b9ff"/>
-      {/* Frown/Stern mouth */}
-      <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
-      {/* Neck */}
-      <rect x="14" y="15" width="4" height="2" fill={skin}/>
-      {/* Shoulders — wide white */}
-      <rect x="8" y="16" width="16" height="2" fill={WHITE}/>
-      {/* Chest */}
-      <rect x="10" y="18" width="12" height="4" fill={WHITE}/>
-      {/* Gray suit seam lines */}
-      <rect x="15" y="18" width="2" height="3" fill={WHITE_SHADE}/>
-      <rect x="8" y="16" width="16" height="1" fill={WHITE_SHADE}/>
       {/* Gray waistband */}
       <rect x="9" y="22" width="14" height="2" fill={SASH}/>
-      {/* Gray front cloth / waist skirt panel */}
+      {/* Front cloth panel */}
       <rect x="12" y="24" width="8" height="5" fill={SASH}/>
       {/* Center fold line */}
       <rect x="15" y="24" width="2" height="4" fill={SASH_DARK}/>
-      {/* Side cloth tabs at waist */}
-      <rect x="9" y="22" width="3" height="3" fill={SASH_DARK}/>
+      {/* Side tabs */}
+      <rect x="9"  y="22" width="3" height="3" fill={SASH_DARK}/>
       <rect x="20" y="22" width="3" height="3" fill={SASH_DARK}/>
-      {/* Arms — white */}
-      <rect x="7" y="17" width="2" height="7" fill={WHITE}/>
-      <rect x="23" y="17" width="2" height="7" fill={WHITE}/>
-      {/* Forearms with skin gap */}
-      <rect x="5" y="18" width="2" height="6" fill={WHITE}/>
-      <rect x="25" y="18" width="2" height="6" fill={WHITE}/>
-      {/* Hands/fists */}
-      <rect x="5" y="24" width="3" height="2" fill={skin}/>
-      <rect x="24" y="24" width="3" height="2" fill={skin}/>
-      {/* Legs — white */}
-      <rect x="10" y="29" width="4" height="3" fill={WHITE}/>
-      <rect x="18" y="29" width="4" height="3" fill={WHITE}/>
-      {/* Boot cuffs */}
-      <rect x="10" y="31" width="4" height="1" fill={WHITE_SHADE}/>
-      <rect x="18" y="31" width="4" height="1" fill={WHITE_SHADE}/>
     </>
   );
 }
@@ -141,265 +96,273 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
     );
   }
 
-  // ── All Viltrumite types ──────────────────────────────────────────────────
+  // ── Viltrumite types: white suit + gray cloth + randomized skin/hair ─────────
   const skin = skinTone ?? "#e8d5b7";
   const hair = hairTone ?? "#1a1a2e";
+  const WHITE      = "#f0f0f0";
+  const WHITE_LINE = "#d8dfe2";
 
   if (type === "Rogue Viltrumite") {
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
-        <ViltrumiteBody skin={skin} hair={hair}/>
+        {/* Hair */}
+        <rect x="13" y="3" width="6" height="2" fill={hair}/>
+        <rect x="11" y="5" width="10" height="2" fill={hair}/>
+        <rect x="10" y="7" width="12" height="1" fill={hair}/>
+        <rect x="10" y="7" width="1" height="4" fill={hair}/>
+        <rect x="21" y="7" width="1" height="4" fill={hair}/>
+        {/* Face */}
+        <rect x="10" y="7" width="12" height="8" fill={skin}/>
+        <rect x="8"  y="10" width="2" height="3" fill={skin}/>
+        <rect x="22" y="10" width="2" height="3" fill={skin}/>
+        {/* Eyes */}
+        <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
+        <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
+        <rect x="12" y="11" width="2" height="1" fill="#74b9ff"/>
+        <rect x="19" y="11" width="2" height="1" fill="#74b9ff"/>
+        {/* Mouth */}
+        <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+        {/* Neck */}
+        <rect x="14" y="15" width="4" height="2" fill={skin}/>
+        {/* White suit body */}
+        <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
+        <rect x="10" y="17" width="12" height="1" fill={WHITE_LINE}/>
+        {/* Center seam */}
+        <rect x="15" y="18" width="2" height="4" fill={WHITE_LINE}/>
+        {/* Waist cloth */}
+        <ViltrumiteCloth/>
+        {/* Arms — single clean column each side */}
+        <rect x="8" y="17" width="2" height="7" fill={WHITE}/>
+        <rect x="22" y="17" width="2" height="7" fill={WHITE}/>
+        {/* Hands */}
+        <rect x="8" y="23" width="2" height="2" fill={skin}/>
+        <rect x="22" y="23" width="2" height="2" fill={skin}/>
+        {/* Legs */}
+        <rect x="10" y="29" width="4" height="3" fill={WHITE}/>
+        <rect x="18" y="29" width="4" height="3" fill={WHITE}/>
       </svg>
     );
   }
 
   if (type === "Battle-Hardened Viltrumite") {
-    // Has mohawk hair + purple armor plates over the white suit
     const ARM = "#7d3c98";
-    const ARM_LIGHT = "#9b59b6";
-    const moHair = hair;
+    const ARM_L = "#9b59b6";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
-        <ViltrumiteBody skin={skin} hair={moHair}/>
-        {/* Override hair with mohawk */}
-        <rect x="15" y="1" width="2" height="4" fill={moHair}/>
-        <rect x="14" y="3" width="4" height="3" fill={moHair}/>
-        <rect x="13" y="5" width="6" height="2" fill={moHair}/>
-        {/* Battle scar */}
+        {/* Mohawk */}
+        <rect x="15" y="1" width="2" height="4" fill={hair}/>
+        <rect x="14" y="4" width="4" height="2" fill={hair}/>
+        <rect x="13" y="6" width="6" height="2" fill={hair}/>
+        <rect x="10" y="7" width="2" height="2" fill={hair}/>
+        <rect x="20" y="7" width="2" height="2" fill={hair}/>
+        {/* Face */}
+        <rect x="10" y="7" width="12" height="8" fill={skin}/>
+        <rect x="8"  y="10" width="2" height="3" fill={skin}/>
+        <rect x="22" y="10" width="2" height="3" fill={skin}/>
+        {/* Scar */}
         <rect x="13" y="9" width="1" height="4" fill="#c0392b"/>
-        {/* Purple shoulder pauldrons */}
-        <rect x="6" y="16" width="3" height="5" fill={ARM}/>
-        <rect x="23" y="16" width="3" height="5" fill={ARM}/>
-        <rect x="4" y="15" width="3" height="4" fill={ARM_LIGHT}/>
-        <rect x="25" y="15" width="3" height="4" fill={ARM_LIGHT}/>
-        {/* Chest armor band */}
-        <rect x="10" y="18" width="12" height="2" fill={ARM}/>
-        {/* Gauntlets */}
-        <rect x="3" y="22" width="3" height="3" fill={ARM}/>
-        <rect x="26" y="22" width="3" height="3" fill={ARM}/>
-        {/* Angry eyes */}
+        {/* Eyes */}
+        <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
+        <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
         <rect x="12" y="11" width="2" height="1" fill="#f39c12"/>
         <rect x="19" y="11" width="2" height="1" fill="#f39c12"/>
+        <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+        {/* Neck */}
+        <rect x="14" y="15" width="4" height="2" fill={skin}/>
+        {/* White suit */}
+        <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
+        <rect x="15" y="18" width="2" height="4" fill={WHITE_LINE}/>
+        {/* Waist cloth */}
+        <ViltrumiteCloth/>
+        {/* Purple pauldrons */}
+        <rect x="6"  y="16" width="4" height="5" fill={ARM}/>
+        <rect x="22" y="16" width="4" height="5" fill={ARM}/>
+        <rect x="4"  y="15" width="3" height="4" fill={ARM_L}/>
+        <rect x="25" y="15" width="3" height="4" fill={ARM_L}/>
+        {/* Arms */}
+        <rect x="8"  y="21" width="2" height="5" fill={skin}/>
+        <rect x="22" y="21" width="2" height="5" fill={skin}/>
+        {/* Gauntlets */}
+        <rect x="6"  y="22" width="2" height="4" fill={ARM}/>
+        <rect x="24" y="22" width="2" height="4" fill={ARM}/>
+        {/* Legs */}
+        <rect x="10" y="29" width="4" height="3" fill={WHITE}/>
+        <rect x="18" y="29" width="4" height="3" fill={WHITE}/>
       </svg>
     );
   }
 
-  // Nolan's Elite — dark armor over white + red accents
+  // Nolan's Elite
   const ELITE = "#1c2833";
-  const RED = "#c0392b";
+  const RED   = "#c0392b";
   return (
     <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
-      <ViltrumiteBody skin={skin} hair={hair}/>
-      {/* Long swept hair override */}
-      <rect x="12" y="3" width="8" height="2" fill={hair}/>
+      {/* Swept hair */}
+      <rect x="12" y="3" width="9" height="2" fill={hair}/>
       <rect x="10" y="5" width="12" height="2" fill={hair}/>
-      <rect x="8" y="7" width="3" height="8" fill={hair}/>
-      {/* Heavy dark shoulder armor */}
-      <rect x="5" y="15" width="4" height="7" fill={ELITE}/>
-      <rect x="23" y="15" width="4" height="7" fill={ELITE}/>
-      {/* Red shoulder trim */}
-      <rect x="5" y="15" width="4" height="1" fill={RED}/>
-      <rect x="23" y="15" width="4" height="1" fill={RED}/>
-      {/* Chest plate */}
-      <rect x="10" y="17" width="12" height="5" fill={ELITE}/>
-      {/* Red chest stripe */}
-      <rect x="15" y="17" width="2" height="5" fill={RED}/>
-      {/* Gauntlets */}
-      <rect x="3" y="21" width="3" height="4" fill={ELITE}/>
-      <rect x="26" y="21" width="3" height="4" fill={ELITE}/>
-      <rect x="3" y="21" width="3" height="1" fill={RED}/>
-      <rect x="26" y="21" width="3" height="1" fill={RED}/>
-      {/* Intense glowing eyes */}
+      <rect x="8"  y="7" width="3" height="7" fill={hair}/>
+      <rect x="10" y="7" width="12" height="1" fill={hair}/>
+      {/* Face */}
+      <rect x="10" y="7" width="12" height="8" fill={skin}/>
+      <rect x="22" y="10" width="2" height="3" fill={skin}/>
+      {/* Eyes glowing red */}
+      <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
+      <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
       <rect x="12" y="11" width="2" height="1" fill={RED}/>
       <rect x="19" y="11" width="2" height="1" fill={RED}/>
+      <rect x="14" y="14" width="4" height="1" fill="#7f8c8d"/>
+      {/* Neck */}
+      <rect x="14" y="15" width="4" height="2" fill={skin}/>
+      {/* White base suit */}
+      <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
+      {/* Waist cloth */}
+      <ViltrumiteCloth/>
+      {/* Dark elite chest plate */}
+      <rect x="10" y="17" width="12" height="5" fill={ELITE}/>
+      <rect x="15" y="17" width="2" height="5" fill={RED}/>
+      {/* Massive pauldrons */}
+      <rect x="5"  y="15" width="5" height="7" fill={ELITE}/>
+      <rect x="22" y="15" width="5" height="7" fill={ELITE}/>
+      <rect x="5"  y="15" width="5" height="1" fill={RED}/>
+      <rect x="22" y="15" width="5" height="1" fill={RED}/>
+      {/* Arms */}
+      <rect x="8"  y="22" width="2" height="5" fill={skin}/>
+      <rect x="22" y="22" width="2" height="5" fill={skin}/>
+      {/* Bracers */}
+      <rect x="5"  y="23" width="3" height="4" fill={ELITE}/>
+      <rect x="24" y="23" width="3" height="4" fill={ELITE}/>
+      {/* Legs */}
+      <rect x="10" y="29" width="4" height="3" fill={ELITE}/>
+      <rect x="18" y="29" width="4" height="3" fill={ELITE}/>
+      <rect x="10" y="29" width="4" height="1" fill={RED}/>
+      <rect x="18" y="29" width="4" height="1" fill={RED}/>
     </svg>
   );
 }
 
-// ─── HAIR LAYER HELPERS ───────────────────────────────────────────────────────
+// ─── HAIR HELPERS ─────────────────────────────────────────────────────────────
 
 function HairTop({ style, color }: { style: HairStyle; color: string }) {
   if (style === "bald") return null;
-
-  if (style === "mark") {
-    // Mark Grayson — short, natural, slightly swept forward
-    return (
-      <>
-        <rect x="14" y="4" width="5" height="2" fill={color}/>
-        <rect x="11" y="5" width="10" height="2" fill={color}/>
-        <rect x="10" y="6" width="12" height="2" fill={color}/>
-        <rect x="10" y="7" width="1" height="3" fill={color}/>
-        <rect x="21" y="7" width="1" height="3" fill={color}/>
-        {/* Slight front tuft */}
-        <rect x="13" y="3" width="4" height="2" fill={color}/>
-      </>
-    );
-  }
-
-  if (style === "slickback") {
-    // Slick back — flat, combed, widow's peak
-    return (
-      <>
-        <rect x="12" y="6" width="8" height="2" fill={color}/>
-        <rect x="10" y="7" width="12" height="1" fill={color}/>
-        <rect x="10" y="7" width="1" height="2" fill={color}/>
-        <rect x="21" y="7" width="1" height="2" fill={color}/>
-        {/* Widow's peak */}
-        <rect x="14" y="7" width="4" height="2" fill={color}/>
-        <rect x="15" y="9" width="2" height="1" fill={color}/>
-      </>
-    );
-  }
-
-  if (style === "buzz") {
-    // Buzz cut — ultra short, uniform
-    return (
-      <>
-        <rect x="10" y="7" width="12" height="1" fill={color}/>
-        <rect x="9" y="8" width="14" height="1" fill={color}/>
-        <rect x="10" y="7" width="1" height="3" fill={color}/>
-        <rect x="21" y="7" width="1" height="3" fill={color}/>
-      </>
-    );
-  }
-
-  if (style === "spiky") {
-    // Three distinct upward spikes
-    return (
-      <>
-        {/* Center spike */}
-        <rect x="15" y="1" width="2" height="2" fill={color}/>
-        <rect x="14" y="3" width="4" height="2" fill={color}/>
-        {/* Left spike */}
-        <rect x="11" y="2" width="2" height="2" fill={color}/>
-        <rect x="10" y="4" width="3" height="2" fill={color}/>
-        {/* Right spike */}
-        <rect x="19" y="2" width="2" height="2" fill={color}/>
-        <rect x="19" y="4" width="3" height="2" fill={color}/>
-        {/* All merge at base */}
-        <rect x="10" y="5" width="12" height="2" fill={color}/>
-        <rect x="10" y="7" width="1" height="3" fill={color}/>
-        <rect x="21" y="7" width="1" height="3" fill={color}/>
-      </>
-    );
-  }
-
-  if (style === "swept") {
-    // Side swept — diagonal from right to left
-    return (
-      <>
-        {/* High on the right, sweeps across to left */}
-        <rect x="15" y="3" width="7" height="2" fill={color}/>
-        <rect x="12" y="4" width="10" height="2" fill={color}/>
-        <rect x="10" y="5" width="12" height="2" fill={color}/>
-        <rect x="10" y="7" width="12" height="1" fill={color}/>
-        {/* Swept end hanging on left */}
-        <rect x="10" y="7" width="2" height="3" fill={color}/>
-        <rect x="9" y="6" width="2" height="2" fill={color}/>
-      </>
-    );
-  }
-
-  if (style === "wavy") {
-    // Wavy — undulating top edge
-    return (
-      <>
-        <rect x="10" y="4" width="3" height="2" fill={color}/>
-        <rect x="19" y="4" width="3" height="2" fill={color}/>
-        <rect x="13" y="3" width="6" height="2" fill={color}/>
-        <rect x="10" y="5" width="12" height="2" fill={color}/>
-        <rect x="9" y="6" width="14" height="2" fill={color}/>
-        <rect x="10" y="7" width="1" height="3" fill={color}/>
-        <rect x="21" y="7" width="1" height="3" fill={color}/>
-        {/* Wave dips — small skin-colored gaps */}
-        <rect x="13" y="4" width="2" height="1" fill="transparent"/>
-      </>
-    );
-  }
-
-  if (style === "curly") {
-    // Curly afro — big, round, voluminous
-    return (
-      <>
-        <rect x="13" y="2" width="6" height="2" fill={color}/>
-        <rect x="10" y="3" width="12" height="2" fill={color}/>
-        <rect x="8"  y="4" width="16" height="2" fill={color}/>
-        <rect x="8"  y="5" width="16" height="2" fill={color}/>
-        <rect x="9"  y="6" width="14" height="2" fill={color}/>
-        <rect x="10" y="7" width="12" height="1" fill={color}/>
-        {/* Small curly texture bumps */}
-        <rect x="10" y="3" width="2" height="1" fill={color + "99"}/>
-        <rect x="15" y="2" width="2" height="1" fill={color + "99"}/>
-        <rect x="20" y="3" width="2" height="1" fill={color + "99"}/>
-      </>
-    );
-  }
-
-  if (style === "mohawk") {
-    return (
-      <>
-        <rect x="15" y="1" width="2" height="3" fill={color}/>
-        <rect x="14" y="3" width="4" height="2" fill={color}/>
-        <rect x="13" y="5" width="6" height="2" fill={color}/>
-        <rect x="12" y="7" width="8" height="1" fill={color}/>
-        <rect x="10" y="7" width="2" height="2" fill={color}/>
-        <rect x="20" y="7" width="2" height="2" fill={color}/>
-      </>
-    );
-  }
-
+  if (style === "mark") return (
+    <>
+      <rect x="14" y="4" width="5" height="2" fill={color}/>
+      <rect x="11" y="5" width="10" height="2" fill={color}/>
+      <rect x="10" y="6" width="12" height="2" fill={color}/>
+      <rect x="13" y="3" width="4" height="2" fill={color}/>
+      <rect x="10" y="7" width="1" height="3" fill={color}/>
+      <rect x="21" y="7" width="1" height="3" fill={color}/>
+    </>
+  );
+  if (style === "slickback") return (
+    <>
+      <rect x="12" y="6" width="8" height="2" fill={color}/>
+      <rect x="10" y="7" width="12" height="1" fill={color}/>
+      <rect x="10" y="7" width="1" height="2" fill={color}/>
+      <rect x="21" y="7" width="1" height="2" fill={color}/>
+      <rect x="14" y="7" width="4" height="2" fill={color}/>
+      <rect x="15" y="9" width="2" height="1" fill={color}/>
+    </>
+  );
+  if (style === "buzz") return (
+    <>
+      <rect x="10" y="7" width="12" height="1" fill={color}/>
+      <rect x="9"  y="8" width="14" height="1" fill={color}/>
+      <rect x="10" y="7" width="1" height="3" fill={color}/>
+      <rect x="21" y="7" width="1" height="3" fill={color}/>
+    </>
+  );
+  if (style === "spiky") return (
+    <>
+      <rect x="15" y="1" width="2" height="2" fill={color}/>
+      <rect x="14" y="3" width="4" height="2" fill={color}/>
+      <rect x="11" y="2" width="2" height="2" fill={color}/>
+      <rect x="10" y="4" width="3" height="2" fill={color}/>
+      <rect x="19" y="2" width="2" height="2" fill={color}/>
+      <rect x="19" y="4" width="3" height="2" fill={color}/>
+      <rect x="10" y="5" width="12" height="2" fill={color}/>
+      <rect x="10" y="7" width="1" height="3" fill={color}/>
+      <rect x="21" y="7" width="1" height="3" fill={color}/>
+    </>
+  );
+  if (style === "swept") return (
+    <>
+      <rect x="15" y="3" width="7" height="2" fill={color}/>
+      <rect x="12" y="4" width="10" height="2" fill={color}/>
+      <rect x="10" y="5" width="12" height="2" fill={color}/>
+      <rect x="10" y="7" width="12" height="1" fill={color}/>
+      <rect x="10" y="7" width="2" height="3" fill={color}/>
+      <rect x="9"  y="6" width="2" height="2" fill={color}/>
+    </>
+  );
+  if (style === "wavy") return (
+    <>
+      <rect x="10" y="4" width="3" height="2" fill={color}/>
+      <rect x="19" y="4" width="3" height="2" fill={color}/>
+      <rect x="13" y="3" width="6" height="2" fill={color}/>
+      <rect x="10" y="5" width="12" height="2" fill={color}/>
+      <rect x="9"  y="6" width="14" height="2" fill={color}/>
+      <rect x="10" y="7" width="1" height="3" fill={color}/>
+      <rect x="21" y="7" width="1" height="3" fill={color}/>
+    </>
+  );
+  if (style === "curly") return (
+    <>
+      <rect x="13" y="2" width="6" height="2" fill={color}/>
+      <rect x="10" y="3" width="12" height="2" fill={color}/>
+      <rect x="8"  y="4" width="16" height="2" fill={color}/>
+      <rect x="8"  y="5" width="16" height="2" fill={color}/>
+      <rect x="9"  y="6" width="14" height="2" fill={color}/>
+      <rect x="10" y="7" width="12" height="1" fill={color}/>
+    </>
+  );
+  if (style === "mohawk") return (
+    <>
+      <rect x="15" y="1" width="2" height="3" fill={color}/>
+      <rect x="14" y="3" width="4" height="2" fill={color}/>
+      <rect x="13" y="5" width="6" height="2" fill={color}/>
+      <rect x="12" y="7" width="8" height="1" fill={color}/>
+      <rect x="10" y="7" width="2" height="2" fill={color}/>
+      <rect x="20" y="7" width="2" height="2" fill={color}/>
+    </>
+  );
   return null;
 }
 
-function HairSideLayer({ sides, color, baseY = 7 }: { sides: HairSides; color: string; baseY?: number }) {
+function HairSideLayer({ sides, color }: { sides: HairSides; color: string }) {
   if (sides === "none") return null;
-
-  if (sides === "short") {
-    return (
-      <>
-        <rect x="9" y={baseY} width="2" height="3" fill={color}/>
-        <rect x="21" y={baseY} width="2" height="3" fill={color}/>
-      </>
-    );
-  }
-
-  if (sides === "long") {
-    return (
-      <>
-        <rect x="8" y={baseY} width="2" height="10" fill={color}/>
-        <rect x="22" y={baseY} width="2" height="10" fill={color}/>
-        <rect x="8" y={baseY + 9} width="3" height="2" fill={color}/>
-        <rect x="21" y={baseY + 9} width="3" height="2" fill={color}/>
-      </>
-    );
-  }
-
-  if (sides === "wavy") {
-    return (
-      <>
-        <rect x="8"  y={baseY}      width="2" height="4" fill={color}/>
-        <rect x="7"  y={baseY + 4}  width="3" height="3" fill={color}/>
-        <rect x="8"  y={baseY + 7}  width="2" height="4" fill={color}/>
-        <rect x="22" y={baseY}      width="2" height="4" fill={color}/>
-        <rect x="22" y={baseY + 4}  width="3" height="3" fill={color}/>
-        <rect x="22" y={baseY + 7}  width="2" height="4" fill={color}/>
-      </>
-    );
-  }
-
-  if (sides === "curly") {
-    return (
-      <>
-        <rect x="7"  y={baseY}     width="3" height="4" fill={color}/>
-        <rect x="8"  y={baseY + 4} width="2" height="3" fill={color}/>
-        <rect x="7"  y={baseY + 2} width="2" height="2" fill={color + "aa"}/>
-        <rect x="22" y={baseY}     width="3" height="4" fill={color}/>
-        <rect x="22" y={baseY + 4} width="2" height="3" fill={color}/>
-        <rect x="23" y={baseY + 2} width="2" height="2" fill={color + "aa"}/>
-      </>
-    );
-  }
-
+  if (sides === "short") return (
+    <>
+      <rect x="9"  y="7" width="2" height="3" fill={color}/>
+      <rect x="21" y="7" width="2" height="3" fill={color}/>
+    </>
+  );
+  if (sides === "long") return (
+    <>
+      <rect x="8"  y="7" width="2" height="10" fill={color}/>
+      <rect x="22" y="7" width="2" height="10" fill={color}/>
+      <rect x="8"  y="16" width="3" height="2" fill={color}/>
+      <rect x="21" y="16" width="3" height="2" fill={color}/>
+    </>
+  );
+  if (sides === "wavy") return (
+    <>
+      <rect x="8"  y="7"  width="2" height="4" fill={color}/>
+      <rect x="7"  y="11" width="3" height="3" fill={color}/>
+      <rect x="8"  y="14" width="2" height="4" fill={color}/>
+      <rect x="22" y="7"  width="2" height="4" fill={color}/>
+      <rect x="22" y="11" width="3" height="3" fill={color}/>
+      <rect x="22" y="14" width="2" height="4" fill={color}/>
+    </>
+  );
+  if (sides === "curly") return (
+    <>
+      <rect x="7"  y="8"  width="3" height="4" fill={color}/>
+      <rect x="8"  y="12" width="2" height="3" fill={color}/>
+      <rect x="22" y="8"  width="3" height="4" fill={color}/>
+      <rect x="22" y="12" width="2" height="3" fill={color}/>
+    </>
+  );
   return null;
 }
 
@@ -416,28 +379,10 @@ export interface PlayerAvatarProps {
   skinColor?: string;
 }
 
-const RACE_SKIN: Record<string, string> = {
-  Viltrumite: "#e8d5b7",
-  Thraxan: "#8e44ad",
-  "Half-Viltrumite": "#e8d5b7",
-};
-
-const RACE_SUIT_MAIN: Record<string, string> = {
-  Viltrumite: "#c0392b",
-  Thraxan: "#6c3483",
-  "Half-Viltrumite": "#1a5276",
-};
-
-const RACE_SUIT_DARK: Record<string, string> = {
-  Viltrumite: "#922b21",
-  Thraxan: "#4a235a",
-  "Half-Viltrumite": "#154360",
-};
-
-const RACE_SUIT_ACCENT: Record<string, string> = {
-  Viltrumite: "#f39c12",
-  Thraxan: "#9b59b6",
-  "Half-Viltrumite": "#2980b9",
+const RACE_DEFAULT_SKIN: Record<string, string> = {
+  Viltrumite:       "#e8d5b7",
+  Thraxan:          "#8e44ad",
+  "Half-Viltrumite":"#e8d5b7",
 };
 
 export function PlayerAvatar({
@@ -451,80 +396,122 @@ export function PlayerAvatar({
   skinColor,
 }: PlayerAvatarProps) {
   const s = size;
-  const skin = skinColor ?? (race ? RACE_SKIN[race] ?? "#e8d5b7" : "#e8d5b7");
-  const suitMain = race ? RACE_SUIT_MAIN[race] ?? "#c0392b" : "#c0392b";
-  const suitDark = race ? RACE_SUIT_DARK[race] ?? "#922b21" : "#922b21";
-  const suitAccent = race ? RACE_SUIT_ACCENT[race] ?? "#f39c12" : "#f39c12";
+  const skin = skinColor ?? (race ? RACE_DEFAULT_SKIN[race] ?? "#e8d5b7" : "#e8d5b7");
+  const hs  = (hairStyle || "mark") as HairStyle;
+  const hsd = (hairSides  || "none") as HairSides;
 
-  const bx = bodyType === "lean" ? 11 : bodyType === "bulky" ? 9 : 10;
+  // Body width by build
+  const bx = bodyType === "lean" ? 11 : bodyType === "bulky" ? 9  : 10;
   const bw = bodyType === "lean" ? 10 : bodyType === "bulky" ? 14 : 12;
-  const armX = bodyType === "bulky" ? 6 : bodyType === "lean" ? 9 : 8;
 
-  const hs = (hairStyle || "mark") as HairStyle;
-  const hsd = (hairSides || "none") as HairSides;
-
-  return (
-    <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
-
-      {/* Long sides drawn BEHIND face */}
-      {(hsd === "long" || hsd === "wavy" || hsd === "curly") && (
-        <HairSideLayer sides={hsd} color={hairColor}/>
-      )}
-
-      {/* Face / head */}
+  // ── Shared head/face elements ──────────────────────────────────────────────
+  const Head = (
+    <>
+      {/* Long sides behind face */}
+      {(hsd === "long" || hsd === "wavy" || hsd === "curly") && <HairSideLayer sides={hsd} color={hairColor}/>}
+      {/* Face */}
       <rect x="10" y="7" width="12" height="8" fill={skin}/>
-      {/* Cheeks */}
       <rect x="8"  y="9" width="2" height="5" fill={skin}/>
       <rect x="22" y="9" width="2" height="5" fill={skin}/>
       {/* Ears — medium */}
       <rect x="8"  y="10" width="2" height="3" fill={skin}/>
       <rect x="22" y="10" width="2" height="3" fill={skin}/>
-
-      {/* Hair — drawn over face */}
+      {/* Hair on top */}
       <HairTop style={hs} color={hairColor}/>
-
-      {/* Short sides drawn OVER face sides */}
-      {(hsd === "short") && (
-        <HairSideLayer sides={hsd} color={hairColor}/>
-      )}
-
+      {/* Short sides over face */}
+      {hsd === "short" && <HairSideLayer sides={hsd} color={hairColor}/>}
       {/* Eyes */}
       <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
       <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
       <rect x="12" y="11" width="2" height="1" fill={eyeColor}/>
       <rect x="19" y="11" width="2" height="1" fill={eyeColor}/>
-
       {/* Nose */}
       <rect x="15" y="12" width="2" height="1" fill={skin === "#8e44ad" ? "#6c3483" : "#c8a07a"}/>
-
       {/* Mouth */}
       <rect x="13" y="14" width="6" height="1" fill="#c0392b"/>
-
       {/* Neck */}
       <rect x="14" y="15" width="4" height="2" fill={skin}/>
+    </>
+  );
 
-      {/* Body */}
-      <rect x={bx} y="17" width={bw} height="8" fill={suitMain}/>
-      <rect x={bx} y="17" width={bw} height="2" fill={suitDark}/>
-      <rect x="15" y="19" width="2" height="6" fill={suitAccent}/>
+  // ── VILTRUMITE: White suit + gray waist cloth ──────────────────────────────
+  if (race === "Viltrumite") {
+    const W  = "#f0f0f0";
+    const WL = "#d8dfe2";
+    return (
+      <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
+        {Head}
+        {/* White bodysuit */}
+        <rect x={bx} y="17" width={bw} height="5" fill={W}/>
+        <rect x={bx} y="17" width={bw} height="1" fill={WL}/>
+        {/* Center seam */}
+        <rect x="15" y="18" width="2" height="4" fill={WL}/>
+        {/* Gray waist cloth */}
+        <ViltrumiteCloth/>
+        {/* Arms — clean single column */}
+        <rect x={bx - 2} y="17" width="2" height="7" fill={W}/>
+        <rect x={bx + bw} y="17" width="2" height="7" fill={W}/>
+        {/* Fists */}
+        <rect x={bx - 2} y="23" width="2" height="2" fill={skin}/>
+        <rect x={bx + bw} y="23" width="2" height="2" fill={skin}/>
+        {/* Legs */}
+        <rect x={bx + 1}            y="29" width={Math.floor(bw/2) - 1} height="4" fill={W}/>
+        <rect x={bx + Math.ceil(bw/2) + 1} y="29" width={Math.floor(bw/2) - 1} height="4" fill={W}/>
+      </svg>
+    );
+  }
 
-      {/* Bulky shoulder pads */}
-      {bodyType === "bulky" && (
-        <>
-          <rect x="9"  y="17" width="2" height="3" fill={suitDark}/>
-          <rect x="21" y="17" width="2" height="3" fill={suitDark}/>
-        </>
-      )}
+  // ── THRAXAN: Purple suit ───────────────────────────────────────────────────
+  if (race === "Thraxan") {
+    const P  = "#6c3483";
+    const PL = "#9b59b6";
+    const PD = "#4a235a";
+    return (
+      <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
+        {Head}
+        {/* Purple suit body */}
+        <rect x={bx} y="17" width={bw} height="8" fill={P}/>
+        <rect x={bx} y="17" width={bw} height="2" fill={PD}/>
+        {/* Accent line */}
+        <rect x="15" y="19" width="2" height="6" fill={PL}/>
+        {/* Arms */}
+        <rect x={bx - 2} y="17" width="2" height="7" fill={P}/>
+        <rect x={bx + bw} y="17" width="2" height="7" fill={P}/>
+        <rect x={bx - 2} y="23" width="2" height="2" fill={skin}/>
+        <rect x={bx + bw} y="23" width="2" height="2" fill={skin}/>
+        {/* Legs */}
+        <rect x={bx + 1}            y="25" width={Math.floor(bw/2) - 1} height="6" fill={PD}/>
+        <rect x={bx + Math.ceil(bw/2) + 1} y="25" width={Math.floor(bw/2) - 1} height="6" fill={PD}/>
+      </svg>
+    );
+  }
 
-      {/* Arms */}
-      <rect x={armX}           y="18" width="2" height="6" fill={skin}/>
-      <rect x={32 - armX - 2}  y="18" width="2" height="6" fill={skin}/>
-      <rect x={armX - 2}        y="18" width="2" height="6" fill={suitMain}/>
-      <rect x={32 - armX}       y="18" width="2" height="6" fill={suitMain}/>
-
-      {/* Legs */}
-      <rect x={bx + 1}                       y="25" width={Math.floor(bw / 2) - 1} height="6" fill={suitDark}/>
-      <rect x={bx + Math.floor(bw / 2) + 1}  y="25" width={Math.floor(bw / 2) - 1} height="6" fill={suitDark}/>
+  // ── HALF-VILTRUMITE: Casual t-shirt + jeans ───────────────────────────────
+  const SHIRT = "#2563eb";
+  const JEANS = "#1e3a5f";
+  const JEANS_DARK = "#172a4a";
+  return (
+    <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
+      {Head}
+      {/* Blue t-shirt */}
+      <rect x={bx} y="17" width={bw} height="7" fill={SHIRT}/>
+      {/* Collar V-neck */}
+      <rect x="14" y="17" width="4" height="2" fill={skin}/>
+      <rect x="15" y="19" width="2" height="1" fill={skin}/>
+      {/* Arms — t-shirt sleeves then bare */}
+      <rect x={bx - 2} y="17" width="2" height="4" fill={SHIRT}/>
+      <rect x={bx + bw} y="17" width="2" height="4" fill={SHIRT}/>
+      {/* Bare forearms */}
+      <rect x={bx - 2} y="21" width="2" height="4" fill={skin}/>
+      <rect x={bx + bw} y="21" width="2" height="4" fill={skin}/>
+      {/* Jeans */}
+      <rect x={bx} y="24" width={bw} height="1" fill={JEANS}/>
+      <rect x={bx + 1}            y="25" width={Math.floor(bw/2) - 1} height="6" fill={JEANS}/>
+      <rect x={bx + Math.ceil(bw/2) + 1} y="25" width={Math.floor(bw/2) - 1} height="6" fill={JEANS}/>
+      {/* Belt */}
+      <rect x={bx} y="24" width={bw} height="1" fill="#5d4037"/>
+      {/* Jean seam */}
+      <rect x={bx + Math.floor(bw/2)} y="25" width="1" height="6" fill={JEANS_DARK}/>
     </svg>
   );
 }

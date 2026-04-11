@@ -497,89 +497,96 @@ function SimpleRollModal({ title, body, confirmLabel, onConfirm, onCancel }: {
   );
 }
 
-import type { CharacterAppearance } from "@/types/game";
-
 function CustomizeModal({ slot, onSave, onClose }: {
   slot: SaveSlot;
   onSave: (appearance: CharacterAppearance) => void;
   onClose: () => void;
 }) {
   const race = RACES.find((r) => r.name === slot.race);
-  const [hairStyle, setHairStyle] = useState<HairStyle>(slot.appearance?.hairStyle ?? "short");
+  const [hairStyle, setHairStyle] = useState<HairStyle>(slot.appearance?.hairStyle ?? "mark");
+  const [hairSides, setHairSides] = useState<HairSides>(slot.appearance?.hairSides ?? "none");
   const [hairColor, setHairColor] = useState(slot.appearance?.hairColor ?? "#1a1a2e");
+  const [eyeColor, setEyeColor] = useState(slot.appearance?.eyeColor ?? "#74b9ff");
   const [bodyType, setBodyType] = useState<BodyType>(slot.appearance?.bodyType ?? "standard");
   const [skinColor, setSkinColor] = useState(slot.appearance?.skinColor ?? "#e8d5b7");
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
-      <div className="card-base max-w-sm w-full mx-4 fade-in">
-        <h3 className="text-xl font-black mb-4" style={{ color: "hsl(14 90% 60%)" }}>Appearance</h3>
+      <div className="card-base max-w-sm w-full mx-4 fade-in my-4">
+        <h3 className="text-xl font-black mb-3" style={{ color: "hsl(14 90% 60%)" }}>Appearance</h3>
 
-        <div className="flex justify-center mb-4">
+        <div className="flex justify-center mb-3">
           <div style={{ filter: `drop-shadow(0 0 14px ${race?.color ?? "#888"}66)` }}>
-            <PlayerAvatar size={88} race={slot.race ?? undefined} hairStyle={hairStyle} hairColor={hairColor} bodyType={bodyType} skinColor={skinColor}/>
+            <PlayerAvatar size={80} race={slot.race ?? undefined} hairStyle={hairStyle} hairSides={hairSides}
+              hairColor={hairColor} eyeColor={eyeColor} bodyType={bodyType} skinColor={skinColor}/>
           </div>
         </div>
 
-        {/* Skin tone */}
-        <div className="mb-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Skin Tone</p>
-          <div className="flex gap-2 flex-wrap">
-            {SKIN_TONES.map((t) => (
-              <button key={t.hex} onClick={() => setSkinColor(t.hex)} title={t.label}
-                className="w-7 h-7 rounded-full border-2 transition-all"
-                style={{ background: t.hex, borderColor: skinColor === t.hex ? "#f39c12" : "transparent", boxShadow: skinColor === t.hex ? "0 0 0 2px #f39c12" : "none" }}
-              />
-            ))}
-          </div>
+        <CLabel>Skin Tone</CLabel>
+        <div className="flex gap-1.5 flex-wrap mb-3">
+          {SKIN_TONES.map((t) => <Swatch key={t.hex} color={t.hex} label={t.label} selected={skinColor===t.hex} onClick={()=>setSkinColor(t.hex)}/>)}
         </div>
 
-        {/* Hair style */}
-        <div className="mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Hair Style</p>
-          <div className="flex gap-1 flex-wrap">
-            {HAIR_STYLES.map((h) => (
-              <button key={h.id} onClick={() => setHairStyle(h.id)}
-                className={`flex-1 py-1.5 rounded-lg border text-xs font-semibold transition-all ${hairStyle === h.id ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>
+        <CLabel>Hair (Top)</CLabel>
+        <div className="grid grid-cols-5 gap-1 mb-2">
+          {HAIR_TOPS.map((h) => (
+            <button key={h.id} onClick={() => setHairStyle(h.id)}
+              className={`py-1.5 rounded border text-[10px] font-bold transition-all ${hairStyle===h.id?"border-primary bg-primary/10 text-primary":"border-border text-muted-foreground"}`}>
+              {h.label}
+            </button>
+          ))}
+        </div>
+
+        {hairStyle !== "bald" && (<>
+          <CLabel>Hair (Sides)</CLabel>
+          <div className="grid grid-cols-5 gap-1 mb-2">
+            {HAIR_SIDES_OPT.map((h) => (
+              <button key={h.id} onClick={() => setHairSides(h.id)}
+                className={`py-1.5 rounded border text-[10px] font-bold transition-all ${hairSides===h.id?"border-accent bg-accent/10 text-accent":"border-border text-muted-foreground"}`}>
                 {h.label}
               </button>
             ))}
           </div>
+
+          <CLabel>Hair Color</CLabel>
+          <div className="flex gap-1.5 flex-wrap mb-3">
+            {HAIR_COLORS.map((c) => <Swatch key={c.hex} color={c.hex} label={c.label} selected={hairColor===c.hex} onClick={()=>setHairColor(c.hex)} dark/>)}
+          </div>
+        </>)}
+
+        <CLabel>Eye Color</CLabel>
+        <div className="flex gap-1.5 flex-wrap mb-3">
+          {EYE_COLORS.map((c) => <Swatch key={c.hex} color={c.hex} label={c.label} selected={eyeColor===c.hex} onClick={()=>setEyeColor(c.hex)}/>)}
         </div>
 
-        {/* Hair color */}
-        {hairStyle !== "bald" && (
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Hair Color</p>
-            <div className="flex gap-1.5 flex-wrap">
-              {HAIR_COLORS.map((c) => (
-                <button key={c.hex} onClick={() => setHairColor(c.hex)} title={c.label}
-                  className="w-7 h-7 rounded-full border-2 transition-all"
-                  style={{ background: c.hex, borderColor: hairColor === c.hex ? "#f39c12" : "#333", boxShadow: hairColor === c.hex ? "0 0 0 2px #f39c12" : "none" }}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Body type */}
-        <div className="mb-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Build</p>
-          <div className="grid grid-cols-3 gap-2">
-            {BODY_TYPES.map((b) => (
-              <button key={b.id} onClick={() => setBodyType(b.id)}
-                className={`py-2 rounded-lg border text-xs font-bold transition-all ${bodyType === b.id ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>
-                {b.label}
-              </button>
-            ))}
-          </div>
+        <CLabel>Build</CLabel>
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          {BODY_TYPES.map((b) => (
+            <button key={b.id} onClick={() => setBodyType(b.id)}
+              className={`py-2 rounded-lg border text-xs font-bold transition-all ${bodyType===b.id?"border-primary bg-primary/10 text-primary":"border-border text-muted-foreground"}`}>
+              {b.label}
+            </button>
+          ))}
         </div>
 
         <div className="flex gap-3">
           <button onClick={onClose} className="flex-1 btn-secondary">Cancel</button>
-          <button onClick={() => onSave({ hairStyle, hairColor, bodyType, skinColor })} className="flex-1 btn-primary font-bold">Save</button>
+          <button onClick={() => onSave({ hairStyle, hairSides, hairColor, eyeColor, bodyType, skinColor })} className="flex-1 btn-primary font-bold">Save</button>
         </div>
       </div>
     </div>
+  );
+}
+
+function CLabel({ children }: { children: React.ReactNode }) {
+  return <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">{children}</p>;
+}
+
+function Swatch({ color, label, selected, onClick, dark }: { color: string; label: string; selected: boolean; onClick: () => void; dark?: boolean }) {
+  return (
+    <button onClick={onClick} title={label}
+      className="w-7 h-7 rounded-full border-2 transition-all flex-shrink-0"
+      style={{ background: color, borderColor: selected ? "#f39c12" : dark ? "#444" : "transparent", boxShadow: selected ? "0 0 0 2px #f39c12" : "none" }}
+    />
   );
 }
