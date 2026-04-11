@@ -4,25 +4,51 @@ import { getEffectiveStats, getPlayerHp } from "@/lib/battleEngine";
 import { RACES, TRAITS, STYLES, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
 import { PlayerAvatar } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
-import type { SaveSlot, HairStyle, BodyType } from "@/types/game";
+import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance } from "@/types/game";
 
-const HAIR_STYLES: { id: HairStyle; label: string }[] = [
+const HAIR_TOPS: { id: HairStyle; label: string }[] = [
+  { id: "mark",      label: "Mark" },
+  { id: "slickback", label: "Slick Back" },
+  { id: "buzz",      label: "Buzz" },
+  { id: "spiky",     label: "Spiky" },
+  { id: "swept",     label: "Swept" },
+  { id: "wavy",      label: "Wavy" },
+  { id: "curly",     label: "Curly" },
+  { id: "mohawk",    label: "Mohawk" },
+  { id: "bald",      label: "Bald" },
+];
+
+const HAIR_SIDES_OPT: { id: HairSides; label: string }[] = [
+  { id: "none",  label: "None" },
   { id: "short", label: "Short" },
-  { id: "long", label: "Long" },
-  { id: "mohawk", label: "Mohawk" },
+  { id: "long",  label: "Long" },
+  { id: "wavy",  label: "Wavy" },
   { id: "curly", label: "Curly" },
-  { id: "bald", label: "Bald" },
 ];
 
 const HAIR_COLORS = [
   { hex: "#1a1a2e", label: "Black" },
-  { hex: "#4a3728", label: "D.Brown" },
+  { hex: "#4a3728", label: "Dark Brown" },
   { hex: "#6b3a2a", label: "Brown" },
   { hex: "#8b4513", label: "Auburn" },
   { hex: "#d4a017", label: "Blonde" },
   { hex: "#c0392b", label: "Red" },
   { hex: "#ecf0f1", label: "White" },
   { hex: "#7f8c8d", label: "Grey" },
+  { hex: "#1e5799", label: "Blue" },
+  { hex: "#2e8b57", label: "Green" },
+  { hex: "#6a0572", label: "Purple" },
+];
+
+const EYE_COLORS = [
+  { hex: "#74b9ff", label: "Blue" },
+  { hex: "#2ecc71", label: "Green" },
+  { hex: "#8e7046", label: "Hazel" },
+  { hex: "#6b4226", label: "Brown" },
+  { hex: "#7f8c8d", label: "Grey" },
+  { hex: "#e74c3c", label: "Red" },
+  { hex: "#9b59b6", label: "Purple" },
+  { hex: "#f39c12", label: "Amber" },
 ];
 
 const SKIN_TONES = [
@@ -87,7 +113,9 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
             <div style={{ filter: `drop-shadow(0 0 6px ${race?.color ?? "#888"}88)` }}>
               <PlayerAvatar size={32} race={slot.race ?? undefined}
                 hairStyle={slot.appearance?.hairStyle}
+                hairSides={slot.appearance?.hairSides}
                 hairColor={slot.appearance?.hairColor}
+                eyeColor={slot.appearance?.eyeColor}
                 bodyType={slot.appearance?.bodyType}
                 skinColor={slot.appearance?.skinColor}
               />
@@ -182,7 +210,9 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
               <div style={{ filter: `drop-shadow(0 0 12px ${race?.color ?? "#888"}66)` }}>
                 <PlayerAvatar size={80} race={slot.race ?? undefined}
                   hairStyle={slot.appearance?.hairStyle}
+                  hairSides={slot.appearance?.hairSides}
                   hairColor={slot.appearance?.hairColor}
+                  eyeColor={slot.appearance?.eyeColor}
                   bodyType={slot.appearance?.bodyType}
                   skinColor={slot.appearance?.skinColor}
                 />
@@ -191,7 +221,9 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 <p className="text-xl font-black text-foreground">{slot.name}</p>
                 <p className="font-semibold" style={{ color: race?.color ?? "#888" }}>{slot.race ?? "No Race"}</p>
                 <p className="text-sm text-muted-foreground mt-0.5">Level {slot.level} Fighter</p>
-                <p className="text-xs text-muted-foreground capitalize">{slot.appearance?.hairStyle ?? "short"} hair · {slot.appearance?.bodyType ?? "standard"} build</p>
+                <p className="text-xs text-muted-foreground capitalize">
+                  {slot.appearance?.hairStyle ?? "mark"} · {slot.appearance?.bodyType ?? "standard"}
+                </p>
               </div>
               <button onClick={() => setShowCustomize(true)} className="text-xs border border-border px-2 py-1 rounded text-muted-foreground hover:text-foreground whitespace-nowrap">
                 ✏ Look
@@ -222,46 +254,79 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
               <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground">Attributes</h3>
 
               {trait && (
-                <div className="flex items-center justify-between py-2 border-b border-border">
-                  <div>
-                    <p className="font-bold text-foreground">{trait.name}</p>
-                    <p className="text-xs text-muted-foreground">Trait</p>
+                <div className="py-2 border-b border-border">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-bold text-foreground">{trait.name}</p>
+                      <p className="text-xs text-muted-foreground">Trait · {trait.description}</p>
+                    </div>
+                    <div className="flex items-center gap-2 ml-2 flex-shrink-0">
+                      <span className={trait.rarity === "Legendary" ? "badge-legendary" : trait.rarity === "Rare" ? "badge-rare" : "badge-common"}>
+                        {trait.rarity}
+                      </span>
+                      <button onClick={() => setShowTraitRoll(true)} className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded">
+                        Re-Roll
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className={trait.rarity === "Legendary" ? "badge-legendary" : trait.rarity === "Rare" ? "badge-rare" : "badge-common"}>
-                      {trait.rarity}
-                    </span>
-                    <button onClick={() => setShowTraitRoll(true)} className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded">
-                      Re-Roll
-                    </button>
-                  </div>
+                  {Object.keys(trait.bonuses).length > 0 && (
+                    <div className="flex gap-3 mt-1.5">
+                      {Object.entries(trait.bonuses).map(([stat, val]) => (
+                        <span key={stat} className="text-xs font-semibold capitalize text-accent">
+                          {stat} <span className="text-accent">+{val}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
               {style && (
-                <div className="flex items-center justify-between py-2 border-b border-border">
-                  <div>
-                    <p className="font-bold text-foreground">{style.name}</p>
-                    <p className="text-xs text-muted-foreground">Style</p>
+                <div className="py-2 border-b border-border">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="font-bold text-foreground">{style.name}</p>
+                      <p className="text-xs text-muted-foreground">Style · {style.description}</p>
+                    </div>
+                    <button onClick={() => setShowStyleRoll(true)} className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded ml-2 flex-shrink-0">
+                      Re-Roll
+                    </button>
                   </div>
-                  <button onClick={() => setShowStyleRoll(true)} className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded">
-                    Re-Roll
-                  </button>
+                  {Object.keys(style.bonuses).length > 0 && (
+                    <div className="flex gap-3 mt-1.5">
+                      {Object.entries(style.bonuses).map(([stat, val]) => (
+                        <span key={stat} className={`text-xs font-semibold capitalize ${(val as number) < 0 ? "text-destructive" : "text-accent"}`}>
+                          {stat} {(val as number) > 0 ? "+" : ""}{val}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
-              <div className="flex items-center justify-between py-2">
-                <div>
-                  <p className="font-bold" style={{ color: race?.color }}>{slot.race ?? "No Race"}</p>
-                  <p className="text-xs text-muted-foreground">Race</p>
+              <div className="py-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-bold" style={{ color: race?.color }}>{slot.race ?? "No Race"}</p>
+                    <p className="text-xs text-muted-foreground">Race · {race?.description}</p>
+                  </div>
+                  <button
+                    onClick={() => setShowRaceSpin(true)}
+                    className="text-xs border px-2 py-1 rounded transition-colors ml-2 flex-shrink-0"
+                    style={{ borderColor: "#c0392b66", color: "#c0392b" }}
+                  >
+                    Spin ⚠
+                  </button>
                 </div>
-                <button
-                  onClick={() => setShowRaceSpin(true)}
-                  className="text-xs border px-2 py-1 rounded transition-colors"
-                  style={{ borderColor: "#c0392b66", color: "#c0392b" }}
-                >
-                  Spin Race ⚠
-                </button>
+                {race && Object.keys(race.bonuses).length > 0 && (
+                  <div className="flex gap-3 mt-1.5">
+                    {Object.entries(race.bonuses).map(([stat, val]) => (
+                      <span key={stat} className="text-xs font-semibold capitalize text-accent">
+                        {stat} +{val}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </>

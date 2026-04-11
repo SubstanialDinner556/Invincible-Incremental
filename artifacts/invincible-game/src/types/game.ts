@@ -3,7 +3,11 @@ export type TraitId = "Agile" | "Valor" | "Durable" | "Unbreakable";
 export type StyleId = "Basic" | "Berserker" | "Balanced";
 export type SkillId = "basic_strike" | "viltrumite_strike" | "backbreaker" | "chop";
 export type StatKey = "strength" | "defense" | "speed";
-export type HairStyle = "short" | "long" | "mohawk" | "curly" | "bald";
+
+// Primary hair shapes (top of head)
+export type HairStyle = "mark" | "slickback" | "buzz" | "spiky" | "swept" | "wavy" | "curly" | "mohawk" | "bald";
+// Side/length layer (mixed on top of primary)
+export type HairSides = "none" | "short" | "long" | "wavy" | "curly";
 export type BodyType = "standard" | "lean" | "bulky";
 
 export interface RaceData {
@@ -51,7 +55,9 @@ export interface Stats {
 
 export interface CharacterAppearance {
   hairStyle: HairStyle;
+  hairSides: HairSides;
   hairColor: string;
+  eyeColor: string;
   bodyType: BodyType;
   skinColor: string;
 }

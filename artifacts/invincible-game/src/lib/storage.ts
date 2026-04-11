@@ -4,9 +4,11 @@ import { xpToNextLevel } from "./gameData";
 const STORAGE_KEY = "invincible_saves";
 const MAX_SLOTS = 3;
 
-const DEFAULT_APPEARANCE = {
-  hairStyle: "short" as const,
+export const DEFAULT_APPEARANCE = {
+  hairStyle: "mark" as const,
+  hairSides: "none" as const,
   hairColor: "#1a1a2e",
+  eyeColor: "#74b9ff",
   bodyType: "standard" as const,
   skinColor: "#e8d5b7",
 };
@@ -44,6 +46,15 @@ export function loadAllSlots(): (SaveSlot | null)[] {
       const slot = data[i] ?? null;
       if (slot && !slot.appearance) {
         slot.appearance = { ...DEFAULT_APPEARANCE };
+      }
+      if (slot?.appearance && !slot.appearance.eyeColor) {
+        slot.appearance.eyeColor = DEFAULT_APPEARANCE.eyeColor;
+      }
+      if (slot?.appearance && !slot.appearance.hairSides) {
+        slot.appearance.hairSides = DEFAULT_APPEARANCE.hairSides;
+      }
+      if (slot?.appearance && !slot.appearance.hairStyle) {
+        slot.appearance.hairStyle = DEFAULT_APPEARANCE.hairStyle;
       }
       return slot;
     });
