@@ -99,7 +99,7 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
   // ── Viltrumite types: white suit + gray cloth + randomized skin/hair ─────────
   const skin = skinTone ?? "#e8d5b7";
   const hair = hairTone ?? "#1a1a2e";
-  const WHITE      = "#bfcdd4";
+  const WHITE      = "#f0f0f0";
   const WHITE_LINE = "#8ea8b2";
 
   if (type === "Rogue Viltrumite") {
@@ -409,22 +409,22 @@ export function PlayerAvatar({
     <>
       {/* Long sides behind face */}
       {(hsd === "long" || hsd === "wavy" || hsd === "curly") && <HairSideLayer sides={hsd} color={hairColor}/>}
-      {/* Face */}
+      {/* Face — no wide side panels */}
       <rect x="10" y="7" width="12" height="8" fill={skin}/>
-      <rect x="8"  y="9" width="2" height="5" fill={skin}/>
-      <rect x="22" y="9" width="2" height="5" fill={skin}/>
-      {/* Ears — tiny */}
-      <rect x="8"  y="11" width="1" height="2" fill={skin}/>
-      <rect x="23" y="11" width="1" height="2" fill={skin}/>
+      {/* Ears — single pixel nubs */}
+      <rect x="9"  y="11" width="1" height="1" fill={skin}/>
+      <rect x="22" y="11" width="1" height="1" fill={skin}/>
       {/* Hair on top */}
       <HairTop style={hs} color={hairColor}/>
       {/* Short sides over face */}
       {hsd === "short" && <HairSideLayer sides={hsd} color={hairColor}/>}
-      {/* Eyes — white sclera + colored pupil */}
-      <rect x="11" y="10" width="3" height="2" fill="#f8f8f8"/>
-      <rect x="18" y="10" width="3" height="2" fill="#f8f8f8"/>
-      <rect x="12" y="10" width="1" height="2" fill={eyeColor}/>
-      <rect x="19" y="10" width="1" height="2" fill={eyeColor}/>
+      {/* Eyes — dark eyelid top, white sclera, small colored iris */}
+      <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+      <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+      <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+      <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+      <rect x="12" y="11" width="1" height="1" fill={eyeColor}/>
+      <rect x="19" y="11" width="1" height="1" fill={eyeColor}/>
       {/* Nose */}
       <rect x="15" y="12" width="2" height="1" fill={skin === "#8e44ad" ? "#6c3483" : "#c8a07a"}/>
       {/* Mouth */}
@@ -436,21 +436,25 @@ export function PlayerAvatar({
 
   // ── VILTRUMITE: White suit + gray waist cloth ──────────────────────────────
   if (race === "Viltrumite") {
-    const W  = "#bfcdd4";
+    const W  = "#f0f0f0";
     const WL = "#8ea8b2";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
         {Head}
         {/* White bodysuit */}
         <rect x={bx} y="17" width={bw} height="5" fill={W}/>
+        {/* Shoulder seam line */}
         <rect x={bx} y="17" width={bw} height="1" fill={WL}/>
         {/* Center seam */}
         <rect x="15" y="18" width="2" height="4" fill={WL}/>
         {/* Gray waist cloth */}
         <ViltrumiteCloth/>
-        {/* Arms — clean single column */}
-        <rect x={bx - 2} y="17" width="2" height="7" fill={W}/>
-        <rect x={bx + bw} y="17" width="2" height="7" fill={W}/>
+        {/* Arms */}
+        <rect x={bx - 2} y="17" width="2" height="6" fill={W}/>
+        <rect x={bx + bw} y="17" width="2" height="6" fill={W}/>
+        {/* Arm mid seam line */}
+        <rect x={bx - 2} y="20" width="2" height="1" fill={WL}/>
+        <rect x={bx + bw} y="20" width="2" height="1" fill={WL}/>
         {/* Fists */}
         <rect x={bx - 2} y="23" width="2" height="2" fill={skin}/>
         <rect x={bx + bw} y="23" width="2" height="2" fill={skin}/>
