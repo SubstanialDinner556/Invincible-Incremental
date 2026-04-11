@@ -117,7 +117,11 @@ export function getSkillById(id: string): SkillData | undefined {
 
 export function getAvailableSkills(slot: SaveSlot): SkillData[] {
   const moves = slot.equippedMoves ?? slot.unlockedSkills;
-  return moves.map((id) => SKILLS.find((s) => s.id === id)).filter(Boolean) as SkillData[];
+  const seen = new Set<string>();
+  return moves
+    .filter((id) => !!id && !seen.has(id) && !!seen.add(id))
+    .map((id) => SKILLS.find((s) => s.id === id))
+    .filter(Boolean) as SkillData[];
 }
 
 export function getMoveSlotCount(level: number): number {
