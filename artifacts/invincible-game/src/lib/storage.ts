@@ -4,6 +4,13 @@ import { xpToNextLevel } from "./gameData";
 const STORAGE_KEY = "invincible_saves";
 const MAX_SLOTS = 3;
 
+const DEFAULT_APPEARANCE = {
+  hairStyle: "short" as const,
+  hairColor: "#1a1a2e",
+  bodyType: "standard" as const,
+  skinColor: "#e8d5b7",
+};
+
 export function getDefaultSlot(id: number): SaveSlot {
   return {
     id,
@@ -22,6 +29,7 @@ export function getDefaultSlot(id: number): SaveSlot {
     gold: 0,
     kills: 0,
     raceUnlocked: false,
+    appearance: { ...DEFAULT_APPEARANCE },
     createdAt: new Date().toISOString(),
     lastSaved: new Date().toISOString(),
   };
@@ -32,7 +40,13 @@ export function loadAllSlots(): (SaveSlot | null)[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [null, null, null];
     const data = JSON.parse(raw);
-    return Array.from({ length: MAX_SLOTS }, (_, i) => data[i] ?? null);
+    return Array.from({ length: MAX_SLOTS }, (_, i) => {
+      const slot = data[i] ?? null;
+      if (slot && !slot.appearance) {
+        slot.appearance = { ...DEFAULT_APPEARANCE };
+      }
+      return slot;
+    });
   } catch {
     return [null, null, null];
   }
@@ -48,10 +62,10 @@ export function wipeSlot(id: number): void {
   const slots = loadAllSlots();
   const existing = slots[id];
   if (existing) {
-    // Wipe resets everything BUT keeps the race
     const wiped = getDefaultSlot(id);
     wiped.race = existing.race;
     wiped.name = existing.name;
+    wiped.appearance = existing.appearance ?? { ...DEFAULT_APPEARANCE };
     wiped.createdAt = existing.createdAt;
     slots[id] = wiped;
   } else {
@@ -73,7 +87,6 @@ export function addXp(slot: SaveSlot, amount: number): SaveSlot {
     updated.level += 1;
     updated.xpToNext = xpToNextLevel(updated.level);
     updated.sp += 2;
-    // Update mission tier
     if (updated.level >= 20) updated.currentMission = "nolans_elite";
     else if (updated.level >= 10) updated.currentMission = "battle_hardened";
     else if (updated.level >= 5) updated.currentMission = "rogue_viltrumites";

@@ -163,7 +163,12 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
         <div className="relative flex items-end justify-between px-6 py-4 gap-4" style={{ minHeight: 180 }}>
           <div className={`flex flex-col items-center gap-2 ${playerShake ? "battle-shake" : ""}`}>
             <div style={{ filter: `drop-shadow(0 0 10px ${race === "Viltrumite" ? "#c0392b" : race === "Thraxan" ? "#8e44ad" : "#2980b9"}88)` }}>
-              <PlayerAvatar size={100} race={race ?? undefined} />
+              <PlayerAvatar size={100} race={race ?? undefined}
+                hairStyle={slot.appearance?.hairStyle}
+                hairColor={slot.appearance?.hairColor}
+                bodyType={slot.appearance?.bodyType}
+                skinColor={slot.appearance?.skinColor}
+              />
             </div>
             <div className="w-28">
               <StatBar label={slot.name} current={playerHp} max={maxPlayerHp} color="hp" showNumbers={false} />
@@ -187,7 +192,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 <span className="chop-text">CHOP!</span>
               </div>
             )}
-            <EnemySprite type={enemy.type} size={100} shake={shake} dead={enemy.hp <= 0} />
+            <EnemySprite type={enemy.type} size={100} shake={shake} dead={enemy.hp <= 0} skinTone={enemy.skinTone} hairTone={enemy.hairTone} />
             <div className="w-28">
               <StatBar label={enemy.name} current={enemy.hp} max={enemy.maxHp} color="enemy" showNumbers={false} />
               <p className="text-center text-xs text-muted-foreground mt-0.5">{enemy.hp}/{enemy.maxHp}</p>

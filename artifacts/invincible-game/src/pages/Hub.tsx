@@ -4,7 +4,41 @@ import { getEffectiveStats, getPlayerHp } from "@/lib/battleEngine";
 import { RACES, TRAITS, STYLES, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
 import { PlayerAvatar } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
-import type { SaveSlot } from "@/types/game";
+import type { SaveSlot, HairStyle, BodyType } from "@/types/game";
+
+const HAIR_STYLES: { id: HairStyle; label: string }[] = [
+  { id: "short", label: "Short" },
+  { id: "long", label: "Long" },
+  { id: "mohawk", label: "Mohawk" },
+  { id: "curly", label: "Curly" },
+  { id: "bald", label: "Bald" },
+];
+
+const HAIR_COLORS = [
+  { hex: "#1a1a2e", label: "Black" },
+  { hex: "#4a3728", label: "D.Brown" },
+  { hex: "#6b3a2a", label: "Brown" },
+  { hex: "#8b4513", label: "Auburn" },
+  { hex: "#d4a017", label: "Blonde" },
+  { hex: "#c0392b", label: "Red" },
+  { hex: "#ecf0f1", label: "White" },
+  { hex: "#7f8c8d", label: "Grey" },
+];
+
+const SKIN_TONES = [
+  { hex: "#f5cba7", label: "Fair" },
+  { hex: "#e8d5b7", label: "Light" },
+  { hex: "#d4a574", label: "Medium" },
+  { hex: "#c8956c", label: "Tan" },
+  { hex: "#a0522d", label: "Brown" },
+  { hex: "#7b3f00", label: "Dark" },
+];
+
+const BODY_TYPES: { id: BodyType; label: string }[] = [
+  { id: "standard", label: "Standard" },
+  { id: "lean", label: "Lean" },
+  { id: "bulky", label: "Bulky" },
+];
 
 interface HubProps {
   slot: SaveSlot;
@@ -20,6 +54,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
   const [showRaceSpin, setShowRaceSpin] = useState(false);
   const [showTraitRoll, setShowTraitRoll] = useState(false);
   const [showStyleRoll, setShowStyleRoll] = useState(false);
+  const [showCustomize, setShowCustomize] = useState(false);
   const [activeTab, setActiveTab] = useState<"overview" | "character" | "world">("overview");
 
   const stats = getEffectiveStats(slot);
@@ -50,7 +85,12 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
           <div className="w-px h-4 bg-border" />
           <div className="flex items-center gap-2">
             <div style={{ filter: `drop-shadow(0 0 6px ${race?.color ?? "#888"}88)` }}>
-              <PlayerAvatar size={32} race={slot.race ?? undefined} />
+              <PlayerAvatar size={32} race={slot.race ?? undefined}
+                hairStyle={slot.appearance?.hairStyle}
+                hairColor={slot.appearance?.hairColor}
+                bodyType={slot.appearance?.bodyType}
+                skinColor={slot.appearance?.skinColor}
+              />
             </div>
             <div>
               <p className="font-bold text-sm leading-none">{slot.name}</p>
@@ -140,13 +180,22 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
           <>
             <div className="card-base flex items-center gap-4">
               <div style={{ filter: `drop-shadow(0 0 12px ${race?.color ?? "#888"}66)` }}>
-                <PlayerAvatar size={80} race={slot.race ?? undefined} />
+                <PlayerAvatar size={80} race={slot.race ?? undefined}
+                  hairStyle={slot.appearance?.hairStyle}
+                  hairColor={slot.appearance?.hairColor}
+                  bodyType={slot.appearance?.bodyType}
+                  skinColor={slot.appearance?.skinColor}
+                />
               </div>
               <div className="flex-1">
                 <p className="text-xl font-black text-foreground">{slot.name}</p>
                 <p className="font-semibold" style={{ color: race?.color ?? "#888" }}>{slot.race ?? "No Race"}</p>
                 <p className="text-sm text-muted-foreground mt-0.5">Level {slot.level} Fighter</p>
+                <p className="text-xs text-muted-foreground capitalize">{slot.appearance?.hairStyle ?? "short"} hair · {slot.appearance?.bodyType ?? "standard"} build</p>
               </div>
+              <button onClick={() => setShowCustomize(true)} className="text-xs border border-border px-2 py-1 rounded text-muted-foreground hover:text-foreground whitespace-nowrap">
+                ✏ Look
+              </button>
             </div>
 
             <div className="card-base space-y-2">
@@ -266,6 +315,19 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
         />
       )}
 
+      {showCustomize && (
+        <CustomizeModal
+          slot={slot}
+          onSave={(appearance) => {
+            const updated = { ...slot, appearance };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+            setShowCustomize(false);
+          }}
+          onClose={() => setShowCustomize(false)}
+        />
+      )}
+
       {showTraitRoll && (
         <SimpleRollModal
           title="Re-Roll Trait"
@@ -364,6 +426,93 @@ function SimpleRollModal({ title, body, confirmLabel, onConfirm, onCancel }: {
         <div className="flex gap-3">
           <button onClick={onCancel} className="flex-1 btn-secondary">Cancel</button>
           <button onClick={onConfirm} className="flex-1 btn-accent">{confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+import type { CharacterAppearance } from "@/types/game";
+
+function CustomizeModal({ slot, onSave, onClose }: {
+  slot: SaveSlot;
+  onSave: (appearance: CharacterAppearance) => void;
+  onClose: () => void;
+}) {
+  const race = RACES.find((r) => r.name === slot.race);
+  const [hairStyle, setHairStyle] = useState<HairStyle>(slot.appearance?.hairStyle ?? "short");
+  const [hairColor, setHairColor] = useState(slot.appearance?.hairColor ?? "#1a1a2e");
+  const [bodyType, setBodyType] = useState<BodyType>(slot.appearance?.bodyType ?? "standard");
+  const [skinColor, setSkinColor] = useState(slot.appearance?.skinColor ?? "#e8d5b7");
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+      <div className="card-base max-w-sm w-full mx-4 fade-in">
+        <h3 className="text-xl font-black mb-4" style={{ color: "hsl(14 90% 60%)" }}>Appearance</h3>
+
+        <div className="flex justify-center mb-4">
+          <div style={{ filter: `drop-shadow(0 0 14px ${race?.color ?? "#888"}66)` }}>
+            <PlayerAvatar size={88} race={slot.race ?? undefined} hairStyle={hairStyle} hairColor={hairColor} bodyType={bodyType} skinColor={skinColor}/>
+          </div>
+        </div>
+
+        {/* Skin tone */}
+        <div className="mb-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Skin Tone</p>
+          <div className="flex gap-2 flex-wrap">
+            {SKIN_TONES.map((t) => (
+              <button key={t.hex} onClick={() => setSkinColor(t.hex)} title={t.label}
+                className="w-7 h-7 rounded-full border-2 transition-all"
+                style={{ background: t.hex, borderColor: skinColor === t.hex ? "#f39c12" : "transparent", boxShadow: skinColor === t.hex ? "0 0 0 2px #f39c12" : "none" }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Hair style */}
+        <div className="mb-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Hair Style</p>
+          <div className="flex gap-1 flex-wrap">
+            {HAIR_STYLES.map((h) => (
+              <button key={h.id} onClick={() => setHairStyle(h.id)}
+                className={`flex-1 py-1.5 rounded-lg border text-xs font-semibold transition-all ${hairStyle === h.id ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>
+                {h.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Hair color */}
+        {hairStyle !== "bald" && (
+          <div className="mb-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Hair Color</p>
+            <div className="flex gap-1.5 flex-wrap">
+              {HAIR_COLORS.map((c) => (
+                <button key={c.hex} onClick={() => setHairColor(c.hex)} title={c.label}
+                  className="w-7 h-7 rounded-full border-2 transition-all"
+                  style={{ background: c.hex, borderColor: hairColor === c.hex ? "#f39c12" : "#333", boxShadow: hairColor === c.hex ? "0 0 0 2px #f39c12" : "none" }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Body type */}
+        <div className="mb-5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Build</p>
+          <div className="grid grid-cols-3 gap-2">
+            {BODY_TYPES.map((b) => (
+              <button key={b.id} onClick={() => setBodyType(b.id)}
+                className={`py-2 rounded-lg border text-xs font-bold transition-all ${bodyType === b.id ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>
+                {b.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          <button onClick={onClose} className="flex-1 btn-secondary">Cancel</button>
+          <button onClick={() => onSave({ hairStyle, hairColor, bodyType, skinColor })} className="flex-1 btn-primary font-bold">Save</button>
         </div>
       </div>
     </div>

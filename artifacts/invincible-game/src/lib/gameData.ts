@@ -53,10 +53,10 @@ export const TRAITS: TraitData[] = [
     weight: 25,
   },
   {
-    id: "Unbreakable",
-    name: "Unbreakable",
+    id: "Invincible",
+    name: "Invincible",
     description: "A fortress in battle — strength and fortitude beyond measure.",
-    bonuses: { strength: 4, defense: 4 },
+    bonuses: { strength: 7, defense: 4 },
     rarity: "Legendary",
     rarityColor: "#f39c12",
     weight: 5,

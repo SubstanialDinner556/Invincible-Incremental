@@ -3,6 +3,8 @@ export type TraitId = "Agile" | "Valor" | "Durable" | "Unbreakable";
 export type StyleId = "Basic" | "Berserker" | "Balanced";
 export type SkillId = "basic_strike" | "viltrumite_strike" | "backbreaker" | "chop";
 export type StatKey = "strength" | "defense" | "speed";
+export type HairStyle = "short" | "long" | "mohawk" | "curly" | "bald";
+export type BodyType = "standard" | "lean" | "bulky";
 
 export interface RaceData {
   name: Race;
@@ -47,6 +49,13 @@ export interface Stats {
   speed: number;
 }
 
+export interface CharacterAppearance {
+  hairStyle: HairStyle;
+  hairColor: string;
+  bodyType: BodyType;
+  skinColor: string;
+}
+
 export interface SaveSlot {
   id: number;
   name: string;
@@ -64,6 +73,7 @@ export interface SaveSlot {
   gold: number;
   kills: number;
   raceUnlocked: boolean;
+  appearance: CharacterAppearance;
   createdAt: string;
   lastSaved: string;
 }
@@ -92,6 +102,8 @@ export interface Enemy {
   name: string;
   type: EnemyTemplate["type"];
   spriteColor: string;
+  skinTone?: string;
+  hairTone?: string;
   maxHp: number;
   hp: number;
   atk: number;

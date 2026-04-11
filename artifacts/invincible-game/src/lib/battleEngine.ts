@@ -1,6 +1,13 @@
 import type { SaveSlot, Enemy, EnemyTemplate, Stats, SkillData } from "@/types/game";
 import { ENEMIES, RACES, TRAITS, STYLES, SKILLS } from "./gameData";
 
+const VILTRUM_SKINS = ["#f5cba7", "#e8beac", "#d4a574", "#c8956c", "#a0522d", "#f0d5b9", "#c4a882"];
+const VILTRUM_HAIR = ["#1a1a2e", "#2c1810", "#6b3a2a", "#d4a017", "#c0392b", "#ecf0f1", "#4a3728"];
+
+function randFrom<T>(arr: T[]): T {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
 export function getEffectiveStats(slot: SaveSlot): Stats {
   const race = RACES.find((r) => r.name === slot.race);
   const trait = slot.trait ? TRAITS.find((t) => t.id === slot.trait) : null;
@@ -14,23 +21,14 @@ export function getEffectiveStats(slot: SaveSlot): Stats {
 
   return {
     strength:
-      base.strength +
-      trained.strength +
-      (raceBon.strength ?? 0) +
-      (traitBon.strength ?? 0) +
-      (styleBon.strength ?? 0),
+      base.strength + trained.strength +
+      (raceBon.strength ?? 0) + (traitBon.strength ?? 0) + (styleBon.strength ?? 0),
     defense:
-      base.defense +
-      trained.defense +
-      (raceBon.defense ?? 0) +
-      (traitBon.defense ?? 0) +
-      (styleBon.defense ?? 0),
+      base.defense + trained.defense +
+      (raceBon.defense ?? 0) + (traitBon.defense ?? 0) + (styleBon.defense ?? 0),
     speed:
-      base.speed +
-      trained.speed +
-      (raceBon.speed ?? 0) +
-      (traitBon.speed ?? 0) +
-      (styleBon.speed ?? 0),
+      base.speed + trained.speed +
+      (raceBon.speed ?? 0) + (traitBon.speed ?? 0) + (styleBon.speed ?? 0),
   };
 }
 
@@ -50,11 +48,14 @@ export function spawnEnemy(playerLevel: number): Enemy {
 export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
   const clampedLevel = Math.max(template.minLevel, Math.min(level, template.maxLevel));
   const lvlFactor = clampedLevel - template.minLevel;
+  const isViltrumite = template.type.includes("Viltrumite") || template.type === "Nolan's Elite";
   return {
     id: template.id,
     name: template.name,
     type: template.type,
     spriteColor: template.spriteColor,
+    skinTone: isViltrumite ? randFrom(VILTRUM_SKINS) : undefined,
+    hairTone: isViltrumite ? randFrom(VILTRUM_HAIR) : undefined,
     maxHp: Math.floor(template.baseHp + template.hpPerLevel * lvlFactor),
     hp: Math.floor(template.baseHp + template.hpPerLevel * lvlFactor),
     atk: Math.floor(template.baseAtk + template.atkPerLevel * lvlFactor),
@@ -63,11 +64,7 @@ export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
   };
 }
 
-export function calcPlayerDamage(
-  slot: SaveSlot,
-  skill: SkillData,
-  enemy: Enemy
-): number {
+export function calcPlayerDamage(slot: SaveSlot, skill: SkillData, enemy: Enemy): number {
   const stats = getEffectiveStats(slot);
   const raw = Math.floor(stats.strength * skill.damage * (1 + slot.level * 0.05));
   const reduced = Math.max(1, raw - Math.max(0, enemy.def - enemy.weakened));
