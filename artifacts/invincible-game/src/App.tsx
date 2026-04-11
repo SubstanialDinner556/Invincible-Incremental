@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MainMenu } from "@/pages/MainMenu";
 import { CharacterCreate } from "@/pages/CharacterCreate";
 import { Hub } from "@/pages/Hub";
@@ -22,13 +22,36 @@ function App() {
   const [screen, setScreen] = useState<Screen>("menu");
   const [slot, setSlot] = useState<SaveSlot | null>(null);
   const [newSlotId, setNewSlotId] = useState<number>(0);
+  const slotRef = useRef<SaveSlot | null>(null);
 
   const handleSlotUpdate = (updated: SaveSlot) => {
+    slotRef.current = updated;
     setSlot(updated);
     saveSlot(updated);
   };
 
+  // Global auto-train interval — keeps running on any screen
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const s = slotRef.current;
+      if (!s || !s.autoTrain || s.level < 10) return;
+      const updated: SaveSlot = {
+        ...s,
+        autoTrainPending: {
+          strength: s.autoTrainPending.strength + 1,
+          defense:  s.autoTrainPending.defense  + 1,
+          speed:    s.autoTrainPending.speed    + 1,
+        },
+      };
+      slotRef.current = updated;
+      setSlot({ ...updated });
+      saveSlot(updated);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleLoad = (s: SaveSlot) => {
+    slotRef.current = s;
     setSlot(s);
     setScreen("hub");
   };
@@ -39,6 +62,7 @@ function App() {
   };
 
   const handleCreated = (s: SaveSlot) => {
+    slotRef.current = s;
     setSlot(s);
     setScreen("hub");
   };

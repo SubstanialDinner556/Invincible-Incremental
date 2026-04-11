@@ -33,6 +33,8 @@ export function getDefaultSlot(id: number): SaveSlot {
     kills: 0,
     raceUnlocked: false,
     appearance: { ...DEFAULT_APPEARANCE },
+    autoTrain: false,
+    autoTrainPending: { strength: 0, defense: 0, speed: 0 },
     createdAt: new Date().toISOString(),
     lastSaved: new Date().toISOString(),
   };
@@ -59,6 +61,10 @@ export function loadAllSlots(): (SaveSlot | null)[] {
       }
       if (slot && !slot.equippedMoves) {
         slot.equippedMoves = slot.unlockedSkills?.slice(0, 1) ?? ["basic_strike"];
+      }
+      if (slot && slot.autoTrain === undefined) slot.autoTrain = false;
+      if (slot && !slot.autoTrainPending) {
+        slot.autoTrainPending = { strength: 0, defense: 0, speed: 0 };
       }
       return slot;
     });

@@ -29,12 +29,10 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
   const [dots, setDots] = useState<Dot[]>([]);
   const [score, setScore] = useState(0);
   const [countdown, setCountdown] = useState(3);
-  const [autoTraining, setAutoTraining] = useState(false);
   const arenaRef = useRef<HTMLDivElement>(null);
   const dotIdRef = useRef(0);
 
   const canAutoTrain = slot.level >= 10;
-  const AUTO_RATE = 1; // points per 2 seconds
 
   const spawnDot = useCallback(() => {
     if (!arenaRef.current || !selectedStat) return;
@@ -107,34 +105,23 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
     onExit();
   };
 
-  // Auto-train: gain points passively, can collect at any time
-  const [autoPoints, setAutoPoints] = useState<Record<StatKey, number>>({ strength: 0, defense: 0, speed: 0 });
-  useEffect(() => {
-    if (!canAutoTrain || !autoTraining) return;
-    const interval = setInterval(() => {
-      setAutoPoints((prev) => ({
-        strength: prev.strength + AUTO_RATE,
-        defense:  prev.defense  + AUTO_RATE,
-        speed:    prev.speed    + AUTO_RATE,
-      }));
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [canAutoTrain, autoTraining]);
-
   const collectAutoPoints = (stat: StatKey) => {
-    if (autoPoints[stat] === 0) return;
-    const pts = autoPoints[stat];
+    const pts = slot.autoTrainPending[stat];
+    if (pts === 0) return;
     let updated: SaveSlot = {
       ...slot,
-      trainedStats: {
-        ...slot.trainedStats,
-        [stat]: slot.trainedStats[stat] + pts,
-      },
+      trainedStats: { ...slot.trainedStats, [stat]: slot.trainedStats[stat] + pts },
+      autoTrainPending: { ...slot.autoTrainPending, [stat]: 0 },
     };
     updated = addXp(updated, pts * 10);
     saveSlot(updated);
     onSlotUpdate(updated);
-    setAutoPoints((prev) => ({ ...prev, [stat]: 0 }));
+  };
+
+  const toggleAutoTrain = () => {
+    const updated: SaveSlot = { ...slot, autoTrain: !slot.autoTrain };
+    saveSlot(updated);
+    onSlotUpdate(updated);
   };
 
   const startTraining = (stat: StatKey) => {
@@ -170,7 +157,6 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
           <div className="w-full space-y-2">
             {(["strength", "defense", "speed"] as StatKey[]).map((stat) => {
               const c = statConfig[stat];
-              const auto = autoPoints[stat];
               return (
                 <div key={stat} className="card-base" style={{ borderColor: c.color + "33" }}>
                   <div className="flex items-center gap-3">
@@ -189,10 +175,10 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                       style={{ background: c.color + "22", color: c.color, border: `1px solid ${c.color}44` }}>
                       Manual Train
                     </button>
-                    {canAutoTrain && auto > 0 && (
+                    {canAutoTrain && slot.autoTrainPending[stat] > 0 && (
                       <button onClick={() => collectAutoPoints(stat)}
                         className="flex-1 py-1.5 rounded text-xs font-bold bg-accent/20 text-accent border border-accent/40 animate-pulse">
-                        Collect +{auto}
+                        Collect +{slot.autoTrainPending[stat]}
                       </button>
                     )}
                   </div>
@@ -209,12 +195,12 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                   <p className="text-xs text-muted-foreground">+1 to all stats every 2s passively</p>
                 </div>
                 <button
-                  onClick={() => setAutoTraining((v) => !v)}
-                  className={`px-3 py-1.5 rounded text-xs font-bold border transition-all ${autoTraining
+                  onClick={toggleAutoTrain}
+                  className={`px-3 py-1.5 rounded text-xs font-bold border transition-all ${slot.autoTrain
                     ? "bg-accent text-background border-accent"
                     : "border-border text-muted-foreground"}`}
                 >
-                  {autoTraining ? "ON" : "OFF"}
+                  {slot.autoTrain ? "ON" : "OFF"}
                 </button>
               </div>
             </div>

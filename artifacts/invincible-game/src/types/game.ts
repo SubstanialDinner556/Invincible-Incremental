@@ -81,6 +81,8 @@ export interface SaveSlot {
   kills: number;
   raceUnlocked: boolean;
   appearance: CharacterAppearance;
+  autoTrain: boolean;
+  autoTrainPending: { strength: number; defense: number; speed: number };
   createdAt: string;
   lastSaved: string;
 }
