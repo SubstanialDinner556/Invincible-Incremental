@@ -1,0 +1,371 @@
+import { useState } from "react";
+import { saveSlot } from "@/lib/storage";
+import { getEffectiveStats, getPlayerHp } from "@/lib/battleEngine";
+import { RACES, TRAITS, STYLES, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
+import { PlayerAvatar } from "@/components/EnemySprite";
+import { StatBar } from "@/components/StatBar";
+import type { SaveSlot } from "@/types/game";
+
+interface HubProps {
+  slot: SaveSlot;
+  onSlotUpdate: (slot: SaveSlot) => void;
+  onBattle: () => void;
+  onTrain: () => void;
+  onSkillTree: () => void;
+  onStory: () => void;
+  onBack: () => void;
+}
+
+export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStory, onBack }: HubProps) {
+  const [showRaceSpin, setShowRaceSpin] = useState(false);
+  const [showTraitRoll, setShowTraitRoll] = useState(false);
+  const [showStyleRoll, setShowStyleRoll] = useState(false);
+  const [activeTab, setActiveTab] = useState<"overview" | "character" | "world">("overview");
+
+  const stats = getEffectiveStats(slot);
+  const maxHp = getPlayerHp(slot);
+  const race = RACES.find((r) => r.name === slot.race);
+  const trait = TRAITS.find((t) => t.id === slot.trait);
+  const style = STYLES.find((s) => s.id === slot.style);
+
+  const missionLabel = {
+    skrawlers: "Hunt Skrawlers & Critters",
+    rogue_viltrumites: "Defeat Rogue Viltrumites",
+    battle_hardened: "Take Down Battle-Hardened Viltrumites",
+    nolans_elite: "Fight Nolan's Elite",
+  }[slot.currentMission];
+
+  const missionColor = {
+    skrawlers: "#e67e22",
+    rogue_viltrumites: "#c0392b",
+    battle_hardened: "#8e44ad",
+    nolans_elite: "#2c3e50",
+  }[slot.currentMission];
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <header className="bg-card border-b border-border px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button onClick={onBack} className="text-muted-foreground hover:text-foreground text-sm">← Slots</button>
+          <div className="w-px h-4 bg-border" />
+          <div className="flex items-center gap-2">
+            <div style={{ filter: `drop-shadow(0 0 6px ${race?.color ?? "#888"}88)` }}>
+              <PlayerAvatar size={32} race={slot.race ?? undefined} />
+            </div>
+            <div>
+              <p className="font-bold text-sm leading-none">{slot.name}</p>
+              <p className="text-xs leading-none mt-0.5" style={{ color: race?.color ?? "#888" }}>
+                {slot.race ?? "No Race"} · Lv.{slot.level}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-4 text-sm">
+          <span className="text-accent font-bold">{slot.gold}g</span>
+          <span className="text-muted-foreground">{slot.sp} SP</span>
+          <span className="text-muted-foreground text-xs">{slot.kills} kills</span>
+        </div>
+      </header>
+
+      <div className="flex border-b border-border">
+        {(["overview", "character", "world"] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`flex-1 py-2.5 text-sm font-semibold capitalize transition-colors ${
+              activeTab === tab
+                ? "border-b-2 border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-lg mx-auto w-full">
+        {activeTab === "overview" && (
+          <>
+            <div className="card-base space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-foreground">Status</h3>
+                <span className="text-xs text-muted-foreground">{slot.xp} / {slot.xpToNext} XP</span>
+              </div>
+              <StatBar label="Health" current={maxHp} max={maxHp} color="hp" />
+              <StatBar label="Experience" current={slot.xp} max={slot.xpToNext} color="xp" />
+            </div>
+
+            <div className="card-base">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: missionColor }} />
+                <h3 className="font-bold text-foreground text-sm">Active Mission</h3>
+              </div>
+              <p className="font-semibold text-base" style={{ color: missionColor }}>{missionLabel}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {slot.currentMission === "skrawlers" && "Level 1–5 zone"}
+                {slot.currentMission === "rogue_viltrumites" && "Level 5–10 zone"}
+                {slot.currentMission === "battle_hardened" && "Level 10–20 zone"}
+                {slot.currentMission === "nolans_elite" && "Level 20+ zone"}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              <StatBlock label="Strength" value={stats.strength} />
+              <StatBlock label="Defense" value={stats.defense} />
+              <StatBlock label="Speed" value={stats.speed} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={onBattle} className="btn-primary py-4 text-base font-black glow-primary">
+                ⚔ FIGHT
+              </button>
+              <button onClick={onTrain} className="btn-accent py-4 text-base font-black">
+                ◈ TRAIN
+              </button>
+              {slot.level >= 3 && (
+                <button onClick={onSkillTree} className="btn-secondary py-3 text-sm font-semibold col-span-2">
+                  Skill Tree {slot.sp > 0 && <span className="ml-1 text-accent">({slot.sp} SP)</span>}
+                </button>
+              )}
+              {slot.level >= 5 && (
+                <button onClick={onStory} className="btn-secondary py-3 text-sm font-semibold col-span-2">
+                  Story Mode
+                </button>
+              )}
+            </div>
+          </>
+        )}
+
+        {activeTab === "character" && (
+          <>
+            <div className="card-base flex items-center gap-4">
+              <div style={{ filter: `drop-shadow(0 0 12px ${race?.color ?? "#888"}66)` }}>
+                <PlayerAvatar size={80} race={slot.race ?? undefined} />
+              </div>
+              <div className="flex-1">
+                <p className="text-xl font-black text-foreground">{slot.name}</p>
+                <p className="font-semibold" style={{ color: race?.color ?? "#888" }}>{slot.race ?? "No Race"}</p>
+                <p className="text-sm text-muted-foreground mt-0.5">Level {slot.level} Fighter</p>
+              </div>
+            </div>
+
+            <div className="card-base space-y-2">
+              <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground mb-3">Effective Stats</h3>
+              {[
+                { label: "Strength", base: slot.baseStats.strength, trained: slot.trainedStats.strength, bonus: (race?.bonuses?.strength ?? 0) + (trait?.bonuses?.strength ?? 0) + (style?.bonuses?.strength ?? 0) },
+                { label: "Defense", base: slot.baseStats.defense, trained: slot.trainedStats.defense, bonus: (race?.bonuses?.defense ?? 0) + (trait?.bonuses?.defense ?? 0) + (style?.bonuses?.defense ?? 0) },
+                { label: "Speed", base: slot.baseStats.speed, trained: slot.trainedStats.speed, bonus: (race?.bonuses?.speed ?? 0) + (trait?.bonuses?.speed ?? 0) + (style?.bonuses?.speed ?? 0) },
+              ].map((s) => (
+                <div key={s.label} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
+                  <span className="text-foreground font-semibold">{s.label}</span>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>{s.base} base</span>
+                    {s.trained > 0 && <span className="text-accent">+{s.trained} trained</span>}
+                    {s.bonus > 0 && <span className="text-chart-3">+{s.bonus} bonus</span>}
+                    {s.bonus < 0 && <span className="text-destructive">{s.bonus} penalty</span>}
+                    <span className="font-bold text-foreground">{s.base + s.trained + s.bonus}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="card-base space-y-3">
+              <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground">Attributes</h3>
+
+              {trait && (
+                <div className="flex items-center justify-between py-2 border-b border-border">
+                  <div>
+                    <p className="font-bold text-foreground">{trait.name}</p>
+                    <p className="text-xs text-muted-foreground">Trait</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={trait.rarity === "Legendary" ? "badge-legendary" : trait.rarity === "Rare" ? "badge-rare" : "badge-common"}>
+                      {trait.rarity}
+                    </span>
+                    <button onClick={() => setShowTraitRoll(true)} className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded">
+                      Re-Roll
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {style && (
+                <div className="flex items-center justify-between py-2 border-b border-border">
+                  <div>
+                    <p className="font-bold text-foreground">{style.name}</p>
+                    <p className="text-xs text-muted-foreground">Style</p>
+                  </div>
+                  <button onClick={() => setShowStyleRoll(true)} className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded">
+                    Re-Roll
+                  </button>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between py-2">
+                <div>
+                  <p className="font-bold" style={{ color: race?.color }}>{slot.race ?? "No Race"}</p>
+                  <p className="text-xs text-muted-foreground">Race</p>
+                </div>
+                <button
+                  onClick={() => setShowRaceSpin(true)}
+                  className="text-xs border px-2 py-1 rounded transition-colors"
+                  style={{ borderColor: "#c0392b66", color: "#c0392b" }}
+                >
+                  Spin Race ⚠
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {activeTab === "world" && (
+          <div className="card-base space-y-3">
+            <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground mb-2">Mission Zones</h3>
+            {[
+              { label: "Skrawlers & Critters", range: "Lv. 1–5", color: "#e67e22", desc: "Small but relentless creatures. Good for warming up." },
+              { label: "Rogue Viltrumites", range: "Lv. 5–10", color: "#c0392b", desc: "Deserters from the Empire. Dangerous and proud." },
+              { label: "Battle-Hardened Viltrumites", range: "Lv. 10–20", color: "#8e44ad", desc: "Veterans who've survived a hundred wars." },
+              { label: "Nolan's Elite", range: "Lv. 20+", color: "#2c3e50", desc: "Hand-picked soldiers of the Viltrum Empire." },
+            ].map((zone) => (
+              <div key={zone.label} className="p-3 rounded-lg border"
+                style={{ borderColor: zone.color + "44", background: zone.color + "08" }}>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="font-bold text-sm" style={{ color: zone.color }}>{zone.label}</p>
+                  <span className="text-xs text-muted-foreground">{zone.range}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{zone.desc}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {showRaceSpin && (
+        <RaceSpinWarning
+          onConfirm={() => {
+            const newRace = rollRace();
+            const updated = {
+              ...slot,
+              race: newRace.name,
+              level: 1,
+              xp: 0,
+              xpToNext: 100,
+              baseStats: { strength: 5, defense: 5, speed: 5 },
+              trainedStats: { strength: 0, defense: 0, speed: 0 },
+              sp: 0,
+              unlockedSkills: ["basic_strike" as const],
+              gold: 0,
+              kills: 0,
+              currentMission: "skrawlers" as const,
+            };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+            setShowRaceSpin(false);
+          }}
+          onCancel={() => setShowRaceSpin(false)}
+        />
+      )}
+
+      {showTraitRoll && (
+        <SimpleRollModal
+          title="Re-Roll Trait"
+          body="Your current trait will be lost and a new one randomly assigned."
+          confirmLabel="Roll"
+          onConfirm={() => {
+            const t = rollTrait();
+            const updated = { ...slot, trait: t.id };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+            setShowTraitRoll(false);
+          }}
+          onCancel={() => setShowTraitRoll(false)}
+        />
+      )}
+
+      {showStyleRoll && (
+        <SimpleRollModal
+          title="Re-Roll Style"
+          body="Your current style will be replaced with a new random one."
+          confirmLabel="Roll"
+          onConfirm={() => {
+            const s = rollStyle();
+            const updated = { ...slot, style: s.id };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+            setShowStyleRoll(false);
+          }}
+          onCancel={() => setShowStyleRoll(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function StatBlock({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="card-base text-center py-3">
+      <p className="text-2xl font-black text-foreground">{value}</p>
+      <p className="text-xs text-muted-foreground uppercase tracking-wide">{label}</p>
+    </div>
+  );
+}
+
+function RaceSpinWarning({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+  const [typed, setTyped] = useState("");
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
+      <div className="card-base max-w-sm w-full mx-4 fade-in border-2 border-destructive/60" style={{ boxShadow: "0 0 32px hsl(0 75% 50% / 0.4)" }}>
+        <div className="text-center mb-4">
+          <p className="text-4xl mb-2">⚠️</p>
+          <h3 className="text-xl font-black text-destructive">RACE WIPE WARNING</h3>
+        </div>
+        <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 mb-4 text-sm space-y-2">
+          <p className="text-foreground font-semibold">Spinning your race will wipe:</p>
+          <ul className="text-muted-foreground space-y-1 text-xs">
+            <li>• All levels and XP</li>
+            <li>• All trained stats</li>
+            <li>• Skill points and unlocked skills</li>
+            <li>• Gold and kills</li>
+          </ul>
+          <p className="text-accent font-semibold text-xs mt-2">Your race will be randomly re-assigned.</p>
+        </div>
+        <p className="text-xs text-muted-foreground mb-2">Type <strong>SPIN</strong> to confirm:</p>
+        <input
+          type="text"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value.toUpperCase())}
+          placeholder="SPIN"
+          className="w-full bg-muted border border-border rounded px-3 py-2 text-foreground text-center font-mono font-bold mb-4 focus:outline-none focus:border-destructive"
+        />
+        <div className="flex gap-3">
+          <button onClick={onCancel} className="flex-1 btn-secondary">Cancel</button>
+          <button
+            onClick={onConfirm}
+            disabled={typed !== "SPIN"}
+            className="flex-1 btn-danger disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Spin Race
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SimpleRollModal({ title, body, confirmLabel, onConfirm, onCancel }: {
+  title: string; body: string; confirmLabel: string;
+  onConfirm: () => void; onCancel: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+      <div className="card-base max-w-sm w-full mx-4 fade-in">
+        <h3 className="text-lg font-bold mb-2">{title}</h3>
+        <p className="text-sm text-muted-foreground mb-5">{body}</p>
+        <div className="flex gap-3">
+          <button onClick={onCancel} className="flex-1 btn-secondary">Cancel</button>
+          <button onClick={onConfirm} className="flex-1 btn-accent">{confirmLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

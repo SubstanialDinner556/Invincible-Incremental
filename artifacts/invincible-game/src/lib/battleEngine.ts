@@ -1,0 +1,108 @@
+import type { SaveSlot, Enemy, EnemyTemplate, Stats, SkillData } from "@/types/game";
+import { ENEMIES, RACES, TRAITS, STYLES, SKILLS } from "./gameData";
+
+export function getEffectiveStats(slot: SaveSlot): Stats {
+  const race = RACES.find((r) => r.name === slot.race);
+  const trait = slot.trait ? TRAITS.find((t) => t.id === slot.trait) : null;
+  const style = STYLES.find((s) => s.id === slot.style);
+
+  const base = slot.baseStats;
+  const trained = slot.trainedStats;
+  const raceBon = race?.bonuses ?? {};
+  const traitBon = trait?.bonuses ?? {};
+  const styleBon = style?.bonuses ?? {};
+
+  return {
+    strength:
+      base.strength +
+      trained.strength +
+      (raceBon.strength ?? 0) +
+      (traitBon.strength ?? 0) +
+      (styleBon.strength ?? 0),
+    defense:
+      base.defense +
+      trained.defense +
+      (raceBon.defense ?? 0) +
+      (traitBon.defense ?? 0) +
+      (styleBon.defense ?? 0),
+    speed:
+      base.speed +
+      trained.speed +
+      (raceBon.speed ?? 0) +
+      (traitBon.speed ?? 0) +
+      (styleBon.speed ?? 0),
+  };
+}
+
+export function getPlayerHp(slot: SaveSlot): number {
+  const stats = getEffectiveStats(slot);
+  return Math.floor(50 + stats.defense * 5 + slot.level * 8);
+}
+
+export function spawnEnemy(playerLevel: number): Enemy {
+  const eligible = ENEMIES.filter(
+    (e) => playerLevel >= e.minLevel && playerLevel <= e.maxLevel + 3
+  );
+  const template = eligible[Math.floor(Math.random() * eligible.length)] ?? ENEMIES[0];
+  return buildEnemy(template, playerLevel);
+}
+
+export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
+  const clampedLevel = Math.max(template.minLevel, Math.min(level, template.maxLevel));
+  const lvlFactor = clampedLevel - template.minLevel;
+  return {
+    id: template.id,
+    name: template.name,
+    type: template.type,
+    spriteColor: template.spriteColor,
+    maxHp: Math.floor(template.baseHp + template.hpPerLevel * lvlFactor),
+    hp: Math.floor(template.baseHp + template.hpPerLevel * lvlFactor),
+    atk: Math.floor(template.baseAtk + template.atkPerLevel * lvlFactor),
+    def: Math.floor(template.baseDef + template.defPerLevel * lvlFactor),
+    weakened: 0,
+  };
+}
+
+export function calcPlayerDamage(
+  slot: SaveSlot,
+  skill: SkillData,
+  enemy: Enemy
+): number {
+  const stats = getEffectiveStats(slot);
+  const raw = Math.floor(stats.strength * skill.damage * (1 + slot.level * 0.05));
+  const reduced = Math.max(1, raw - Math.max(0, enemy.def - enemy.weakened));
+  const variance = 0.85 + Math.random() * 0.3;
+  return Math.max(1, Math.floor(reduced * variance));
+}
+
+export function calcEnemyDamage(enemy: Enemy, slot: SaveSlot): number {
+  const stats = getEffectiveStats(slot);
+  const effectiveAtk = Math.max(1, enemy.atk - enemy.weakened);
+  const raw = Math.max(1, effectiveAtk - Math.floor(stats.defense * 0.4));
+  const variance = 0.8 + Math.random() * 0.4;
+  return Math.max(1, Math.floor(raw * variance));
+}
+
+export function isFinishable(enemy: Enemy): boolean {
+  return enemy.hp <= Math.floor(enemy.maxHp * 0.2);
+}
+
+export function getEnemyXpReward(enemyId: string, playerLevel: number): number {
+  const template = ENEMIES.find((e) => e.id === enemyId);
+  if (!template) return 20;
+  return Math.floor(template.xpReward * (1 + playerLevel * 0.05));
+}
+
+export function getEnemyGoldReward(enemyId: string, playerLevel: number): number {
+  const template = ENEMIES.find((e) => e.id === enemyId);
+  if (!template) return 5;
+  return Math.floor(template.goldReward * (1 + playerLevel * 0.03));
+}
+
+export function getSkillById(id: string): SkillData | undefined {
+  return SKILLS.find((s) => s.id === id);
+}
+
+export function getAvailableSkills(slot: SaveSlot): SkillData[] {
+  return SKILLS.filter((s) => slot.unlockedSkills.includes(s.id));
+}

@@ -1,42 +1,122 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
+import { useState } from "react";
+import { MainMenu } from "@/pages/MainMenu";
+import { CharacterCreate } from "@/pages/CharacterCreate";
+import { Hub } from "@/pages/Hub";
+import { Battle } from "@/pages/Battle";
+import { Training } from "@/pages/Training";
+import { SkillTree } from "@/pages/SkillTree";
+import { Story } from "@/pages/Story";
+import { loadAllSlots, saveSlot } from "@/lib/storage";
+import type { SaveSlot } from "@/types/game";
 
-const queryClient = new QueryClient();
-
-function Home() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Replit Agent is building...</h1>
-        <p className="mt-2 text-sm text-gray-600">Your app will appear here once it's ready.</p>
-      </div>
-    </div>
-  );
-}
-
-function Router() {
-  return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
+type Screen =
+  | "menu"
+  | "create"
+  | "hub"
+  | "battle"
+  | "train"
+  | "skill_tree"
+  | "story";
 
 function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
-  );
+  const [screen, setScreen] = useState<Screen>("menu");
+  const [slot, setSlot] = useState<SaveSlot | null>(null);
+  const [newSlotId, setNewSlotId] = useState<number>(0);
+
+  const handleSlotUpdate = (updated: SaveSlot) => {
+    setSlot(updated);
+    saveSlot(updated);
+  };
+
+  const handleLoad = (s: SaveSlot) => {
+    setSlot(s);
+    setScreen("hub");
+  };
+
+  const handleNew = (id: number) => {
+    setNewSlotId(id);
+    setScreen("create");
+  };
+
+  const handleCreated = (s: SaveSlot) => {
+    setSlot(s);
+    setScreen("hub");
+  };
+
+  if (screen === "menu") {
+    return <MainMenu onLoad={handleLoad} onNew={handleNew} />;
+  }
+
+  if (screen === "create") {
+    return (
+      <CharacterCreate
+        slotId={newSlotId}
+        onCreated={handleCreated}
+        onBack={() => setScreen("menu")}
+      />
+    );
+  }
+
+  if (!slot) {
+    setScreen("menu");
+    return null;
+  }
+
+  if (screen === "hub") {
+    return (
+      <Hub
+        slot={slot}
+        onSlotUpdate={handleSlotUpdate}
+        onBattle={() => setScreen("battle")}
+        onTrain={() => setScreen("train")}
+        onSkillTree={() => setScreen("skill_tree")}
+        onStory={() => setScreen("story")}
+        onBack={() => setScreen("menu")}
+      />
+    );
+  }
+
+  if (screen === "battle") {
+    return (
+      <Battle
+        slot={slot}
+        onSlotUpdate={handleSlotUpdate}
+        onExit={() => setScreen("hub")}
+      />
+    );
+  }
+
+  if (screen === "train") {
+    return (
+      <Training
+        slot={slot}
+        onSlotUpdate={handleSlotUpdate}
+        onExit={() => setScreen("hub")}
+      />
+    );
+  }
+
+  if (screen === "skill_tree") {
+    return (
+      <SkillTree
+        slot={slot}
+        onSlotUpdate={handleSlotUpdate}
+        onExit={() => setScreen("hub")}
+      />
+    );
+  }
+
+  if (screen === "story") {
+    return (
+      <Story
+        slot={slot}
+        onSlotUpdate={handleSlotUpdate}
+        onExit={() => setScreen("hub")}
+      />
+    );
+  }
+
+  return null;
 }
 
 export default App;

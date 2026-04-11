@@ -1,0 +1,83 @@
+import type { SaveSlot } from "@/types/game";
+import { xpToNextLevel } from "./gameData";
+
+const STORAGE_KEY = "invincible_saves";
+const MAX_SLOTS = 3;
+
+export function getDefaultSlot(id: number): SaveSlot {
+  return {
+    id,
+    name: "",
+    race: null,
+    trait: null,
+    style: "Basic",
+    level: 1,
+    xp: 0,
+    xpToNext: xpToNextLevel(1),
+    baseStats: { strength: 5, defense: 5, speed: 5 },
+    trainedStats: { strength: 0, defense: 0, speed: 0 },
+    sp: 0,
+    unlockedSkills: ["basic_strike"],
+    currentMission: "skrawlers",
+    gold: 0,
+    kills: 0,
+    raceUnlocked: false,
+    createdAt: new Date().toISOString(),
+    lastSaved: new Date().toISOString(),
+  };
+}
+
+export function loadAllSlots(): (SaveSlot | null)[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [null, null, null];
+    const data = JSON.parse(raw);
+    return Array.from({ length: MAX_SLOTS }, (_, i) => data[i] ?? null);
+  } catch {
+    return [null, null, null];
+  }
+}
+
+export function saveSlot(slot: SaveSlot): void {
+  const slots = loadAllSlots();
+  slots[slot.id] = { ...slot, lastSaved: new Date().toISOString() };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+}
+
+export function wipeSlot(id: number): void {
+  const slots = loadAllSlots();
+  const existing = slots[id];
+  if (existing) {
+    // Wipe resets everything BUT keeps the race
+    const wiped = getDefaultSlot(id);
+    wiped.race = existing.race;
+    wiped.name = existing.name;
+    wiped.createdAt = existing.createdAt;
+    slots[id] = wiped;
+  } else {
+    slots[id] = null;
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+}
+
+export function deleteSlot(id: number): void {
+  const slots = loadAllSlots();
+  slots[id] = null;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(slots));
+}
+
+export function addXp(slot: SaveSlot, amount: number): SaveSlot {
+  let updated = { ...slot, xp: slot.xp + amount };
+  while (updated.xp >= updated.xpToNext) {
+    updated.xp -= updated.xpToNext;
+    updated.level += 1;
+    updated.xpToNext = xpToNextLevel(updated.level);
+    updated.sp += 2;
+    // Update mission tier
+    if (updated.level >= 20) updated.currentMission = "nolans_elite";
+    else if (updated.level >= 10) updated.currentMission = "battle_hardened";
+    else if (updated.level >= 5) updated.currentMission = "rogue_viltrumites";
+    else updated.currentMission = "skrawlers";
+  }
+  return updated;
+}

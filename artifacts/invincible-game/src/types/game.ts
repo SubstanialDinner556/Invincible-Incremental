@@ -1,0 +1,122 @@
+export type Race = "Viltrumite" | "Thraxan" | "Half-Viltrumite";
+export type TraitId = "Agile" | "Valor" | "Durable" | "Unbreakable";
+export type StyleId = "Basic" | "Berserker" | "Balanced";
+export type SkillId = "basic_strike" | "viltrumite_strike" | "backbreaker" | "chop";
+export type StatKey = "strength" | "defense" | "speed";
+
+export interface RaceData {
+  name: Race;
+  description: string;
+  bonuses: Partial<Record<StatKey, number>>;
+  color: string;
+  lore: string;
+}
+
+export interface TraitData {
+  id: TraitId;
+  name: string;
+  description: string;
+  bonuses: Partial<Record<StatKey, number>>;
+  rarity: "Common" | "Rare" | "Legendary";
+  rarityColor: string;
+  weight: number;
+}
+
+export interface StyleData {
+  id: StyleId;
+  name: string;
+  description: string;
+  bonuses: Partial<Record<StatKey, number>>;
+}
+
+export interface SkillData {
+  id: SkillId;
+  name: string;
+  description: string;
+  spCost: number;
+  levelReq: number;
+  raceReq?: Race;
+  damage: number;
+  effect?: "weaken" | "heavy";
+  unlockable: boolean;
+}
+
+export interface Stats {
+  strength: number;
+  defense: number;
+  speed: number;
+}
+
+export interface SaveSlot {
+  id: number;
+  name: string;
+  race: Race | null;
+  trait: TraitId | null;
+  style: StyleId;
+  level: number;
+  xp: number;
+  xpToNext: number;
+  baseStats: Stats;
+  trainedStats: Stats;
+  sp: number;
+  unlockedSkills: SkillId[];
+  currentMission: MissionTier;
+  gold: number;
+  kills: number;
+  raceUnlocked: boolean;
+  createdAt: string;
+  lastSaved: string;
+}
+
+export type MissionTier = "skrawlers" | "rogue_viltrumites" | "battle_hardened" | "nolans_elite";
+
+export interface EnemyTemplate {
+  id: string;
+  name: string;
+  type: "Skrawler" | "Critter" | "Rogue Viltrumite" | "Battle-Hardened Viltrumite" | "Nolan's Elite";
+  spriteColor: string;
+  minLevel: number;
+  maxLevel: number;
+  baseHp: number;
+  hpPerLevel: number;
+  baseAtk: number;
+  atkPerLevel: number;
+  baseDef: number;
+  defPerLevel: number;
+  xpReward: number;
+  goldReward: number;
+}
+
+export interface Enemy {
+  id: string;
+  name: string;
+  type: EnemyTemplate["type"];
+  spriteColor: string;
+  maxHp: number;
+  hp: number;
+  atk: number;
+  def: number;
+  weakened: number;
+}
+
+export interface BattleMove {
+  skillId: SkillId;
+  name: string;
+  damage: number;
+  effect?: "weaken" | "heavy";
+}
+
+export type BattleLogEntry = {
+  actor: "player" | "enemy";
+  text: string;
+  type: "attack" | "effect" | "info" | "finisher" | "death";
+};
+
+export interface StoryChapter {
+  id: string;
+  title: string;
+  levelReq: number;
+  lines: { speaker: string; text: string }[];
+  reward?: { xp?: number; gold?: number; sp?: number };
+  completed?: boolean;
+}
