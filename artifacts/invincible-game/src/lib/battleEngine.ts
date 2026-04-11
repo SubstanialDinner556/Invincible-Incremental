@@ -37,18 +37,33 @@ export function getPlayerHp(slot: SaveSlot): number {
   return Math.floor(50 + stats.defense * 5 + slot.level * 8);
 }
 
+const VILTRUMITE_IDS = ["rogue_viltrumite", "battle_hardened", "nolans_elite"];
+
 export function spawnEnemy(playerLevel: number): Enemy {
-  const eligible = ENEMIES.filter(
-    (e) => playerLevel >= e.minLevel && playerLevel <= e.maxLevel + 3
-  );
-  const template = eligible[Math.floor(Math.random() * eligible.length)] ?? ENEMIES[0];
+  let pool = ENEMIES.filter((e) => playerLevel >= e.minLevel);
+
+  // Tiered progression — higher tiers replace lower enemies
+  if (playerLevel >= 20) {
+    // Nolan's Elite zone: remove Skrawler, Critter, Rogue Viltrumite
+    pool = pool.filter((e) => !["skrawler", "critter", "rogue_viltrumite"].includes(e.id));
+  } else if (playerLevel >= 10) {
+    // Battle-Hardened zone: remove Skrawler and Critter
+    pool = pool.filter((e) => !["skrawler", "critter"].includes(e.id));
+  }
+
+  if (pool.length === 0) pool = [ENEMIES[0]];
+  const template = randFrom(pool);
   return buildEnemy(template, playerLevel);
 }
 
 export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
-  const clampedLevel = Math.max(template.minLevel, Math.min(level, template.maxLevel));
-  const lvlFactor = clampedLevel - template.minLevel;
-  const isViltrumite = template.type.includes("Viltrumite") || template.type === "Nolan's Elite";
+  const isViltrumite = VILTRUMITE_IDS.includes(template.id);
+  // Viltrumites scale freely with player level — no max cap
+  const effectiveLevel = isViltrumite
+    ? Math.max(template.minLevel, level)
+    : Math.max(template.minLevel, Math.min(level, template.maxLevel));
+
+  const lvlFactor = effectiveLevel - template.minLevel;
   return {
     id: template.id,
     name: template.name,
@@ -101,5 +116,10 @@ export function getSkillById(id: string): SkillData | undefined {
 }
 
 export function getAvailableSkills(slot: SaveSlot): SkillData[] {
-  return SKILLS.filter((s) => slot.unlockedSkills.includes(s.id));
+  const moves = slot.equippedMoves ?? slot.unlockedSkills;
+  return moves.map((id) => SKILLS.find((s) => s.id === id)).filter(Boolean) as SkillData[];
+}
+
+export function getMoveSlotCount(level: number): number {
+  return Math.min(6, level);
 }

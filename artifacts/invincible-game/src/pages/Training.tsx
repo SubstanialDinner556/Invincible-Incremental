@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { saveSlot } from "@/lib/storage";
+import { saveSlot, addXp } from "@/lib/storage";
 import type { SaveSlot, StatKey } from "@/types/game";
 
 interface TrainingProps {
@@ -18,8 +18,8 @@ interface Dot {
 
 const DOT_COLORS = {
   strength: ["#e74c3c", "#c0392b", "#e67e22"],
-  defense: ["#2980b9", "#1abc9c", "#16a085"],
-  speed: ["#f39c12", "#f1c40f", "#e67e22"],
+  defense:  ["#2980b9", "#1abc9c", "#16a085"],
+  speed:    ["#f39c12", "#f1c40f", "#e67e22"],
 };
 
 export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
@@ -29,15 +29,19 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
   const [dots, setDots] = useState<Dot[]>([]);
   const [score, setScore] = useState(0);
   const [countdown, setCountdown] = useState(3);
+  const [autoTraining, setAutoTraining] = useState(false);
   const arenaRef = useRef<HTMLDivElement>(null);
   const dotIdRef = useRef(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const canAutoTrain = slot.level >= 10;
+  const AUTO_RATE = 1; // points per 2 seconds
 
   const spawnDot = useCallback(() => {
     if (!arenaRef.current || !selectedStat) return;
     const { width, height } = arenaRef.current.getBoundingClientRect();
-    const margin = 40;
-    const size = 28 + Math.random() * 20;
+    const margin = 36;
+    // Bigger dots = easier clicking
+    const size = 38 + Math.random() * 22;
     const colors = DOT_COLORS[selectedStat];
     const color = colors[Math.floor(Math.random() * colors.length)];
     const newDot: Dot = {
@@ -47,21 +51,16 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
       size,
       color,
     };
-    setDots((prev) => {
-      const next = [...prev, newDot];
-      return next.slice(-10);
-    });
+    setDots((prev) => [...prev, newDot].slice(-12));
+    // Dots live longer = easier
     setTimeout(() => {
       setDots((prev) => prev.filter((d) => d.id !== newDot.id));
-    }, 1200 + Math.random() * 600);
+    }, 1800 + Math.random() * 600);
   }, [selectedStat]);
 
   useEffect(() => {
     if (phase === "countdown") {
-      if (countdown <= 0) {
-        setPhase("active");
-        return;
-      }
+      if (countdown <= 0) { setPhase("active"); return; }
       const t = setTimeout(() => setCountdown((c) => c - 1), 1000);
       return () => clearTimeout(t);
     }
@@ -69,7 +68,8 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
 
   useEffect(() => {
     if (phase !== "active") return;
-    const spawnInterval = setInterval(spawnDot, 400);
+    // Spawn every 280ms (faster than before = more dots on screen)
+    const spawnInterval = setInterval(spawnDot, 280);
     const timer = setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
@@ -82,10 +82,7 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
         return t - 1;
       });
     }, 1000);
-    return () => {
-      clearInterval(spawnInterval);
-      clearInterval(timer);
-    };
+    return () => { clearInterval(spawnInterval); clearInterval(timer); };
   }, [phase, spawnDot]);
 
   const handleDotClick = (id: number) => {
@@ -96,16 +93,48 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
 
   const handleApplyGains = () => {
     if (!selectedStat) return;
-    const updated = {
+    let updated: SaveSlot = {
       ...slot,
       trainedStats: {
         ...slot.trainedStats,
         [selectedStat]: slot.trainedStats[selectedStat] + score,
       },
     };
+    // Award XP: 10 XP per stat point trained
+    updated = addXp(updated, score * 10);
     saveSlot(updated);
     onSlotUpdate(updated);
     onExit();
+  };
+
+  // Auto-train: gain points passively, can collect at any time
+  const [autoPoints, setAutoPoints] = useState<Record<StatKey, number>>({ strength: 0, defense: 0, speed: 0 });
+  useEffect(() => {
+    if (!canAutoTrain || !autoTraining) return;
+    const interval = setInterval(() => {
+      setAutoPoints((prev) => ({
+        strength: prev.strength + AUTO_RATE,
+        defense:  prev.defense  + AUTO_RATE,
+        speed:    prev.speed    + AUTO_RATE,
+      }));
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [canAutoTrain, autoTraining]);
+
+  const collectAutoPoints = (stat: StatKey) => {
+    if (autoPoints[stat] === 0) return;
+    const pts = autoPoints[stat];
+    let updated: SaveSlot = {
+      ...slot,
+      trainedStats: {
+        ...slot.trainedStats,
+        [stat]: slot.trainedStats[stat] + pts,
+      },
+    };
+    updated = addXp(updated, pts * 10);
+    saveSlot(updated);
+    onSlotUpdate(updated);
+    setAutoPoints((prev) => ({ ...prev, [stat]: 0 }));
   };
 
   const startTraining = (stat: StatKey) => {
@@ -119,8 +148,8 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
 
   const statConfig = {
     strength: { label: "Strength", emoji: "💪", desc: "Hit harder. Raw power.", color: "#e74c3c" },
-    defense: { label: "Defense", emoji: "🛡", desc: "Take less damage. Endure.", color: "#2980b9" },
-    speed: { label: "Speed", emoji: "⚡", desc: "Move faster. Act first.", color: "#f39c12" },
+    defense:  { label: "Defense",  emoji: "🛡",  desc: "Take less damage. Endure.", color: "#2980b9" },
+    speed:    { label: "Speed",    emoji: "⚡",  desc: "Move faster. Act first.", color: "#f39c12" },
   };
 
   return (
@@ -128,44 +157,72 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
       <header className="bg-card border-b border-border px-4 py-2 flex items-center justify-between">
         <button onClick={onExit} className="text-sm text-muted-foreground hover:text-foreground">← Hub</button>
         <p className="font-bold">Training</p>
-        <div />
+        <p className="text-xs text-muted-foreground">Lv.{slot.level}</p>
       </header>
 
       {phase === "select" && (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 gap-6 max-w-md mx-auto w-full">
-          <div className="text-center">
-            <h2 className="text-2xl font-black text-foreground mb-1">Choose a Stat to Train</h2>
-            <p className="text-muted-foreground text-sm">Click the dots as fast as you can. Each hit = 1 stat point.</p>
+        <div className="flex-1 flex flex-col items-center p-4 gap-4 max-w-md mx-auto w-full">
+          <div className="text-center pt-2">
+            <h2 className="text-xl font-black text-foreground mb-1">Choose a Stat to Train</h2>
+            <p className="text-muted-foreground text-xs">Each hit = 1 stat point + 10 XP</p>
           </div>
 
-          <div className="w-full space-y-3">
+          <div className="w-full space-y-2">
             {(["strength", "defense", "speed"] as StatKey[]).map((stat) => {
               const c = statConfig[stat];
+              const auto = autoPoints[stat];
               return (
-                <button
-                  key={stat}
-                  onClick={() => startTraining(stat)}
-                  className="w-full card-base flex items-center gap-4 py-4 hover:brightness-110 transition-all text-left"
-                  style={{ borderColor: c.color + "44" }}
-                >
-                  <span className="text-2xl">{c.emoji}</span>
-                  <div className="flex-1">
-                    <p className="font-bold text-foreground">{c.label}</p>
-                    <p className="text-xs text-muted-foreground">{c.desc}</p>
+                <div key={stat} className="card-base" style={{ borderColor: c.color + "33" }}>
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{c.emoji}</span>
+                    <div className="flex-1">
+                      <p className="font-bold text-foreground text-sm">{c.label}</p>
+                      <p className="text-xs text-muted-foreground">{c.desc}</p>
+                    </div>
+                    <div className="text-right text-xs text-muted-foreground">
+                      <p className="font-bold text-foreground">{slot.baseStats[stat] + slot.trainedStats[stat]}</p>
+                    </div>
                   </div>
-                  <div className="text-right text-xs text-muted-foreground">
-                    <p className="font-bold text-foreground">{slot.baseStats[stat] + slot.trainedStats[stat]}</p>
-                    <p>current</p>
+                  <div className="flex gap-2 mt-2">
+                    <button onClick={() => startTraining(stat)}
+                      className="flex-1 py-1.5 rounded text-xs font-bold transition-all"
+                      style={{ background: c.color + "22", color: c.color, border: `1px solid ${c.color}44` }}>
+                      Manual Train
+                    </button>
+                    {canAutoTrain && auto > 0 && (
+                      <button onClick={() => collectAutoPoints(stat)}
+                        className="flex-1 py-1.5 rounded text-xs font-bold bg-accent/20 text-accent border border-accent/40 animate-pulse">
+                        Collect +{auto}
+                      </button>
+                    )}
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
 
-          <div className="card-base w-full text-center text-sm text-muted-foreground">
-            <p className="font-semibold text-foreground mb-1">How it Works</p>
-            <p>Dots appear on screen for a limited time. Click them before they vanish. You have 20 seconds.</p>
-          </div>
+          {canAutoTrain && (
+            <div className="card-base w-full">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-sm text-foreground">Auto-Training</p>
+                  <p className="text-xs text-muted-foreground">+1 to all stats every 2s passively</p>
+                </div>
+                <button
+                  onClick={() => setAutoTraining((v) => !v)}
+                  className={`px-3 py-1.5 rounded text-xs font-bold border transition-all ${autoTraining
+                    ? "bg-accent text-background border-accent"
+                    : "border-border text-muted-foreground"}`}
+                >
+                  {autoTraining ? "ON" : "OFF"}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!canAutoTrain && (
+            <p className="text-xs text-muted-foreground text-center">Auto-training unlocks at Level 10</p>
+          )}
         </div>
       )}
 
@@ -182,9 +239,9 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
         </div>
       )}
 
-      {(phase === "active") && selectedStat && (
+      {phase === "active" && selectedStat && (
         <div className="flex-1 flex flex-col">
-          <div className="flex items-center justify-between px-4 py-3 bg-card border-b border-border">
+          <div className="flex items-center justify-between px-4 py-2 bg-card border-b border-border">
             <div className="text-sm">
               <span className="text-muted-foreground">Score: </span>
               <span className="font-black text-accent text-lg">{score}</span>
@@ -194,36 +251,20 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
             </div>
             <p className="text-sm text-muted-foreground capitalize">{statConfig[selectedStat].label}</p>
           </div>
-
           <div className="w-full h-1.5 bg-muted">
-            <div
-              className="h-full transition-all duration-1000"
-              style={{
-                width: `${(timeLeft / 20) * 100}%`,
-                background: timeLeft <= 5 ? "#e74c3c" : statConfig[selectedStat].color,
-              }}
-            />
+            <div className="h-full transition-all duration-1000"
+              style={{ width: `${(timeLeft / 20) * 100}%`, background: timeLeft <= 5 ? "#e74c3c" : statConfig[selectedStat].color }}/>
           </div>
-
-          <div
-            ref={arenaRef}
-            className="flex-1 relative overflow-hidden select-none"
-            style={{ background: "radial-gradient(circle at center, hsl(220 20% 9%) 0%, hsl(220 20% 6%) 100%)" }}
-          >
+          <div ref={arenaRef} className="flex-1 relative overflow-hidden select-none"
+            style={{ background: "radial-gradient(circle at center, hsl(220 20% 9%) 0%, hsl(220 20% 6%) 100%)" }}>
             {dots.map((dot) => (
-              <button
-                key={dot.id}
-                className="training-dot absolute focus:outline-none"
+              <button key={dot.id} className="training-dot absolute focus:outline-none"
                 style={{
-                  left: dot.x,
-                  top: dot.y,
-                  width: dot.size,
-                  height: dot.size,
+                  left: dot.x, top: dot.y, width: dot.size, height: dot.size,
                   background: `radial-gradient(circle at 35% 35%, ${dot.color}ff, ${dot.color}88)`,
                   boxShadow: `0 0 ${dot.size / 2}px ${dot.color}88, 0 0 ${dot.size}px ${dot.color}44`,
                 }}
-                onClick={() => handleDotClick(dot.id)}
-              />
+                onClick={() => handleDotClick(dot.id)}/>
             ))}
             <p className="absolute bottom-4 left-0 right-0 text-center text-muted-foreground text-sm pointer-events-none">
               Click the dots!
@@ -237,7 +278,7 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
           <div className="text-center">
             <p className="text-muted-foreground uppercase tracking-widest text-sm mb-2">Training Complete</p>
             <p className="text-6xl font-black" style={{ color: statConfig[selectedStat].color }}>{score}</p>
-            <p className="text-muted-foreground mt-1">{statConfig[selectedStat].label} points earned</p>
+            <p className="text-muted-foreground mt-1">{statConfig[selectedStat].label} points + {score * 10} XP</p>
           </div>
 
           <div className="card-base w-full">

@@ -165,7 +165,9 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
             <div style={{ filter: `drop-shadow(0 0 10px ${race === "Viltrumite" ? "#c0392b" : race === "Thraxan" ? "#8e44ad" : "#2980b9"}88)` }}>
               <PlayerAvatar size={100} race={race ?? undefined}
                 hairStyle={slot.appearance?.hairStyle}
+                hairSides={slot.appearance?.hairSides}
                 hairColor={slot.appearance?.hairColor}
+                eyeColor={slot.appearance?.eyeColor}
                 bodyType={slot.appearance?.bodyType}
                 skinColor={slot.appearance?.skinColor}
               />
@@ -206,12 +208,67 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
           </div>
         )}
 
+        {/* ── Action buttons — above the log ── */}
+        <div className="border-t border-border px-4 py-3 space-y-2 bg-card">
+          {phase === "player_turn" && (
+            <>
+              {canFinish && (
+                <button onClick={handleFinisher}
+                  className="w-full py-3 rounded-lg font-black text-base tracking-wide border-2 transition-all"
+                  style={{ background: "linear-gradient(135deg, #c0392b, #e74c3c)", borderColor: "#922b21", color: "#fff", boxShadow: "0 0 20px rgba(231,76,60,0.5)" }}>
+                  ✦ CHOP FINISHER ✦
+                </button>
+              )}
+              <div className="grid grid-cols-2 gap-2">
+                {availableSkills.map((skill) => (
+                  <button key={skill.id} onClick={() => handleSkill(skill.id as SkillId)}
+                    className="btn-secondary py-2 text-sm font-semibold text-left px-3 flex flex-col">
+                    <span className="font-bold text-foreground text-xs">{skill.name}</span>
+                    <span className="text-[10px] text-muted-foreground">{skill.description.slice(0, 32)}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {phase === "enemy_turn" && (
+            <div className="text-center py-2">
+              <div className="inline-flex items-center gap-2 text-muted-foreground">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                <span className="text-sm">{enemy.name} is acting...</span>
+              </div>
+            </div>
+          )}
+
+          {phase === "victory" && (
+            <div className="space-y-2">
+              <p className="text-center text-lg font-black text-accent">Victory!</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={handleFight} className="btn-primary py-2.5 font-black text-sm">Fight Again</button>
+                <button onClick={onExit} className="btn-secondary py-2.5 text-sm">Return</button>
+              </div>
+            </div>
+          )}
+
+          {phase === "defeat" && (
+            <div className="space-y-2 text-center">
+              <p className="text-lg font-black text-destructive">Defeated</p>
+              <p className="text-xs text-muted-foreground">Train harder and come back.</p>
+              <button onClick={onExit} className="w-full btn-secondary py-2.5 text-sm">Return to Hub</button>
+            </div>
+          )}
+
+          {phase === "intro" && (
+            <div className="text-center py-2 text-muted-foreground text-sm">Preparing for battle...</div>
+          )}
+        </div>
+
+        {/* ── Battle log — scrollable below ── */}
         <div className="flex-1 overflow-y-auto px-4 py-2">
-          <div className="space-y-1 mb-3">
+          <div className="space-y-1">
             {log.map((entry, i) => (
-              <p
-                key={i}
-                className={`text-sm leading-relaxed ${
+              <p key={i}
+                className={`text-xs leading-relaxed ${
                   entry.type === "finisher" ? "text-destructive font-bold" :
                   entry.type === "info" ? "text-accent font-semibold" :
                   entry.actor === "enemy" ? "text-red-400" :
@@ -222,76 +279,6 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
               </p>
             ))}
           </div>
-        </div>
-
-        <div className="border-t border-border p-4 space-y-3 bg-card">
-          {phase === "player_turn" && (
-            <>
-              {canFinish && (
-                <button
-                  onClick={handleFinisher}
-                  className="w-full py-3 rounded-lg font-black text-base tracking-wide border-2 transition-all"
-                  style={{
-                    background: "linear-gradient(135deg, #c0392b, #e74c3c)",
-                    borderColor: "#922b21",
-                    color: "#fff",
-                    boxShadow: "0 0 20px rgba(231,76,60,0.5)",
-                  }}
-                >
-                  ✦ CHOP FINISHER ✦
-                </button>
-              )}
-              <div className="grid grid-cols-2 gap-2">
-                {availableSkills.map((skill) => (
-                  <button
-                    key={skill.id}
-                    onClick={() => handleSkill(skill.id as SkillId)}
-                    className="btn-secondary py-2.5 text-sm font-semibold text-left px-3 flex flex-col"
-                  >
-                    <span className="font-bold text-foreground">{skill.name}</span>
-                    <span className="text-xs text-muted-foreground">{skill.description.slice(0, 35)}...</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {phase === "enemy_turn" && (
-            <div className="text-center py-4">
-              <div className="inline-flex items-center gap-2 text-muted-foreground">
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                <span>{enemy.name} is acting...</span>
-              </div>
-            </div>
-          )}
-
-          {phase === "victory" && (
-            <div className="space-y-3">
-              <div className="text-center">
-                <p className="text-xl font-black text-accent">Victory!</p>
-                <p className="text-sm text-muted-foreground">{enemy.name} defeated.</p>
-                {slot.level > (slot.level - 1) && <p className="text-xs text-chart-3 mt-1">Level up possible!</p>}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button onClick={handleFight} className="btn-primary py-3 font-black">Fight Again</button>
-                <button onClick={onExit} className="btn-secondary py-3">Return</button>
-              </div>
-            </div>
-          )}
-
-          {phase === "defeat" && (
-            <div className="space-y-3">
-              <div className="text-center">
-                <p className="text-xl font-black text-destructive">Defeated</p>
-                <p className="text-sm text-muted-foreground">You weren't strong enough. Train harder.</p>
-              </div>
-              <button onClick={onExit} className="w-full btn-secondary py-3">Return to Hub</button>
-            </div>
-          )}
-
-          {phase === "intro" && (
-            <div className="text-center py-4 text-muted-foreground text-sm">Preparing for battle...</div>
-          )}
         </div>
       </div>
     </div>

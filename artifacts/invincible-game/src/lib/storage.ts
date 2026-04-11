@@ -27,6 +27,7 @@ export function getDefaultSlot(id: number): SaveSlot {
     trainedStats: { strength: 0, defense: 0, speed: 0 },
     sp: 0,
     unlockedSkills: ["basic_strike"],
+    equippedMoves: ["basic_strike"],
     currentMission: "skrawlers",
     gold: 0,
     kills: 0,
@@ -55,6 +56,9 @@ export function loadAllSlots(): (SaveSlot | null)[] {
       }
       if (slot?.appearance && !slot.appearance.hairStyle) {
         slot.appearance.hairStyle = DEFAULT_APPEARANCE.hairStyle;
+      }
+      if (slot && !slot.equippedMoves) {
+        slot.equippedMoves = slot.unlockedSkills?.slice(0, 1) ?? ["basic_strike"];
       }
       return slot;
     });

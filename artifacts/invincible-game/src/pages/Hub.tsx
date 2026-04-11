@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { saveSlot } from "@/lib/storage";
-import { getEffectiveStats, getPlayerHp } from "@/lib/battleEngine";
-import { RACES, TRAITS, STYLES, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
+import { getEffectiveStats, getPlayerHp, getMoveSlotCount } from "@/lib/battleEngine";
+import { RACES, TRAITS, STYLES, SKILLS, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
 import { PlayerAvatar } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
-import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance } from "@/types/game";
+import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance, SkillId } from "@/types/game";
 
 const HAIR_TOPS: { id: HairStyle; label: string }[] = [
   { id: "mark",      label: "Mark" },
@@ -81,7 +81,8 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
   const [showTraitRoll, setShowTraitRoll] = useState(false);
   const [showStyleRoll, setShowStyleRoll] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
-  const [activeTab, setActiveTab] = useState<"overview" | "character" | "world">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "character" | "moves" | "world">("overview");
+  const [pickerSlot, setPickerSlot] = useState<number | null>(null);
 
   const stats = getEffectiveStats(slot);
   const maxHp = getPlayerHp(slot);
@@ -136,14 +137,10 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
       </header>
 
       <div className="flex border-b border-border">
-        {(["overview", "character", "world"] as const).map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`flex-1 py-2.5 text-sm font-semibold capitalize transition-colors ${
-              activeTab === tab
-                ? "border-b-2 border-primary text-primary"
-                : "text-muted-foreground hover:text-foreground"
+        {(["overview", "character", "moves", "world"] as const).map((tab) => (
+          <button key={tab} onClick={() => setActiveTab(tab)}
+            className={`flex-1 py-2.5 text-xs font-semibold capitalize transition-colors ${
+              activeTab === tab ? "border-b-2 border-primary text-primary" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {tab}
@@ -331,6 +328,114 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
             </div>
           </>
         )}
+
+        {activeTab === "moves" && (() => {
+          const slotCount = getMoveSlotCount(slot.level);
+          const equipped = [...(slot.equippedMoves ?? [])];
+          while (equipped.length < slotCount) equipped.push("" as SkillId);
+
+          const equipMove = (slotIdx: number, skillId: SkillId) => {
+            const newMoves = [...(slot.equippedMoves ?? [])];
+            while (newMoves.length < slotCount) newMoves.push("basic_strike" as SkillId);
+            newMoves[slotIdx] = skillId;
+            const updated = { ...slot, equippedMoves: newMoves };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+            setPickerSlot(null);
+          };
+
+          return (
+            <div className="space-y-4">
+              <div className="card-base">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground">Equipped Moves</h3>
+                  <span className="text-xs text-muted-foreground">{slotCount}/6 slots</span>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">
+                  {slot.level < 6 ? `Unlock more slots by leveling up (${6 - slot.level} more levels for max)` : "All 6 slots unlocked"}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {Array.from({ length: slotCount }).map((_, i) => {
+                    const skillId = (slot.equippedMoves ?? [])[i];
+                    const skill = SKILLS.find((s) => s.id === skillId);
+                    return (
+                      <button key={i} onClick={() => setPickerSlot(i)}
+                        className={`p-2.5 rounded-lg border text-left transition-all ${
+                          skill ? "border-primary/40 bg-primary/5" : "border-dashed border-border bg-muted/20"
+                        }`}>
+                        {skill ? (
+                          <>
+                            <p className="font-bold text-xs text-foreground">{skill.name}</p>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">{skill.description.slice(0, 30)}</p>
+                          </>
+                        ) : (
+                          <p className="text-xs text-muted-foreground text-center py-1">+ Empty Slot</p>
+                        )}
+                      </button>
+                    );
+                  })}
+                  {Array.from({ length: Math.max(0, 6 - slotCount) }).map((_, i) => (
+                    <div key={`locked-${i}`}
+                      className="p-2.5 rounded-lg border border-dashed border-border/30 bg-muted/5 flex items-center justify-center">
+                      <p className="text-[10px] text-muted-foreground/40">🔒 Locked</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="card-base">
+                <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground mb-3">Unlocked Skills</h3>
+                {slot.unlockedSkills.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No skills unlocked yet.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {slot.unlockedSkills.map((id) => {
+                      const skill = SKILLS.find((s) => s.id === id);
+                      if (!skill) return null;
+                      const isEquipped = (slot.equippedMoves ?? []).includes(id);
+                      return (
+                        <div key={id} className="flex items-center justify-between py-1.5 border-b border-border last:border-0">
+                          <div>
+                            <p className="text-sm font-bold text-foreground">{skill.name}</p>
+                            <p className="text-xs text-muted-foreground">{skill.description}</p>
+                          </div>
+                          {isEquipped ? (
+                            <span className="text-[10px] font-bold text-accent border border-accent/40 px-2 py-0.5 rounded ml-2">Equipped</span>
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground ml-2">Not equipped</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Move picker overlay */}
+              {pickerSlot !== null && (
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70" onClick={() => setPickerSlot(null)}>
+                  <div className="card-base w-full max-w-md mx-4 mb-4 fade-in" onClick={(e) => e.stopPropagation()}>
+                    <h3 className="font-bold mb-3">Choose Move for Slot {pickerSlot + 1}</h3>
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                      {slot.unlockedSkills.map((id) => {
+                        const skill = SKILLS.find((s) => s.id === id);
+                        if (!skill) return null;
+                        return (
+                          <button key={id} onClick={() => equipMove(pickerSlot, id)}
+                            className="w-full text-left p-3 rounded-lg border border-border hover:border-primary/50 hover:bg-primary/5 transition-all">
+                            <p className="font-bold text-sm">{skill.name}</p>
+                            <p className="text-xs text-muted-foreground">{skill.description}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <button onClick={() => setPickerSlot(null)} className="w-full btn-secondary mt-3 py-2 text-sm">Cancel</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {activeTab === "world" && (
           <div className="card-base space-y-3">

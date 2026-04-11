@@ -113,13 +113,16 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
         <rect x="21" y="7" width="1" height="4" fill={hair}/>
         {/* Face */}
         <rect x="10" y="7" width="12" height="8" fill={skin}/>
-        <rect x="8"  y="10" width="2" height="3" fill={skin}/>
-        <rect x="22" y="10" width="2" height="3" fill={skin}/>
-        {/* Eyes */}
-        <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
-        <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
-        <rect x="12" y="11" width="2" height="1" fill="#74b9ff"/>
-        <rect x="19" y="11" width="2" height="1" fill="#74b9ff"/>
+        {/* Ears — tiny nubs */}
+        <rect x="9"  y="11" width="1" height="1" fill={skin}/>
+        <rect x="22" y="11" width="1" height="1" fill={skin}/>
+        {/* Eyes — eyelid + white sclera + colored iris */}
+        <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="12" y="11" width="1" height="1" fill="#74b9ff"/>
+        <rect x="19" y="11" width="1" height="1" fill="#74b9ff"/>
         {/* Mouth */}
         <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
         {/* Neck */}
@@ -131,9 +134,12 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
         <rect x="15" y="18" width="2" height="4" fill={WHITE_LINE}/>
         {/* Waist cloth */}
         <ViltrumiteCloth/>
-        {/* Arms — single clean column each side */}
-        <rect x="8" y="17" width="2" height="7" fill={WHITE}/>
-        <rect x="22" y="17" width="2" height="7" fill={WHITE}/>
+        {/* Arms */}
+        <rect x="8" y="17" width="2" height="6" fill={WHITE}/>
+        <rect x="22" y="17" width="2" height="6" fill={WHITE}/>
+        {/* Arm mid seam */}
+        <rect x="8" y="20" width="2" height="1" fill={WHITE_LINE}/>
+        <rect x="22" y="20" width="2" height="1" fill={WHITE_LINE}/>
         {/* Hands */}
         <rect x="8" y="23" width="2" height="2" fill={skin}/>
         <rect x="22" y="23" width="2" height="2" fill={skin}/>
@@ -157,20 +163,24 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
         <rect x="20" y="7" width="2" height="2" fill={hair}/>
         {/* Face */}
         <rect x="10" y="7" width="12" height="8" fill={skin}/>
-        <rect x="8"  y="10" width="2" height="3" fill={skin}/>
-        <rect x="22" y="10" width="2" height="3" fill={skin}/>
+        {/* Ears */}
+        <rect x="9"  y="11" width="1" height="1" fill={skin}/>
+        <rect x="22" y="11" width="1" height="1" fill={skin}/>
         {/* Scar */}
         <rect x="13" y="9" width="1" height="4" fill="#c0392b"/>
-        {/* Eyes */}
-        <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
-        <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
-        <rect x="12" y="11" width="2" height="1" fill="#f39c12"/>
-        <rect x="19" y="11" width="2" height="1" fill="#f39c12"/>
+        {/* Eyes — eyelid + white sclera + amber iris */}
+        <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="12" y="11" width="1" height="1" fill="#f39c12"/>
+        <rect x="19" y="11" width="1" height="1" fill="#f39c12"/>
         <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
         {/* Neck */}
         <rect x="14" y="15" width="4" height="2" fill={skin}/>
         {/* White suit */}
         <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
+        <rect x="10" y="17" width="12" height="1" fill={WHITE_LINE}/>
         <rect x="15" y="18" width="2" height="4" fill={WHITE_LINE}/>
         {/* Waist cloth */}
         <ViltrumiteCloth/>
@@ -204,12 +214,16 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
       <rect x="10" y="7" width="12" height="1" fill={hair}/>
       {/* Face */}
       <rect x="10" y="7" width="12" height="8" fill={skin}/>
-      <rect x="22" y="10" width="2" height="3" fill={skin}/>
-      {/* Eyes glowing red */}
-      <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
-      <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
-      <rect x="12" y="11" width="2" height="1" fill={RED}/>
-      <rect x="19" y="11" width="2" height="1" fill={RED}/>
+      {/* Ears */}
+      <rect x="9"  y="11" width="1" height="1" fill={skin}/>
+      <rect x="22" y="11" width="1" height="1" fill={skin}/>
+      {/* Eyes — eyelid + white sclera + red iris */}
+      <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+      <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+      <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+      <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+      <rect x="12" y="11" width="1" height="1" fill={RED}/>
+      <rect x="19" y="11" width="1" height="1" fill={RED}/>
       <rect x="14" y="14" width="4" height="1" fill="#7f8c8d"/>
       {/* Neck */}
       <rect x="14" y="15" width="4" height="2" fill={skin}/>
@@ -217,7 +231,7 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
       <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
       {/* Waist cloth */}
       <ViltrumiteCloth/>
-      {/* Dark elite chest plate */}
+      {/* Dark elite chest plate over suit */}
       <rect x="10" y="17" width="12" height="5" fill={ELITE}/>
       <rect x="15" y="17" width="2" height="5" fill={RED}/>
       {/* Massive pauldrons */}

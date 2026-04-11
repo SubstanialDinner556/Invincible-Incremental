@@ -75,6 +75,7 @@ export interface SaveSlot {
   trainedStats: Stats;
   sp: number;
   unlockedSkills: SkillId[];
+  equippedMoves: SkillId[];
   currentMission: MissionTier;
   gold: number;
   kills: number;
