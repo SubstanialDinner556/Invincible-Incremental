@@ -99,8 +99,8 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
   // ── Viltrumite types: white suit + gray cloth + randomized skin/hair ─────────
   const skin = skinTone ?? "#e8d5b7";
   const hair = hairTone ?? "#1a1a2e";
-  const WHITE      = "#f0f0f0";
-  const WHITE_LINE = "#d8dfe2";
+  const WHITE      = "#bfcdd4";
+  const WHITE_LINE = "#8ea8b2";
 
   if (type === "Rogue Viltrumite") {
     return (
@@ -413,18 +413,18 @@ export function PlayerAvatar({
       <rect x="10" y="7" width="12" height="8" fill={skin}/>
       <rect x="8"  y="9" width="2" height="5" fill={skin}/>
       <rect x="22" y="9" width="2" height="5" fill={skin}/>
-      {/* Ears — medium */}
-      <rect x="8"  y="10" width="2" height="3" fill={skin}/>
-      <rect x="22" y="10" width="2" height="3" fill={skin}/>
+      {/* Ears — tiny */}
+      <rect x="8"  y="11" width="1" height="2" fill={skin}/>
+      <rect x="23" y="11" width="1" height="2" fill={skin}/>
       {/* Hair on top */}
       <HairTop style={hs} color={hairColor}/>
       {/* Short sides over face */}
       {hsd === "short" && <HairSideLayer sides={hsd} color={hairColor}/>}
-      {/* Eyes */}
-      <rect x="11" y="10" width="3" height="2" fill="#1a1a2e"/>
-      <rect x="18" y="10" width="3" height="2" fill="#1a1a2e"/>
-      <rect x="12" y="11" width="2" height="1" fill={eyeColor}/>
-      <rect x="19" y="11" width="2" height="1" fill={eyeColor}/>
+      {/* Eyes — white sclera + colored pupil */}
+      <rect x="11" y="10" width="3" height="2" fill="#f8f8f8"/>
+      <rect x="18" y="10" width="3" height="2" fill="#f8f8f8"/>
+      <rect x="12" y="10" width="1" height="2" fill={eyeColor}/>
+      <rect x="19" y="10" width="1" height="2" fill={eyeColor}/>
       {/* Nose */}
       <rect x="15" y="12" width="2" height="1" fill={skin === "#8e44ad" ? "#6c3483" : "#c8a07a"}/>
       {/* Mouth */}
@@ -436,8 +436,8 @@ export function PlayerAvatar({
 
   // ── VILTRUMITE: White suit + gray waist cloth ──────────────────────────────
   if (race === "Viltrumite") {
-    const W  = "#f0f0f0";
-    const WL = "#d8dfe2";
+    const W  = "#bfcdd4";
+    const WL = "#8ea8b2";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
         {Head}
