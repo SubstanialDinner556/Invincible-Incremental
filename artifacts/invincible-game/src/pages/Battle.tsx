@@ -183,6 +183,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 bodyType={slot.appearance?.bodyType}
                 skinColor={slot.appearance?.skinColor}
                 damaged={playerHp < maxPlayerHp * 0.5}
+                chopped={showPlayerChop}
               />
               {showPlayerChop && (
                 <ChopOverlay

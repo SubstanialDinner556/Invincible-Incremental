@@ -239,16 +239,13 @@
     pointer-events: none;
     top: 0; left: 0;
   }
-  @keyframes chopBloodGush {
-    0%   { transform: scaleY(0); }
-    60%  { transform: scaleY(1); }
-    100% { transform: scaleY(1); }
+  @keyframes bloodDrop {
+    0%   { transform: translateY(0px);  opacity: 1; }
+    80%  { transform: translateY(46px); opacity: 1; }
+    100% { transform: translateY(50px); opacity: 0; }
   }
-  .chop-blood-spray {
-    animation: chopBloodGush 0.5s ease-out forwards;
-    position: absolute;
-    pointer-events: none;
-    top: 0; left: 0;
+  .blood-drop {
+    animation: bloodDrop 0.42s linear infinite;
   }
 
   @keyframes battleShake {

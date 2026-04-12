@@ -139,10 +139,6 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           {/* Neck */}
           <rect x="14" y="15" width="4" height="2" fill={skin}/>
         </>}
-        {chopped && <>
-          <rect x="12" y="15" width="8" height="2" fill="#c0392b"/>
-          <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
-        </>}
         {/* White suit body */}
         <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
         <rect x="10" y="17" width="12" height="1" fill={WHITE_LINE}/>
@@ -194,10 +190,6 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           {/* Neck */}
           <rect x="14" y="15" width="4" height="2" fill={skin}/>
         </>}
-        {chopped && <>
-          <rect x="12" y="15" width="8" height="2" fill="#c0392b"/>
-          <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
-        </>}
         {/* White suit */}
         <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
         <rect x="10" y="17" width="12" height="1" fill={WHITE_LINE}/>
@@ -247,10 +239,6 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         <rect x="14" y="14" width="4" height="1" fill="#7f8c8d"/>
         {/* Neck */}
         <rect x="14" y="15" width="4" height="2" fill={skin}/>
-      </>}
-      {chopped && <>
-        <rect x="12" y="15" width="8" height="2" fill="#c0392b"/>
-        <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
       </>}
       {/* White base suit */}
       <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
@@ -324,33 +312,33 @@ export function ChopOverlay({
         <rect x="11" y="15" width="10" height="2" fill="#c0392b"/>
         <rect x="12" y="17" width="8"  height="1" fill="#8b0000"/>
       </svg>
-      {/* Blood gush at neck stump — grows from y=47% (neck position) downward */}
+      {/* Animated blood drops — constant spray from neck */}
       <svg
-        className="chop-blood-spray"
         width={100} height={100}
         viewBox="0 0 32 32"
-        style={{ imageRendering: "pixelated", position: "absolute", top: 0, left: 0, transformOrigin: "50% 47%" }}
+        style={{ imageRendering: "pixelated", position: "absolute", top: 0, left: 0, overflow: "visible" }}
       >
-        {/* Gush at cut y=15 */}
-        <rect x="12" y="15" width="8"  height="2" fill="#c0392b"/>
-        {/* Wide spray */}
-        <rect x="10" y="17" width="4"  height="5" fill="#c0392b"/>
-        <rect x="18" y="17" width="4"  height="5" fill="#c0392b"/>
-        <rect x="13" y="17" width="6"  height="4" fill="#8b0000"/>
-        {/* Drips left */}
-        <rect x="9"  y="20" width="2"  height="5" fill="#c0392b"/>
-        <rect x="11" y="22" width="2"  height="4" fill="#c0392b"/>
-        {/* Drips right */}
-        <rect x="21" y="20" width="2"  height="5" fill="#c0392b"/>
-        <rect x="19" y="22" width="2"  height="4" fill="#c0392b"/>
-        {/* Center drip */}
-        <rect x="14" y="21" width="4"  height="6" fill="#c0392b"/>
-        <rect x="15" y="27" width="2"  height="3" fill="#8b0000"/>
-        {/* Far splatter */}
-        <rect x="8"  y="24" width="2"  height="2" fill="#c0392b"/>
-        <rect x="22" y="25" width="2"  height="2" fill="#c0392b"/>
-        <rect x="13" y="28" width="2"  height="2" fill="#c0392b"/>
-        <rect x="17" y="29" width="2"  height="2" fill="#c0392b"/>
+        {[
+          { x: 11, delay: 0,   size: 3, dark: false },
+          { x: 14, delay: 80,  size: 2, dark: true  },
+          { x: 17, delay: 160, size: 3, dark: false },
+          { x: 12, delay: 240, size: 2, dark: false },
+          { x: 16, delay: 50,  size: 2, dark: true  },
+          { x: 19, delay: 130, size: 3, dark: false },
+          { x: 10, delay: 210, size: 2, dark: false },
+          { x: 15, delay: 290, size: 2, dark: true  },
+          { x: 13, delay: 360, size: 3, dark: false },
+          { x: 18, delay: 20,  size: 2, dark: false },
+        ].map(({ x, delay, size, dark }, i) => (
+          <rect
+            key={i}
+            x={x} y={15}
+            width={size} height={size + 1}
+            fill={dark ? "#8b0000" : "#c0392b"}
+            className="blood-drop"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
       </svg>
     </div>
   );
@@ -562,12 +550,6 @@ export function PlayerAvatar({
   );
 
   // ── VILTRUMITE: White suit + gray waist cloth ──────────────────────────────
-  const BloodStump = chopped ? (
-    <>
-      <rect x="12" y="15" width="8" height="2" fill="#c0392b"/>
-      <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
-    </>
-  ) : null;
 
   if (race === "Viltrumite") {
     const W  = "#f0f0f0";
@@ -575,7 +557,6 @@ export function PlayerAvatar({
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
         {!chopped && Head}
-        {BloodStump}
         {/* White bodysuit */}
         <rect x={bx} y="17" width={bw} height="5" fill={W}/>
         {/* Shoulder seam line */}
@@ -608,7 +589,6 @@ export function PlayerAvatar({
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
         {!chopped && Head}
-        {BloodStump}
         {/* Purple suit body */}
         <rect x={bx} y="17" width={bw} height="8" fill={P}/>
         <rect x={bx} y="17" width={bw} height="2" fill={PD}/>
@@ -633,7 +613,6 @@ export function PlayerAvatar({
   return (
     <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
       {!chopped && Head}
-      {BloodStump}
       {/* Blue t-shirt */}
       <rect x={bx} y="17" width={bw} height="7" fill={SHIRT}/>
       {/* Collar V-neck */}
