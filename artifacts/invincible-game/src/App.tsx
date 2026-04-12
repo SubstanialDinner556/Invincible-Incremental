@@ -35,12 +35,17 @@ function App() {
     const interval = setInterval(() => {
       const s = slotRef.current;
       if (!s || !s.autoTrain || s.level < 10) return;
+      const cap = s.level * 5;
+      const addFor = (stat: "strength" | "defense" | "speed") =>
+        s.trainedStats[stat] + s.autoTrainPending[stat] < cap
+          ? s.autoTrainPending[stat] + 1
+          : s.autoTrainPending[stat];
       const updated: SaveSlot = {
         ...s,
         autoTrainPending: {
-          strength: s.autoTrainPending.strength + 1,
-          defense:  s.autoTrainPending.defense  + 1,
-          speed:    s.autoTrainPending.speed    + 1,
+          strength: addFor("strength"),
+          defense:  addFor("defense"),
+          speed:    addFor("speed"),
         },
       };
       slotRef.current = updated;

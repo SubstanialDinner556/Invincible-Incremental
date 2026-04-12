@@ -157,16 +157,21 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
           <div className="w-full space-y-2">
             {(["strength", "defense", "speed"] as StatKey[]).map((stat) => {
               const c = statConfig[stat];
+              const statCap = slot.level * 5;
+              const trained = slot.trainedStats[stat];
+              const isCapped = trained >= statCap;
               return (
-                <div key={stat} className="card-base" style={{ borderColor: c.color + "33" }}>
+                <div key={stat} className="card-base" style={{ borderColor: isCapped ? "#27ae6088" : c.color + "33" }}>
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{c.emoji}</span>
                     <div className="flex-1">
                       <p className="font-bold text-foreground text-sm">{c.label}</p>
                       <p className="text-xs text-muted-foreground">{c.desc}</p>
                     </div>
-                    <div className="text-right text-xs text-muted-foreground">
-                      <p className="font-bold text-foreground">{slot.baseStats[stat] + slot.trainedStats[stat]}</p>
+                    <div className="text-right text-xs">
+                      <p className="font-bold text-foreground">{slot.baseStats[stat] + trained}</p>
+                      <p className="text-muted-foreground">{trained}/{statCap} trained</p>
+                      {isCapped && <p className="text-green-400 font-bold text-[10px]">CAPPED</p>}
                     </div>
                   </div>
                   <div className="flex gap-2 mt-2">
@@ -181,6 +186,11 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                         Collect +{slot.autoTrainPending[stat]}
                       </button>
                     )}
+                    {canAutoTrain && isCapped && slot.autoTrainPending[stat] === 0 && (
+                      <div className="flex-1 py-1.5 rounded text-xs font-bold text-center text-green-400/70 border border-green-400/20">
+                        At cap
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -192,7 +202,9 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-bold text-sm text-foreground">Auto-Training</p>
-                  <p className="text-xs text-muted-foreground">+1 to all stats every 2s passively</p>
+                  <p className="text-xs text-muted-foreground">
+                    +1/stat per 2s · capped at {slot.level * 5}/stat (Lv.{slot.level})
+                  </p>
                 </div>
                 <button
                   onClick={toggleAutoTrain}
