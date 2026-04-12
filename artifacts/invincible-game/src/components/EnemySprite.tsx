@@ -419,11 +419,11 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           <rect x="10" y="2"  width="12" height="9"  fill={cSkin}/>
           <rect x="9"  y="5"  width="1"  height="5"  fill={cSkin}/>
           <rect x="22" y="5"  width="1"  height="5"  fill={cSkin}/>
-          {/* Single big cyclops eye centered */}
-          <rect x="12" y="5"  width="8"  height="4"  fill="#f0f0f0"/>
-          <rect x="13" y="4"  width="6"  height="1"  fill={SKIN_D}/>
-          <rect x="15" y="5"  width="2"  height="3"  fill="#1a0a00"/>
-          <rect x="15" y="5"  width="1"  height="1"  fill="#ffffff"/>
+          {/* Single cyclops eye — smaller */}
+          <rect x="13" y="5"  width="6"  height="3"  fill="#f0f0f0"/>
+          <rect x="14" y="4"  width="4"  height="1"  fill={SKIN_D}/>
+          <rect x="15" y="6"  width="2"  height="2"  fill="#1a0a00"/>
+          <rect x="15" y="6"  width="1"  height="1"  fill="#ffffff"/>
           {/* Wide grinning mouth */}
           <rect x="11" y="9"  width="10" height="1"  fill="#1a0a00"/>
           <rect x="10" y="9"  width="1"  height="2"  fill="#1a0a00"/>
@@ -450,14 +450,14 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         {/* Belt */}
         <rect x="9"  y="22" width="14" height="2"  fill={BELT}/>
         <rect x="14" y="22" width="4"  height="2"  fill="#5a4a3a"/>
-        {/* Green upper arm sleeve — shorter reach */}
-        <rect x="6"  y="21" width="3"  height="5"  fill={GREEN}/>
-        <rect x="23" y="21" width="3"  height="5"  fill={GREEN}/>
-        {/* Orange forearms/hands — pulled in */}
-        <rect x="5"  y="26" width="4"  height="4"  fill={cSkin}/>
-        <rect x="23" y="26" width="4"  height="4"  fill={cSkin}/>
-        <rect x="5"  y="26" width="1"  height="4"  fill={SKIN_D}/>
-        <rect x="26" y="26" width="1"  height="4"  fill={SKIN_D}/>
+        {/* Green upper arm sleeve — very short */}
+        <rect x="6"  y="22" width="3"  height="3"  fill={GREEN}/>
+        <rect x="23" y="22" width="3"  height="3"  fill={GREEN}/>
+        {/* Orange forearms/hands — compact */}
+        <rect x="5"  y="25" width="4"  height="2"  fill={cSkin}/>
+        <rect x="23" y="25" width="4"  height="2"  fill={cSkin}/>
+        <rect x="5"  y="25" width="1"  height="2"  fill={SKIN_D}/>
+        <rect x="26" y="25" width="1"  height="2"  fill={SKIN_D}/>
         {/* Gray pants */}
         <rect x="9"  y="24" width="5"  height="7"  fill={PANTS}/>
         <rect x="18" y="24" width="5"  height="7"  fill={PANTS}/>
@@ -584,20 +584,16 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           <rect x="19" y="7"  width="1"  height="1"  fill="#1a1a2e"/>
           {/* Nose bridge */}
           <rect x="15" y="9"  width="2"  height="1"  fill="#b09070"/>
-          {/* Black schnauzer mustache */}
-          <rect x="13" y="10" width="6"  height="1"  fill={HAIR}/>
-          <rect x="13" y="11" width="1"  height="2"  fill={HAIR}/>
-          <rect x="18" y="11" width="1"  height="2"  fill={HAIR}/>
           {/* Strong jaw */}
           <rect x="10" y="12" width="12" height="1"  fill="#a08060"/>
           {/* Neck */}
           <rect x="14" y="13" width="4"  height="2"  fill={cSkin}/>
         </>}
-        {/* Red Viltrumite suit body */}
-        <rect x="10" y="15" width="12" height="9"  fill={RED_S}/>
+        {/* Red Viltrumite suit body — wider */}
+        <rect x="9"  y="15" width="14" height="9"  fill={RED_S}/>
         {/* Gray accent lines across top of suit */}
-        <rect x="10" y="15" width="12" height="1"  fill={GRAY_T}/>
-        <rect x="10" y="17" width="12" height="1"  fill={GRAY_TD}/>
+        <rect x="9"  y="15" width="14" height="1"  fill={GRAY_T}/>
+        <rect x="9"  y="17" width="14" height="1"  fill={GRAY_TD}/>
         {/* Center seam — red-dark */}
         <rect x="15" y="15" width="2"  height="9"  fill={RED_D}/>
         {/* Viltrumite 3-bar pillar logo — GRAY */}
@@ -605,17 +601,17 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         <rect x="14" y="16" width="2"  height="6"  fill={LOGO_D}/>
         <rect x="17" y="18" width="2"  height="4"  fill={LOGO}/>
         <rect x="11" y="22" width="9"  height="1"  fill={LOGO}/>
-        {/* Red pauldrons */}
-        <rect x="8"  y="14" width="3"  height="6"  fill={RED_S}/>
-        <rect x="21" y="14" width="3"  height="6"  fill={RED_S}/>
-        <rect x="8"  y="14" width="3"  height="1"  fill={GRAY_T}/>
-        <rect x="21" y="14" width="3"  height="1"  fill={GRAY_T}/>
-        {/* Arms — shorter / pulled in */}
-        <rect x="8"  y="20" width="2"  height="7"  fill={RED_S}/>
-        <rect x="22" y="20" width="2"  height="7"  fill={RED_S}/>
+        {/* Red pauldrons — wider */}
+        <rect x="7"  y="14" width="4"  height="6"  fill={RED_S}/>
+        <rect x="21" y="14" width="4"  height="6"  fill={RED_S}/>
+        <rect x="7"  y="14" width="4"  height="1"  fill={GRAY_T}/>
+        <rect x="21" y="14" width="4"  height="1"  fill={GRAY_T}/>
+        {/* Arms — short */}
+        <rect x="7"  y="20" width="2"  height="4"  fill={RED_S}/>
+        <rect x="23" y="20" width="2"  height="4"  fill={RED_S}/>
         {/* Hands */}
-        <rect x="8"  y="27" width="2"  height="3"  fill={cSkin}/>
-        <rect x="22" y="27" width="2"  height="3"  fill={cSkin}/>
+        <rect x="7"  y="24" width="2"  height="2"  fill={cSkin}/>
+        <rect x="23" y="24" width="2"  height="2"  fill={cSkin}/>
         {/* Dark red belt */}
         <rect x="10" y="24" width="12" height="2"  fill={RED_D}/>
         {/* Gray Viltrumite waist cloth */}
@@ -907,6 +903,7 @@ export interface PlayerAvatarProps {
   damaged?: boolean;
   chopped?: boolean;
   beard?: boolean;
+  isEmperor?: boolean;
 }
 
 const RACE_DEFAULT_SKIN: Record<string, string> = {
@@ -927,15 +924,20 @@ export function PlayerAvatar({
   damaged = false,
   chopped = false,
   beard = false,
+  isEmperor = false,
 }: PlayerAvatarProps) {
   const s = size;
   const skin = skinColor ?? (race ? RACE_DEFAULT_SKIN[race] ?? "#e8d5b7" : "#e8d5b7");
   const hs  = (hairStyle || "mark") as HairStyle;
   const hsd = (hairSides  || "none") as HairSides;
 
-  // Body width by build
-  const bx = bodyType === "lean" ? 11 : bodyType === "bulky" ? 9  : 10;
-  const bw = bodyType === "lean" ? 10 : bodyType === "bulky" ? 14 : 12;
+  // Body width by build — emperor is always bulky+
+  const baseBt = isEmperor ? "bulky" : bodyType;
+  const bx = baseBt === "lean" ? 11 : baseBt === "bulky" ? 9  : 10;
+  const bw = baseBt === "lean" ? 10 : baseBt === "bulky" ? 14 : 12;
+  // Emperor gets 1 extra px each side
+  const ebx = isEmperor ? bx - 1 : bx;
+  const ebw = isEmperor ? bw + 2 : bw;
 
   // ── Shared head/face elements ──────────────────────────────────────────────
   const Head = (
@@ -986,31 +988,50 @@ export function PlayerAvatar({
   // ── VILTRUMITE: White suit + gray waist cloth ──────────────────────────────
 
   if (race === "Viltrumite") {
-    const W  = "#f0f0f0";
-    const WL = "#8ea8b2";
+    const W   = "#f0f0f0";
+    const WL  = "#8ea8b2";
+    const LG  = "#909090";  // emperor logo gray
+    const LGD = "#707070";
+    const legsY = isEmperor ? 30 : 29;
+    const bodyH = isEmperor ? 6 : 5;
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
         {!chopped && Head}
         {/* White bodysuit */}
-        <rect x={bx} y="17" width={bw} height="5" fill={W}/>
+        <rect x={ebx} y="17" width={ebw} height={bodyH} fill={W}/>
         {/* Shoulder seam line */}
-        <rect x={bx} y="17" width={bw} height="1" fill={WL}/>
+        <rect x={ebx} y="17" width={ebw} height="1" fill={WL}/>
         {/* Center seam */}
-        <rect x="15" y="18" width="2" height="4" fill={WL}/>
+        <rect x="15" y="18" width="2" height={bodyH - 1} fill={WL}/>
         {/* Gray waist cloth */}
         <ViltrumiteCloth/>
         {/* Arms */}
-        <rect x={bx - 2} y="17" width="2" height="6" fill={W}/>
-        <rect x={bx + bw} y="17" width="2" height="6" fill={W}/>
+        <rect x={ebx - 2} y="17" width="2" height="6" fill={W}/>
+        <rect x={ebx + ebw} y="17" width="2" height="6" fill={W}/>
         {/* Arm mid seam line */}
-        <rect x={bx - 2} y="20" width="2" height="1" fill={WL}/>
-        <rect x={bx + bw} y="20" width="2" height="1" fill={WL}/>
+        <rect x={ebx - 2} y="20" width="2" height="1" fill={WL}/>
+        <rect x={ebx + ebw} y="20" width="2" height="1" fill={WL}/>
         {/* Fists */}
-        <rect x={bx - 2} y="23" width="2" height="2" fill={skin}/>
-        <rect x={bx + bw} y="23" width="2" height="2" fill={skin}/>
+        <rect x={ebx - 2} y="23" width="2" height="2" fill={skin}/>
+        <rect x={ebx + ebw} y="23" width="2" height="2" fill={skin}/>
+        {/* Emperor logo — pixel-art circle with 2 vertical cut-outs */}
+        {isEmperor && <>
+          {/* Filled circle (gray) rows */}
+          <rect x="14" y="17" width="4" height="1" fill={LG}/>
+          <rect x="13" y="18" width="6" height="1" fill={LG}/>
+          <rect x="12" y="19" width="8" height="1" fill={LG}/>
+          <rect x="12" y="20" width="8" height="1" fill={LG}/>
+          <rect x="13" y="21" width="6" height="1" fill={LG}/>
+          <rect x="14" y="22" width="4" height="1" fill={LG}/>
+          {/* 2 white vertical cut-out lines = 3 gray arcs */}
+          <rect x="14" y="18" width="1" height="4" fill={W}/>
+          <rect x="17" y="18" width="1" height="4" fill={W}/>
+          {/* Center bar stays darker */}
+          <rect x="15" y="17" width="2" height="6" fill={LGD}/>
+        </>}
         {/* Legs */}
-        <rect x={bx + 1}            y="29" width={Math.floor(bw/2) - 1} height="4" fill={W}/>
-        <rect x={bx + Math.ceil(bw/2) + 1} y="29" width={Math.floor(bw/2) - 1} height="4" fill={W}/>
+        <rect x={ebx + 1}              y={legsY} width={Math.floor(ebw/2) - 1} height="4" fill={W}/>
+        <rect x={ebx + Math.ceil(ebw/2) + 1} y={legsY} width={Math.floor(ebw/2) - 1} height="4" fill={W}/>
       </svg>
     );
   }

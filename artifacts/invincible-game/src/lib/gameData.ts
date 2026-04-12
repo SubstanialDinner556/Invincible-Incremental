@@ -331,7 +331,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     title: "Chapter 5 — Thragg",
     levelReq: 25,
     lines: [
-      { speaker: "THRAGG", text: "Invincible. I expected more from Nolan's blood." },
+      { speaker: "THRAGG", text: "Invincible. I expected more from your father's blood." },
       { speaker: "YOU", text: "Thragg." },
       { speaker: "THRAGG", text: "Conquest fell. Lucan fell. Even your father — once my finest warrior — abandoned us." },
       { speaker: "YOU", text: "He didn't abandon you. He outgrew you." },

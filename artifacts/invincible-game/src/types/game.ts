@@ -86,6 +86,8 @@ export interface SaveSlot {
   winStreak: number;
   storyCompleted: string[];
   fatherName?: string;
+  hasBeard?: boolean;
+  isEmperor?: boolean;
   createdAt: string;
   lastSaved: string;
 }

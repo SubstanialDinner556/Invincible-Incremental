@@ -174,6 +174,8 @@ function DialogueLine({
             eyeColor={slot.appearance?.eyeColor}
             bodyType={slot.appearance?.bodyType}
             skinColor={slot.appearance?.skinColor}
+            beard={slot.hasBeard}
+            isEmperor={slot.isEmperor}
           />
         ) : isNolan ? (
           <PlayerAvatar
@@ -563,7 +565,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
         if (!prev) return prev;
         const newHp = Math.max(0, prev.hp - dmg);
         const updated = { ...prev, hp: newHp };
-        addLog({ actor: "player", text: `${ally.name} strikes for ${dmg}!`, type: "effect" });
+        addLog({ actor: "player", text: `${ally.spriteType === "Nolan" ? fatherName : ally.name} strikes for ${dmg}!`, type: "effect" });
         showAllyFloat(dmg);
         if (newHp <= 0) {
           handleVictory(updated);
@@ -594,7 +596,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
         : -1;
 
       if (targetAllyIdx >= 0) {
-        const allyName = chapter.allies[targetAllyIdx].name;
+        const allyName = chapter.allies[targetAllyIdx].spriteType === "Nolan" ? fatherName : chapter.allies[targetAllyIdx].name;
         const newAllyHp = Math.max(0, currentMultiAllyHps[targetAllyIdx] - dmg);
         const nowDown = newAllyHp <= 0;
         const newHps = currentMultiAllyHps.map((h, i) => i === targetAllyIdx ? newAllyHp : h);
@@ -680,6 +682,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       ? storyCompleted
       : [...storyCompleted, chapter.id];
     updated = { ...updated, storyCompleted: newCompleted };
+    // Chapter completion rewards
+    if (chapter.id === "ch4") updated = { ...updated, hasBeard: true };
+    if (chapter.id === "ch5") updated = { ...updated, isEmperor: true, hasBeard: updated.hasBeard ?? true };
     saveSlot(updated);
     onSlotUpdate(updated);
     setPhase("victory");
@@ -747,7 +752,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                           <EnemySprite type={ally.spriteType} size={40} damaged={hp < maxHp * 0.5 && !down} />
                         )}
                         <div className="w-12">
-                          <StatBar label={ally.name} current={down ? 0 : hp} max={maxHp} color="hp" showNumbers={false} />
+                          <StatBar label={ally.spriteType === "Nolan" ? fatherName : ally.name} current={down ? 0 : hp} max={maxHp} color="hp" showNumbers={false} />
                           <p className="text-center text-[8px] text-muted-foreground">{down ? "KO" : `${hp}/${maxHp}`}</p>
                         </div>
                       </div>
@@ -806,6 +811,8 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                     skinColor={slot.appearance?.skinColor}
                     damaged={playerHp < maxPlayerHp * 0.5}
                     chopped={showPlayerChop}
+                    beard={slot.hasBeard}
+                    isEmperor={slot.isEmperor}
                   />
                   {showPlayerChop && (
                     <ChopOverlay
@@ -949,15 +956,110 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
 
   // ── VICTORY SCREEN ────────────────────────────────────────────────────────
   if (phase === "victory" && chapter) {
+    const isEmperorVictory = chapter.id === "ch5";
+
+    // Handle "Shave Beard" toggle for emperor victory
+    const handleShaveBeard = () => {
+      const updated = { ...slot, hasBeard: false };
+      saveSlot(updated);
+      onSlotUpdate(updated);
+    };
+    const handleKeepBeard = () => {
+      const updated = { ...slot, hasBeard: true };
+      saveSlot(updated);
+      onSlotUpdate(updated);
+    };
+
+    if (isEmperorVictory) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
+          <div
+            className="max-w-md w-full space-y-6"
+            style={{ background: "linear-gradient(180deg, hsl(220 20% 3%) 0%, hsl(0 40% 6%) 100%)" }}
+          >
+            <div className="card-base text-center space-y-5" style={{ borderColor: "#c0392baa" }}>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground">{chapter.title}</p>
+              <p className="text-3xl font-black" style={{ color: "#e74c3c" }}>Thragg Defeated.</p>
+              <p className="text-base font-bold text-foreground">The Viltrum Empire falls.<br/>You are its Emperor now.</p>
+              {/* Emperor avatar */}
+              <div className="flex justify-center py-2">
+                <div style={{ filter: "drop-shadow(0 0 20px #c0392b88)" }}>
+                  <PlayerAvatar
+                    size={120}
+                    race={slot.race ?? undefined}
+                    hairStyle={slot.appearance?.hairStyle}
+                    hairSides={slot.appearance?.hairSides}
+                    hairColor={slot.appearance?.hairColor}
+                    eyeColor={slot.appearance?.eyeColor}
+                    bodyType={slot.appearance?.bodyType}
+                    skinColor={slot.appearance?.skinColor}
+                    beard={slot.hasBeard}
+                    isEmperor
+                  />
+                </div>
+              </div>
+              <div className="flex justify-center gap-6 text-sm">
+                {chapter.reward?.xp && (
+                  <div className="text-center">
+                    <p className="font-black text-foreground text-lg">+{chapter.reward.xp}</p>
+                    <p className="text-xs text-muted-foreground">XP</p>
+                  </div>
+                )}
+                {chapter.reward?.gold && (
+                  <div className="text-center">
+                    <p className="font-black text-accent text-lg">+{chapter.reward.gold}g</p>
+                    <p className="text-xs text-muted-foreground">Gold</p>
+                  </div>
+                )}
+                {chapter.reward?.sp && (
+                  <div className="text-center">
+                    <p className="font-black text-chart-3 text-lg">+{chapter.reward.sp} SP</p>
+                    <p className="text-xs text-muted-foreground">Skill Points</p>
+                  </div>
+                )}
+              </div>
+              {/* Beard toggle */}
+              <div className="space-y-2">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">Your Appearance</p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleKeepBeard}
+                    className={slot.hasBeard ? "btn-primary flex-1 py-2 text-sm" : "btn-secondary flex-1 py-2 text-sm"}
+                  >
+                    Keep Beard
+                  </button>
+                  <button
+                    onClick={handleShaveBeard}
+                    className={!slot.hasBeard ? "btn-primary flex-1 py-2 text-sm" : "btn-secondary flex-1 py-2 text-sm"}
+                  >
+                    Shave Beard
+                  </button>
+                </div>
+              </div>
+              <button onClick={resetToList} className="btn-primary w-full py-3 font-black" style={{ background: "#c0392b" }}>
+                Rule the Empire →
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
         <div
           className="max-w-md w-full space-y-6"
           style={{ background: "linear-gradient(180deg, hsl(220 20% 5%) 0%, hsl(220 25% 8%) 100%)" }}
         >
-          <div className="card-base text-center space-y-4" style={{ borderColor: "#f39c1266" }}>
+          <div className="card-base text-center space-y-4" style={{ borderColor: chapter.id === "ch4" ? "#f39c12aa" : "#f39c1266" }}>
             <p className="text-xs uppercase tracking-widest text-muted-foreground">{chapter.title}</p>
             <p className="text-2xl font-black text-accent">Chapter Complete!</p>
+            {chapter.id === "ch4" && (
+              <div className="space-y-1">
+                <p className="text-sm font-bold" style={{ color: "#f39c12" }}>The battle hardened you.</p>
+                <p className="text-xs text-muted-foreground">You grew a beard from the fight.</p>
+              </div>
+            )}
             <div className="flex justify-center gap-6 text-sm">
               {chapter.reward?.xp && (
                 <div className="text-center">
@@ -1091,7 +1193,17 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
           ← Hub
         </button>
         <p className="font-bold">Story Mode</p>
-        <div />
+        <button
+          onClick={() => {
+            const updated = { ...slot, storyCompleted: [], hasBeard: false, isEmperor: false };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+          }}
+          className="text-xs text-muted-foreground hover:text-destructive transition-colors"
+          title="Reset all story progress"
+        >
+          Clear Progress
+        </button>
       </header>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-lg mx-auto w-full">
