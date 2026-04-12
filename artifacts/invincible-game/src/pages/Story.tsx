@@ -78,6 +78,17 @@ function scaleStoryBoss(boss: StoryBoss, slot: SaveSlot, displayName: string): E
   };
 }
 
+function interpolateText(text: string, slot: SaveSlot): string {
+  if (!text.includes("{HEIR_INSULT}")) return text;
+  const insult =
+    slot.race === "Half-Viltrumite"
+      ? "Raising a half-blood as your heir — the Empire won't stand for it."
+      : slot.race === "Viltrumite"
+      ? "Wasting a pure Viltrumite on this backwater rock — you dishonor the Empire."
+      : "Raising this weakling as your heir — you shame everything we stand for.";
+  return text.replace("{HEIR_INSULT}", insult);
+}
+
 function getSpeakerColor(speaker: string, slotName: string): string {
   if (speaker === "NOLAN") return "#c0392b";
   if (speaker === "LUCAN") return "#d4a017";
@@ -148,8 +159,7 @@ function DialogueLine({
           <EnemySprite
             type="Lucan"
             size={64}
-            skinTone="#e0c9a6"
-            hairTone="#d4a017"
+            skinTone="#8B5E3C"
           />
         ) : isConquest ? (
           <EnemySprite type="Conquest" size={64} />
@@ -168,7 +178,7 @@ function DialogueLine({
         <p className="text-xs font-black uppercase tracking-wide mb-1" style={{ color }}>
           {displayName}
         </p>
-        <p className="text-foreground text-sm leading-relaxed">"{text}"</p>
+        <p className="text-foreground text-sm leading-relaxed">"{interpolateText(text, slot)}"</p>
       </div>
     </div>
   );
@@ -204,7 +214,12 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [dmgFloat, setDmgFloat] = useState<{ val: number; color: string; crit: boolean } | null>(null);
   const [playerDmgFloat, setPlayerDmgFloat] = useState<{ val: number; crit: boolean } | null>(null);
   const [allyDmgFloat, setAllyDmgFloat] = useState<{ val: number } | null>(null);
-  const [battlePhase, setBattlePhase] = useState<"player_turn" | "enemy_turn" | "finisher">("player_turn");
+  const [allyHp, setAllyHp] = useState(0);
+  const [allyMaxHp, setAllyMaxHp] = useState(0);
+  const [allyShake, setAllyShake] = useState(false);
+  const [allyHitFloat, setAllyHitFloat] = useState<{ val: number } | null>(null);
+  const [allyDown, setAllyDown] = useState(false);
+  const [battlePhase, setBattlePhase] = useState<"player_turn" | "enemy_turn" | "father_turn" | "finisher">("player_turn");
 
   const chapter = STORY_CHAPTERS.find((c) => c.id === activeChapterId);
   const storyCompleted: string[] = slot.storyCompleted ?? [];
@@ -236,6 +251,16 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const showAllyFloat = (val: number) => {
     setAllyDmgFloat({ val });
     setTimeout(() => setAllyDmgFloat(null), 1000);
+  };
+
+  const triggerAllyShake = () => {
+    setAllyShake(true);
+    setTimeout(() => setAllyShake(false), 400);
+  };
+
+  const showAllyHitFloat = (val: number) => {
+    setAllyHitFloat({ val });
+    setTimeout(() => setAllyHitFloat(null), 1000);
   };
 
   const startChapter = (chapterId: string) => {
@@ -280,8 +305,14 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setFinisherUsed(false);
     setShowChop(false);
     setWasChopped(false);
+    setAllyDown(false);
     setBattlePhase("player_turn");
     setPhase("battle");
+    if (chapter.boss.allyName) {
+      const aMaxHp = Math.floor(220 + getEffectiveStats(slot).defense * 10);
+      setAllyMaxHp(aMaxHp);
+      setAllyHp(aMaxHp);
+    }
     setTimeout(() => {
       addLog({ actor: "player", text: `${displayName} steps forward — the fight begins!`, type: "info" });
     }, 300);
@@ -333,10 +364,10 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
         addLog({ actor: "player", text: `${enemy.name} is staggering — go for the CHOP!`, type: "info" });
       } else {
         setBattlePhase("enemy_turn");
-        setTimeout(() => doEnemyTurn(newEnemy, playerHp), 800);
+        setTimeout(() => doEnemyTurn(newEnemy, playerHp, allyHp, allyDown), 800);
       }
     },
-    [battlePhase, enemy, chapter, slot, playerHp, finisherUsed, handleVictory]
+    [battlePhase, enemy, chapter, slot, playerHp, allyHp, allyDown, finisherUsed, handleVictory]
   );
 
   const handleFinisher = useCallback(() => {
@@ -356,42 +387,62 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     }, 800);
   }, [battlePhase, enemy, slot, handleVictory]);
 
-  const doEnemyTurn = (currentEnemy: Enemy, currentPlayerHp: number) => {
+  const doFatherTurn = (currentEnemy: Enemy) => {
+    if (!chapter?.boss?.allyDamagePerRound) { setBattlePhase("player_turn"); return; }
+    setBattlePhase("father_turn");
+    const allyDmg = Math.max(1, chapter.boss.allyDamagePerRound + Math.floor(Math.random() * 8) - 4);
+    setTimeout(() => {
+      setEnemy((prev) => {
+        if (!prev) return prev;
+        const updatedHp = Math.max(0, prev.hp - allyDmg);
+        const updated = { ...prev, hp: updatedHp };
+        addLog({ actor: "player", text: `${fatherName} slams ${prev.name} for ${allyDmg}!`, type: "effect" });
+        showAllyFloat(allyDmg);
+        if (updatedHp <= 0) {
+          handleVictory(updated);
+        } else {
+          setBattlePhase("player_turn");
+        }
+        return updated;
+      });
+    }, 700);
+  };
+
+  const doEnemyTurn = (currentEnemy: Enemy, currentPlayerHp: number, currentAllyHp: number, currentAllyDown: boolean) => {
     if (!chapter?.boss) return;
+    const hasAlly = !currentAllyDown && currentAllyHp > 0 && !!chapter.boss.allyName;
+    const targetAlly = hasAlly && Math.random() < 0.4;
     const { damage: dmg, crit: enemyCrit } = calcEnemyDamage(currentEnemy, slot);
-    let newHp = Math.max(0, currentPlayerHp - dmg);
-    addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
-    triggerPlayerShake();
-    showPlayerDmgFloat(dmg, enemyCrit);
-    setPlayerHp(newHp);
 
-    if (newHp <= 0) {
-      addLog({ actor: "enemy", text: `${slot.name} has been defeated!`, type: "death" });
-      setTimeout(() => setPhase("defeat"), 600);
-      return;
-    }
-
-    // Ally turn (e.g. Nolan helping in chapter 2)
-    if (chapter.boss.allyDamagePerRound && chapter.boss.allyDamagePerRound > 0) {
-      const allyDmg = chapter.boss.allyDamagePerRound + Math.floor(Math.random() * 8) - 4;
-      const finalAllyDmg = Math.max(1, allyDmg);
-      setTimeout(() => {
-        setEnemy((prev) => {
-          if (!prev) return prev;
-          const updatedHp = Math.max(0, prev.hp - finalAllyDmg);
-          const updated = { ...prev, hp: updatedHp };
-          addLog({ actor: "player", text: `${fatherName} slams ${currentEnemy.name} for ${finalAllyDmg}!`, type: "effect" });
-          showAllyFloat(finalAllyDmg);
-          if (updatedHp <= 0) {
-            handleVictory(updated);
-          } else {
-            setBattlePhase("player_turn");
-          }
-          return updated;
-        });
-      }, 600);
+    if (targetAlly) {
+      const newAllyHp = Math.max(0, currentAllyHp - dmg);
+      addLog({ actor: "enemy", text: `${currentEnemy.name} turns on ${fatherName} for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
+      triggerAllyShake();
+      showAllyHitFloat(dmg);
+      setAllyHp(newAllyHp);
+      if (newAllyHp <= 0) {
+        setAllyDown(true);
+        addLog({ actor: "enemy", text: `${fatherName} is down! You're on your own!`, type: "death" });
+        setTimeout(() => setBattlePhase("player_turn"), 800);
+      } else {
+        doFatherTurn(currentEnemy);
+      }
     } else {
-      setBattlePhase("player_turn");
+      const newHp = Math.max(0, currentPlayerHp - dmg);
+      addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
+      triggerPlayerShake();
+      showPlayerDmgFloat(dmg, enemyCrit);
+      setPlayerHp(newHp);
+      if (newHp <= 0) {
+        addLog({ actor: "enemy", text: `${slot.name} has been defeated!`, type: "death" });
+        setTimeout(() => setPhase("defeat"), 600);
+        return;
+      }
+      if (hasAlly && chapter.boss.allyDamagePerRound) {
+        doFatherTurn(currentEnemy);
+      } else {
+        setBattlePhase("player_turn");
+      }
     }
   };
 
@@ -432,55 +483,71 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
         <div className="flex-1 overflow-hidden flex flex-col max-w-lg mx-auto w-full">
           {/* Combatants */}
           <div className="relative flex items-end justify-between px-6 py-4 gap-4" style={{ minHeight: 180 }}>
-            {/* Player side */}
-            <div className={`flex flex-col items-center gap-2 relative ${playerShake ? "battle-shake" : ""}`}>
-              {playerDmgFloat && (
-                <div className="damage-float" style={{ left: "30%", top: "10%", color: "#e74c3c", fontSize: playerDmgFloat.crit ? 22 : 16, fontWeight: 900 }}>
-                  -{playerDmgFloat.val}{playerDmgFloat.crit ? " CRIT!" : ""}
-                </div>
-              )}
-              <div style={{ position: "relative", filter: `drop-shadow(0 0 10px #2980b988)` }}>
-                <PlayerAvatar
-                  size={100}
-                  race={slot.race ?? undefined}
-                  hairStyle={slot.appearance?.hairStyle}
-                  hairSides={slot.appearance?.hairSides}
-                  hairColor={slot.appearance?.hairColor}
-                  eyeColor={slot.appearance?.eyeColor}
-                  bodyType={slot.appearance?.bodyType}
-                  skinColor={slot.appearance?.skinColor}
-                  damaged={playerHp < maxPlayerHp * 0.5}
-                  chopped={showPlayerChop}
-                />
-                {showPlayerChop && (
-                  <ChopOverlay
-                    skinColor={slot.appearance?.skinColor ?? "#e8d5b7"}
-                    hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-                    flipped
-                  />
-                )}
-              </div>
-              {/* Ally tag (Nolan helping) */}
+            {/* Player side — contains player + optional father ally */}
+            <div className="flex items-end gap-2">
+              {/* Father ally column */}
               {boss.allyName && (
-                <div className="flex items-center gap-1 relative">
+                <div className={`flex flex-col items-center gap-1 relative ${allyShake ? "battle-shake" : ""}`}
+                  style={{ opacity: allyDown ? 0.35 : 1 }}>
+                  {allyHitFloat && (
+                    <div className="damage-float" style={{ left: "20%", top: "5%", color: "#e74c3c", fontSize: 14, fontWeight: 900 }}>
+                      -{allyHitFloat.val}
+                    </div>
+                  )}
                   {allyDmgFloat && (
-                    <div className="damage-float" style={{ left: "50%", top: "-10%", color: "#f39c12", fontSize: 14, fontWeight: 900 }}>
+                    <div className="damage-float" style={{ left: "60%", top: "5%", color: "#f39c12", fontSize: 14, fontWeight: 900 }}>
                       -{allyDmgFloat.val}
                     </div>
                   )}
-                  <div style={{ filter: "drop-shadow(0 0 6px #c0392b88)" }}>
-                    <PlayerAvatar size={40} race="Viltrumite"
+                  <div style={{ filter: `drop-shadow(0 0 8px ${allyDown ? "#555" : "#c0392b"}88)` }}>
+                    <PlayerAvatar size={72} race="Viltrumite"
                       hairStyle={slot.appearance?.hairStyle ?? "slickback"}
                       hairSides={slot.appearance?.hairSides ?? "none"}
                       hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-                      eyeColor="#c0392b" beard />
+                      eyeColor="#c0392b" beard
+                      damaged={allyHp < allyMaxHp * 0.5 && !allyDown}
+                    />
                   </div>
-                  <span className="text-[10px] text-muted-foreground font-bold">{fatherName}</span>
+                  <div className="w-20">
+                    <StatBar label={allyDown ? "DOWN" : fatherName} current={allyDown ? 0 : allyHp} max={allyMaxHp} color="hp" showNumbers={false} />
+                    <p className="text-center text-[10px] text-muted-foreground mt-0.5">
+                      {allyDown ? "KO" : `${allyHp}/${allyMaxHp}`}
+                    </p>
+                  </div>
                 </div>
               )}
-              <div className="w-28">
-                <StatBar label={slot.name} current={playerHp} max={maxPlayerHp} color="hp" showNumbers={false} />
-                <p className="text-center text-xs text-muted-foreground mt-0.5">{playerHp}/{maxPlayerHp}</p>
+              {/* Player column */}
+              <div className={`flex flex-col items-center gap-2 relative ${playerShake ? "battle-shake" : ""}`}>
+                {playerDmgFloat && (
+                  <div className="damage-float" style={{ left: "30%", top: "10%", color: "#e74c3c", fontSize: playerDmgFloat.crit ? 22 : 16, fontWeight: 900 }}>
+                    -{playerDmgFloat.val}{playerDmgFloat.crit ? " CRIT!" : ""}
+                  </div>
+                )}
+                <div style={{ position: "relative", filter: `drop-shadow(0 0 10px #2980b988)` }}>
+                  <PlayerAvatar
+                    size={boss.allyName ? 84 : 100}
+                    race={slot.race ?? undefined}
+                    hairStyle={slot.appearance?.hairStyle}
+                    hairSides={slot.appearance?.hairSides}
+                    hairColor={slot.appearance?.hairColor}
+                    eyeColor={slot.appearance?.eyeColor}
+                    bodyType={slot.appearance?.bodyType}
+                    skinColor={slot.appearance?.skinColor}
+                    damaged={playerHp < maxPlayerHp * 0.5}
+                    chopped={showPlayerChop}
+                  />
+                  {showPlayerChop && (
+                    <ChopOverlay
+                      skinColor={slot.appearance?.skinColor ?? "#e8d5b7"}
+                      hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
+                      flipped
+                    />
+                  )}
+                </div>
+                <div className="w-24">
+                  <StatBar label={slot.name} current={playerHp} max={maxPlayerHp} color="hp" showNumbers={false} />
+                  <p className="text-center text-xs text-muted-foreground mt-0.5">{playerHp}/{maxPlayerHp}</p>
+                </div>
               </div>
             </div>
 
@@ -564,6 +631,14 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                 <div className="inline-flex items-center gap-2 text-muted-foreground">
                   <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
                   <span className="text-sm">{enemy.name} is acting...</span>
+                </div>
+              </div>
+            )}
+            {battlePhase === "father_turn" && (
+              <div className="text-center py-2">
+                <div className="inline-flex items-center gap-2" style={{ color: "#c0392b" }}>
+                  <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#c0392b" }} />
+                  <span className="text-sm font-bold">{fatherName} strikes!</span>
                 </div>
               </div>
             )}

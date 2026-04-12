@@ -215,24 +215,16 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     );
   }
 
-  // ── Lucan: blonde Viltrumite general ──────────────────────────────────────
+  // ── Lucan: bald brown-skinned Viltrumite general ──────────────────────────
   if (type === "Lucan") {
-    const lSkin = skinTone ?? "#e0c9a6";
-    const lHair = hairTone ?? "#d4a017";
-    const GOLD = "#d4a017";
-    const GOLD_D = "#b8860b";
+    const lSkin = skinTone ?? "#8B5E3C";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
-          {/* Swept golden hair */}
-          <rect x="14" y="3" width="8" height="2" fill={lHair}/>
-          <rect x="11" y="5" width="11" height="2" fill={lHair}/>
-          <rect x="10" y="7" width="12" height="1" fill={lHair}/>
-          <rect x="21" y="7" width="1" height="4" fill={lHair}/>
-          {/* Face */}
-          <rect x="10" y="7" width="12" height="8" fill={lSkin}/>
-          <rect x="9"  y="11" width="1" height="1" fill={lSkin}/>
-          <rect x="22" y="11" width="1" height="1" fill={lSkin}/>
+          {/* Bald head */}
+          <rect x="10" y="5" width="12" height="10" fill={lSkin}/>
+          <rect x="9"  y="7" width="1"  height="7"  fill={lSkin}/>
+          <rect x="22" y="7" width="1"  height="7"  fill={lSkin}/>
           {/* Stern eyes */}
           <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
           <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
@@ -240,28 +232,26 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
           <rect x="12" y="11" width="1" height="1" fill="#e74c3c"/>
           <rect x="19" y="11" width="1" height="1" fill="#e74c3c"/>
-          {/* Scar across face */}
+          {/* Scar */}
           <rect x="13" y="9" width="1" height="3" fill="#c0392b" opacity="0.7"/>
           {/* Sneer */}
-          <rect x="14" y="14" width="5" height="1" fill="#922b21"/>
+          <rect x="14" y="14" width="5" height="1" fill="#5a2a00"/>
           {/* Neck */}
           <rect x="14" y="15" width="4" height="2" fill={lSkin}/>
         </>}
-        {/* White suit + gold trim */}
+        {/* Standard Viltrumite white suit */}
         <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
-        <rect x="10" y="17" width="12" height="1" fill={GOLD}/>
-        <rect x="15" y="18" width="2" height="4" fill={GOLD_D}/>
+        <rect x="10" y="17" width="12" height="1" fill={WHITE_LINE}/>
+        <rect x="15" y="18" width="2" height="4" fill={WHITE_LINE}/>
         <ViltrumiteCloth/>
-        {/* Gold pauldrons */}
-        <rect x="7"  y="16" width="3" height="5" fill={GOLD}/>
-        <rect x="22" y="16" width="3" height="5" fill={GOLD}/>
-        <rect x="5"  y="15" width="3" height="3" fill={GOLD_D}/>
-        <rect x="24" y="15" width="3" height="3" fill={GOLD_D}/>
         {/* Arms */}
-        <rect x="8" y="21" width="2" height="5" fill={lSkin}/>
-        <rect x="22" y="21" width="2" height="5" fill={lSkin}/>
-        <rect x="7"  y="22" width="2" height="4" fill={GOLD}/>
-        <rect x="23" y="22" width="2" height="4" fill={GOLD}/>
+        <rect x="8" y="17" width="2" height="6" fill={WHITE}/>
+        <rect x="22" y="17" width="2" height="6" fill={WHITE}/>
+        <rect x="8" y="20" width="2" height="1" fill={WHITE_LINE}/>
+        <rect x="22" y="20" width="2" height="1" fill={WHITE_LINE}/>
+        {/* Hands */}
+        <rect x="8" y="23" width="2" height="2" fill={lSkin}/>
+        <rect x="22" y="23" width="2" height="2" fill={lSkin}/>
         {/* Legs */}
         <rect x="10" y="29" width="4" height="3" fill={WHITE}/>
         <rect x="18" y="29" width="4" height="3" fill={WHITE}/>

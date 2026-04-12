@@ -242,7 +242,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     levelReq: 10,
     lines: [
       { speaker: "NOLAN", text: "Lucan. I didn't expect to see you here." },
-      { speaker: "LUCAN", text: "Nolan. You went soft. Raising a half-blood as your heir — the Empire won't stand for it." },
+      { speaker: "LUCAN", text: "Nolan. You went soft. {HEIR_INSULT}" },
       { speaker: "YOU", text: "Who is this guy?" },
       { speaker: "NOLAN", text: "A Viltrumite general. One of the Empire's enforcers. He's here to make a point." },
       { speaker: "LUCAN", text: "The point being — you're a disgrace. Both of you." },
@@ -259,8 +259,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       hp: 280,
       atk: 24,
       def: 12,
-      skinTone: "#e0c9a6",
-      hairTone: "#d4a017",
+      skinTone: "#8B5E3C",
       allyName: "Nolan",
       allyDamagePerRound: 18,
     },
