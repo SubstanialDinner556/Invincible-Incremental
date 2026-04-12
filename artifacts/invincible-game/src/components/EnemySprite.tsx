@@ -658,109 +658,115 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     );
   }
 
-  // ── ROGNARR (complete redesign at 48x48) ──────────────────────────────────
+  // ── ROGNARR (T-Rex redesign, forward-leaning, long arms) ─────────────────
   if (type === "Rognarr") {
-    const RO  = "#e67e22";
-    const RS  = "#c05c11";
-    const RD  = "#a84300";
-    const EY  = "#f1c40f";
-    const TH  = "#f5f5f5";
-    const CL  = "#d4b483";
-    const BL  = "#5a1e00";
+    const RO  = "#d4681a";
+    const RS  = "#a84300";
+    const RD  = "#7a2f00";
+    const EY  = "#f5a623";
+    const TH  = "#f0f0f0";
+    const CL  = "#c8a050";
+    const BL  = "#3a1400";
+    const BELLY = "#b85010";
     return (
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
           {/* Dorsal spines */}
-          <rect x="14" y="2"  width="3"  height="6"  fill={BL}/>
-          <rect x="20" y="1"  width="4"  height="8"  fill={BL}/>
-          <rect x="27" y="1"  width="4"  height="8"  fill={BL}/>
-          <rect x="33" y="2"  width="3"  height="6"  fill={BL}/>
-          {/* Skull (wide) */}
-          <rect x="8"  y="7"  width="32" height="10" fill={RO}/>
-          <rect x="6"  y="9"  width="36" height="7"  fill={RO}/>
-          {/* Skull top ridge */}
-          <rect x="10" y="7"  width="28" height="2"  fill={RD}/>
-          {/* Heavy brow ridges */}
-          <rect x="6"  y="11" width="12" height="2"  fill={RD}/>
-          <rect x="30" y="11" width="12" height="2"  fill={RD}/>
-          {/* Left eye (big yellow) */}
-          <rect x="7"  y="10" width="11" height="7"  fill="#fff9d0"/>
-          <rect x="7"  y="10" width="11" height="7"  fill={EY}   opacity="0.9"/>
-          <rect x="9"  y="11" width="6"  height="5"  fill="#111"/>
-          <rect x="9"  y="11" width="2"  height="2"  fill="#333"/>
-          {/* Right eye */}
-          <rect x="30" y="10" width="11" height="7"  fill="#fff9d0"/>
-          <rect x="30" y="10" width="11" height="7"  fill={EY}   opacity="0.9"/>
-          <rect x="33" y="11" width="6"  height="5"  fill="#111"/>
+          <rect x="15" y="1"  width="3"  height="7"  fill={BL}/>
+          <rect x="21" y="0"  width="4"  height="9"  fill={BL}/>
+          <rect x="28" y="0"  width="4"  height="9"  fill={BL}/>
+          <rect x="34" y="1"  width="3"  height="7"  fill={BL}/>
+          {/* Big round skull */}
+          <rect x="7"  y="7"  width="34" height="12" fill={RO}/>
+          <rect x="5"  y="10" width="38" height="8"  fill={RO}/>
+          {/* Skull top ridge / cranium dome */}
+          <rect x="10" y="7"  width="28" height="3"  fill={RS}/>
+          {/* Brow ridges — asymmetric for slight forward-facing look */}
+          <rect x="5"  y="12" width="13" height="3"  fill={RD}/>
+          <rect x="30" y="12" width="13" height="3"  fill={RD}/>
+          {/* Left eye — large orange-yellow, shifted slightly inward */}
+          <rect x="6"  y="9"  width="13" height="9"  fill="#ffe0a0"/>
+          <rect x="6"  y="9"  width="13" height="9"  fill={EY} opacity="0.92"/>
+          <rect x="8"  y="11" width="7"  height="6"  fill="#111"/>
+          <rect x="8"  y="11" width="3"  height="3"  fill="#333"/>
+          <rect x="14" y="11" width="1"  height="1"  fill="#fff" opacity="0.5"/>
+          {/* Right eye — slightly smaller to give depth/perspective */}
+          <rect x="29" y="9"  width="12" height="9"  fill="#ffe0a0"/>
+          <rect x="29" y="9"  width="12" height="9"  fill={EY} opacity="0.92"/>
+          <rect x="32" y="11" width="6"  height="6"  fill="#111"/>
           <rect x="37" y="11" width="2"  height="2"  fill="#333"/>
-          {/* Upper snout */}
-          <rect x="12" y="16" width="24" height="7"  fill={RO}/>
-          <rect x="12" y="16" width="24" height="2"  fill={RS}/>
-          {/* Nostrils */}
-          <rect x="17" y="18" width="4"  height="2"  fill={RD}/>
-          <rect x="27" y="18" width="4"  height="2"  fill={RD}/>
-          {/* Lower jaw */}
-          <rect x="12" y="22" width="24" height="6"  fill={RS}/>
+          {/* Upper snout — wider, more forward-angled */}
+          <rect x="11" y="18" width="26" height="6"  fill={RO}/>
+          <rect x="11" y="18" width="26" height="2"  fill={RS}/>
+          {/* Nostrils — slightly off-center for 3/4 view */}
+          <rect x="16" y="20" width="4"  height="2"  fill={RD}/>
+          <rect x="27" y="20" width="3"  height="2"  fill={RD}/>
+          {/* Lower jaw — open mouth */}
+          <rect x="11" y="23" width="26" height="7"  fill={RS}/>
+          <rect x="13" y="26" width="22" height="4"  fill={BELLY}/>
           {/* Upper teeth */}
-          <rect x="14" y="22" width="4"  height="6"  fill={TH}/>
-          <rect x="20" y="22" width="3"  height="5"  fill={TH}/>
-          <rect x="25" y="22" width="3"  height="5"  fill={TH}/>
-          <rect x="30" y="22" width="4"  height="6"  fill={TH}/>
+          <rect x="13" y="23" width="4"  height="7"  fill={TH}/>
+          <rect x="19" y="23" width="3"  height="6"  fill={TH}/>
+          <rect x="24" y="23" width="3"  height="6"  fill={TH}/>
+          <rect x="30" y="23" width="4"  height="7"  fill={TH}/>
           {/* Lower teeth */}
-          <rect x="17" y="24" width="3"  height="4"  fill={TH}/>
-          <rect x="22" y="25" width="3"  height="3"  fill={TH}/>
-          <rect x="28" y="24" width="2"  height="4"  fill={TH}/>
+          <rect x="16" y="26" width="3"  height="4"  fill={TH}/>
+          <rect x="22" y="27" width="3"  height="3"  fill={TH}/>
+          <rect x="27" y="26" width="3"  height="4"  fill={TH}/>
         </>}
-        {/* Neck */}
-        <rect x="16" y="27" width="16" height="5"  fill={RO}/>
-        <rect x="16" y="27" width="16" height="2"  fill={RD}/>
-        {/* Body (barrel) */}
-        <rect x="10" y="29" width="28" height="14" fill={RO}/>
-        <rect x="10" y="29" width="28" height="2"  fill={RD}/>
-        {/* Belly shading */}
-        <rect x="16" y="31" width="16" height="12" fill={RS}/>
-        {/* Left arm (short T-rex) */}
-        <rect x="4"  y="29" width="8"  height="9"  fill={RO}/>
-        <rect x="4"  y="29" width="8"  height="2"  fill={RD}/>
-        {/* Left claws */}
-        <rect x="3"  y="37" width="2"  height="6"  fill={CL}/>
-        <rect x="6"  y="37" width="2"  height="7"  fill={CL}/>
-        <rect x="9"  y="37" width="2"  height="5"  fill={CL}/>
-        {/* Right arm */}
-        <rect x="36" y="29" width="8"  height="9"  fill={RO}/>
-        <rect x="36" y="29" width="8"  height="2"  fill={RD}/>
-        {/* Right claws */}
-        <rect x="37" y="37" width="2"  height="5"  fill={CL}/>
-        <rect x="40" y="37" width="2"  height="7"  fill={CL}/>
-        <rect x="43" y="37" width="2"  height="6"  fill={CL}/>
-        {/* Hip section */}
-        <rect x="12" y="42" width="24" height="3"  fill={RS}/>
-        {/* Left leg (massive) */}
-        <rect x="11" y="43" width="12" height="4"  fill={RO}/>
+        {/* Neck — thick */}
+        <rect x="15" y="29" width="18" height="5"  fill={RO}/>
+        <rect x="15" y="29" width="18" height="2"  fill={RS}/>
+        {/* Body (barrel-chested, compact) */}
+        <rect x="9"  y="31" width="30" height="13" fill={RO}/>
+        <rect x="9"  y="31" width="30" height="2"  fill={RS}/>
+        {/* Belly */}
+        <rect x="14" y="33" width="20" height="11" fill={BELLY}/>
+        {/* Left arm — longer, angled down-forward */}
+        <rect x="2"  y="30" width="9"  height="14" fill={RO}/>
+        <rect x="2"  y="30" width="9"  height="2"  fill={RS}/>
+        <rect x="3"  y="38" width="7"  height="3"  fill={RD}/>
+        {/* Left claws — longer */}
+        <rect x="1"  y="43" width="2"  height="5"  fill={CL}/>
+        <rect x="4"  y="44" width="2"  height="4"  fill={CL}/>
+        <rect x="7"  y="43" width="2"  height="5"  fill={CL}/>
+        <rect x="10" y="44" width="2"  height="3"  fill={CL}/>
+        {/* Right arm — longer */}
+        <rect x="37" y="30" width="9"  height="14" fill={RO}/>
+        <rect x="37" y="30" width="9"  height="2"  fill={RS}/>
+        <rect x="38" y="38" width="7"  height="3"  fill={RD}/>
+        {/* Right claws — longer */}
+        <rect x="36" y="43" width="2"  height="3"  fill={CL}/>
+        <rect x="39" y="44" width="2"  height="4"  fill={CL}/>
+        <rect x="42" y="43" width="2"  height="5"  fill={CL}/>
+        <rect x="45" y="44" width="2"  height="3"  fill={CL}/>
+        {/* Hip */}
+        <rect x="11" y="43" width="26" height="3"  fill={RS}/>
+        {/* Left leg */}
+        <rect x="10" y="44" width="13" height="3"  fill={RO}/>
         {/* Left foot */}
-        <rect x="9"  y="45" width="16" height="2"  fill={RS}/>
-        <rect x="8"  y="46" width="2"  height="2"  fill={CL}/>
-        <rect x="11" y="46" width="2"  height="2"  fill={CL}/>
-        <rect x="14" y="46" width="2"  height="2"  fill={CL}/>
-        <rect x="17" y="46" width="2"  height="2"  fill={CL}/>
+        <rect x="8"  y="46" width="17" height="2"  fill={RS}/>
+        <rect x="7"  y="47" width="2"  height="1"  fill={CL}/>
+        <rect x="10" y="47" width="2"  height="1"  fill={CL}/>
+        <rect x="13" y="47" width="2"  height="1"  fill={CL}/>
+        <rect x="16" y="47" width="2"  height="1"  fill={CL}/>
         {/* Right leg */}
-        <rect x="25" y="43" width="12" height="4"  fill={RO}/>
+        <rect x="25" y="44" width="13" height="3"  fill={RO}/>
         {/* Right foot */}
-        <rect x="23" y="45" width="16" height="2"  fill={RS}/>
-        <rect x="23" y="46" width="2"  height="2"  fill={CL}/>
-        <rect x="26" y="46" width="2"  height="2"  fill={CL}/>
-        <rect x="29" y="46" width="2"  height="2"  fill={CL}/>
-        <rect x="32" y="46" width="2"  height="2"  fill={CL}/>
-        {/* Tail (sweeping right-down) */}
-        <rect x="37" y="33" width="11" height="6"  fill={RO}/>
-        <rect x="37" y="33" width="11" height="2"  fill={RD}/>
-        <rect x="40" y="38" width="8"  height="5"  fill={RO}/>
-        <rect x="42" y="42" width="6"  height="4"  fill={RS}/>
-        <rect x="44" y="45" width="4"  height="3"  fill={RD}/>
+        <rect x="23" y="46" width="17" height="2"  fill={RS}/>
+        <rect x="23" y="47" width="2"  height="1"  fill={CL}/>
+        <rect x="26" y="47" width="2"  height="1"  fill={CL}/>
+        <rect x="29" y="47" width="2"  height="1"  fill={CL}/>
+        <rect x="32" y="47" width="2"  height="1"  fill={CL}/>
+        {/* Tail */}
+        <rect x="37" y="34" width="11" height="6"  fill={RO}/>
+        <rect x="37" y="34" width="11" height="2"  fill={RS}/>
+        <rect x="41" y="39" width="7"  height="5"  fill={RO}/>
+        <rect x="44" y="43" width="4"  height="4"  fill={RS}/>
         {/* Tail spines */}
-        <rect x="39" y="33" width="1"  height="5"  fill={BL}/>
-        <rect x="43" y="37" width="1"  height="3"  fill={BL}/>
-        <rect x="45" y="41" width="1"  height="2"  fill={BL}/>
+        <rect x="40" y="34" width="1"  height="5"  fill={BL}/>
+        <rect x="44" y="38" width="1"  height="3"  fill={BL}/>
+        <rect x="46" y="42" width="1"  height="2"  fill={BL}/>
       </svg>
     );
   }

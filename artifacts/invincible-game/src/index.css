@@ -312,4 +312,10 @@
   .fade-in {
     animation: fadeIn 0.3s ease forwards;
   }
+
+  @keyframes critFlashAnim {
+    0%   { opacity: 0.75; }
+    40%  { opacity: 0.55; }
+    100% { opacity: 0; }
+  }
 }

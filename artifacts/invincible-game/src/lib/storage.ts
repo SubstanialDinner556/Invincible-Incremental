@@ -134,6 +134,7 @@ export function addXp(slot: SaveSlot, amount: number): SaveSlot {
     updated.xp -= updated.xpToNext;
     updated.level += 1;
     updated.xpToNext = xpToNextLevel(updated.level);
+    updated.lastLevelAt = Date.now();
     updated.sp += 2;
     if (updated.level >= 30)      updated.currentMission = "supreme_viltrumites";
     else if (updated.level >= 20) updated.currentMission = "rognarrs";

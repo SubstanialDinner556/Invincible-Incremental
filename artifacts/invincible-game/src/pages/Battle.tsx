@@ -13,7 +13,7 @@ import {
 } from "@/lib/battleEngine";
 import { SKILLS, LOOT_ITEMS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
-import { playSkillSfx, playChopFinisherSfx } from "@/lib/sfx";
+import { playSkillSfx, playChopFinisherSfx, playCritSfx, playPlayerHurtSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId } from "@/types/game";
@@ -43,6 +43,9 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const [chopAvailable, setChopAvailable] = useState(false);
   const [dmgFloat, setDmgFloat] = useState<{ val: number; x: number; y: number; color: string; crit: boolean } | null>(null);
   const [playerDmgFloat, setPlayerDmgFloat] = useState<{ val: number; crit: boolean } | null>(null);
+  const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
+  const [strBoostTurns, setStrBoostTurns] = useState(0);
+  const [critFlash, setCritFlash] = useState(false);
 
   const addLog = (entry: BattleLogEntry) => {
     setLog((prev) => [entry, ...prev].slice(0, 12));
@@ -80,20 +83,48 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     if (phase !== "player_turn") return;
     const skillData = SKILLS.find((s) => s.id === skillId);
     if (!skillData) return;
+    if (skillCooldowns[skillId] > 0) return;
 
-    const { damage, crit } = calcPlayerDamage(slot, skillData, enemy, playerHp / maxPlayerHp);
+    // Decrement all cooldowns by 1 (a turn has passed)
+    const newCooldowns = Object.fromEntries(
+      Object.entries(skillCooldowns).map(([k, v]) => [k, Math.max(0, v - 1)])
+    );
+    // Set this skill's cooldown
+    if (skillData.cooldown) newCooldowns[skillId] = skillData.cooldown;
+    setSkillCooldowns(newCooldowns);
+
+    // Apply str boost if active
+    const boostedSlot = strBoostTurns > 0
+      ? { ...slot, trainedStats: { ...slot.trainedStats, strength: Math.floor(slot.trainedStats.strength * 1.75) } }
+      : slot;
+    // Decrement strBoostTurns
+    if (strBoostTurns > 0) setStrBoostTurns((t) => t - 1);
+
+    // Handle indomitable_will: set str boost
+    if (skillData.effect === "str_boost") {
+      setStrBoostTurns(2);
+      addLog({ actor: "player", text: `${slot.name} channels Indomitable Will! STR boosted for 2 turns.`, type: "effect" });
+    }
+
+    const { damage, crit } = calcPlayerDamage(boostedSlot, skillData, enemy, playerHp / maxPlayerHp);
     const newEnemyHp = Math.max(0, enemy.hp - damage);
     let newEnemy = { ...enemy, hp: newEnemyHp };
 
     if (skillData.effect === "weaken") {
       newEnemy.weakened = Math.min(newEnemy.weakened + 3, newEnemy.atk - 1);
       addLog({ actor: "player", text: `${slot.name} uses Chop! ${enemy.name}'s attack drops by 3.`, type: "effect" });
-    } else {
+    } else if (skillData.effect !== "str_boost") {
       addLog({ actor: "player", text: `${slot.name} hits ${skillData.name} for ${damage}${crit ? " ★CRIT!" : ""}`, type: crit ? "finisher" : "attack" });
     }
 
     triggerShake();
-    playSkillSfx(skillId);
+    if (crit) {
+      playCritSfx();
+      setCritFlash(true);
+      setTimeout(() => setCritFlash(false), 350);
+    } else {
+      playSkillSfx(skillId);
+    }
     showDmgFloat(damage, crit ? "#f1c40f" : "#f39c12", crit);
     setEnemy(newEnemy);
 
@@ -111,7 +142,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
       setPhase("enemy_turn");
       setTimeout(() => doEnemyTurn(newEnemy, playerHp), 800);
     }
-  }, [phase, enemy, slot, playerHp, finisherUsed, chopRollMade]);
+  }, [phase, enemy, slot, playerHp, finisherUsed, chopRollMade, skillCooldowns, strBoostTurns]);
 
   const handleFinisher = useCallback(() => {
     if (phase !== "player_turn" || !chopAvailable) return;
@@ -137,6 +168,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     const newHp = Math.max(0, currentPlayerHp - dmg);
     addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
     triggerPlayerShake();
+    playPlayerHurtSfx();
     showPlayerDmgFloat(dmg, enemyCrit);
     setPlayerHp(newHp);
     if (newHp <= 0) {
@@ -257,6 +289,9 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
               </div>
             )}
             <div style={{ position: "relative" }}>
+              {critFlash && (
+                <div style={{ position: "absolute", inset: -8, borderRadius: 8, backgroundColor: "#fff", opacity: 0.7, zIndex: 20, pointerEvents: "none", animation: "critFlashAnim 350ms ease-out forwards" }} />
+              )}
               <EnemySprite type={enemy.type} size={100} shake={shake} dead={enemy.hp <= 0}
                 damaged={enemy.hp > 0 && enemy.hp < enemy.maxHp * 0.5}
                 chopped={showChop || wasChopped}
@@ -286,6 +321,11 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
         <div className="border-t border-border px-4 py-3 space-y-2 bg-card">
           {phase === "player_turn" && (
             <>
+              {strBoostTurns > 0 && (
+                <div className="text-center text-xs font-bold text-yellow-400 bg-yellow-400/10 border border-yellow-400/30 rounded px-2 py-1">
+                  ⚡ Indomitable Will active — STR +75% ({strBoostTurns} turn{strBoostTurns !== 1 ? "s" : ""} left)
+                </div>
+              )}
               {canFinish && (
                 <button onClick={handleFinisher}
                   className="w-full py-3 rounded-lg font-black text-base tracking-wide border-2 transition-all"
@@ -294,13 +334,21 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 </button>
               )}
               <div className="grid grid-cols-2 gap-2">
-                {availableSkills.map((skill) => (
-                  <button key={skill.id} onClick={() => handleSkill(skill.id as SkillId)}
-                    className="btn-secondary py-2 text-sm font-semibold text-left px-3 flex flex-col">
-                    <span className="font-bold text-foreground text-xs">{skill.name}</span>
-                    <span className="text-[10px] text-muted-foreground">{skill.description.slice(0, 32)}</span>
-                  </button>
-                ))}
+                {availableSkills.map((skill) => {
+                  const cd = skillCooldowns[skill.id] ?? 0;
+                  const onCd = cd > 0;
+                  return (
+                    <button key={skill.id} onClick={() => handleSkill(skill.id as SkillId)}
+                      disabled={onCd}
+                      className={`py-2 text-sm font-semibold text-left px-3 flex flex-col rounded-lg border transition-all ${onCd ? "opacity-50 cursor-not-allowed border-border bg-muted/20" : "btn-secondary"}`}>
+                      <span className="font-bold text-foreground text-xs">{skill.name}</span>
+                      {onCd
+                        ? <span className="text-[10px] text-orange-400 font-bold">Cooldown: {cd} turn{cd !== 1 ? "s" : ""}</span>
+                        : <span className="text-[10px] text-muted-foreground">{skill.description.slice(0, 32)}</span>
+                      }
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}

@@ -6,6 +6,91 @@ import { PlayerAvatar } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance, SkillId, Planet, EquipSlot } from "@/types/game";
 
+function GearIcon({ itemId }: { itemId: string }) {
+  const icons: Record<string, JSX.Element> = {
+    rognarr_hide: (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="2" y="2" width="12" height="12" rx="2" fill="#d4681a"/>
+        <rect x="4" y="4" width="3" height="3" fill="#a84300"/>
+        <rect x="9" y="4" width="3" height="3" fill="#a84300"/>
+        <rect x="6" y="7" width="4" height="3" fill="#a84300"/>
+        <rect x="4" y="10" width="3" height="2" fill="#a84300"/>
+        <rect x="9" y="10" width="3" height="2" fill="#a84300"/>
+      </svg>
+    ),
+    hero_suit: (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="3" y="1" width="10" height="13" rx="1" fill="#2980b9"/>
+        <rect x="5" y="1" width="6" height="3" fill="#3498db"/>
+        <rect x="6" y="4" width="4" height="2" fill="#e74c3c"/>
+        <rect x="5" y="6" width="2" height="6" fill="#1a5276"/>
+        <rect x="9" y="6" width="2" height="6" fill="#1a5276"/>
+        <rect x="7" y="7" width="2" height="4" fill="#f39c12"/>
+      </svg>
+    ),
+    viltrum_pauldron: (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="1" y="4" width="6" height="8" rx="1" fill="#922b21"/>
+        <rect x="9" y="4" width="6" height="8" rx="1" fill="#922b21"/>
+        <rect x="2" y="3" width="5" height="3" fill="#e74c3c"/>
+        <rect x="9" y="3" width="5" height="3" fill="#e74c3c"/>
+        <rect x="6" y="5" width="4" height="6" fill="#7b241c"/>
+        <rect x="7" y="6" width="2" height="4" fill="#d4ac0d"/>
+      </svg>
+    ),
+    battle_bracer: (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="4" y="2" width="8" height="12" rx="2" fill="#6c3483"/>
+        <rect x="5" y="3" width="6" height="2" fill="#9b59b6"/>
+        <rect x="5" y="11" width="6" height="2" fill="#9b59b6"/>
+        <rect x="6" y="6" width="4" height="4" fill="#d2b4de"/>
+        <rect x="7" y="7" width="2" height="2" fill="#f39c12"/>
+      </svg>
+    ),
+    warlord_cape: (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="4" y="1" width="8" height="3" fill="#7b241c"/>
+        <rect x="3" y="4" width="10" height="10" fill="#c0392b"/>
+        <rect x="4" y="5" width="3" height="8" fill="#922b21"/>
+        <rect x="9" y="5" width="3" height="8" fill="#922b21"/>
+        <rect x="6" y="2" width="4" height="2" fill="#d4ac0d"/>
+        <rect x="7" y="8" width="2" height="4" fill="#f1c40f"/>
+      </svg>
+    ),
+    warlord_gauntlet: (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="4" y="5" width="8" height="9" rx="1" fill="#ba6b0a"/>
+        <rect x="4" y="3" width="8" height="3" fill="#d4681a"/>
+        <rect x="5" y="1" width="2" height="3" fill="#e8a04a"/>
+        <rect x="8" y="1" width="2" height="3" fill="#e8a04a"/>
+        <rect x="11" y="1" width="2" height="3" fill="#e8a04a"/>
+        <rect x="6" y="8" width="4" height="3" fill="#f5a623"/>
+      </svg>
+    ),
+    supreme_chestplate: (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="2" y="3" width="12" height="11" rx="2" fill="#1a1a4a"/>
+        <rect x="3" y="2" width="10" height="3" fill="#2c2c7a"/>
+        <rect x="5" y="5" width="6" height="2" fill="#d4af37"/>
+        <rect x="4" y="8" width="3" height="4" fill="#2c2c7a"/>
+        <rect x="9" y="8" width="3" height="4" fill="#2c2c7a"/>
+        <rect x="7" y="7" width="2" height="6" fill="#d4af37"/>
+        <rect x="5" y="12" width="6" height="1" fill="#d4af37"/>
+      </svg>
+    ),
+  };
+  const icon = icons[itemId];
+  if (!icon) {
+    return (
+      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
+        <rect x="2" y="2" width="12" height="12" rx="2" fill="#374151"/>
+        <rect x="6" y="5" width="4" height="4" fill="#6b7280"/>
+      </svg>
+    );
+  }
+  return icon;
+}
+
 const HAIR_TOPS: { id: HairStyle; label: string }[] = [
   { id: "mark",      label: "Mark" },
   { id: "slickback", label: "Slick Back" },
@@ -676,6 +761,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex-1">
                             <div className="flex items-center gap-2">
+                              <GearIcon itemId={itemId} />
                               <p className="font-bold text-sm text-foreground">{item.name}</p>
                               {isEquipped && <span className="text-[10px] font-bold text-yellow-300 border border-yellow-400/40 px-1.5 py-0.5 rounded">EQUIPPED</span>}
                             </div>

@@ -6,12 +6,10 @@ export type SkillId =
   | "chop"
   | "viltrumite_strike"
   | "backbreaker"
-  | "power_surge"
-  | "sonic_boom"
   | "iron_fist"
   | "ground_pound"
   | "supernova"
-  | "war_cry";
+  | "indomitable_will";
 export type StatKey = "strength" | "defense" | "speed";
 export type Planet = "Earth" | "Viltrum" | "Thraxa" | "Space";
 export type EquipSlot = "armor" | "shoulders";
@@ -55,7 +53,8 @@ export interface SkillData {
   levelReq: number;
   raceReq?: Race;
   damage: number;
-  effect?: "weaken" | "heavy";
+  effect?: "weaken" | "heavy" | "str_boost";
+  cooldown?: number;
   unlockable: boolean;
 }
 
@@ -117,6 +116,7 @@ export interface SaveSlot {
   rebirths?: number;
   autoTrainBurnoutUntil?: number;
   autoTrainBurnoutTriggered?: boolean;
+  lastLevelAt?: number;
   createdAt: string;
   lastSaved: string;
 }

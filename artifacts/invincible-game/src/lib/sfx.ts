@@ -125,10 +125,8 @@ const SKILL_SFX: Record<string, () => void> = {
   basic_strike: playPunch,
   chop: playChopSwish,
   iron_fist: playHeavyPunch,
-  war_cry: playRoar,
+  indomitable_will: playRoar,
   viltrumite_strike: playHeavyPunch,
-  sonic_boom: playWhoosh,
-  power_surge: playCrunch,
   backbreaker: playCrunch,
   ground_pound: playGroundPound,
   supernova: playExplosion,
@@ -147,6 +145,38 @@ export function playChopFinisherSfx() {
 
 export function playEnemyHitSfx() {
   try { playPunch(); } catch (_) {}
+}
+
+let critPunchAudio: HTMLAudioElement | null = null;
+let critBloodAudio: HTMLAudioElement | null = null;
+
+export function playCritSfx() {
+  try {
+    if (!critPunchAudio) {
+      critPunchAudio = new Audio(import.meta.env.BASE_URL + "crit-punch.mp3");
+      critPunchAudio.volume = 0.9;
+    }
+    if (!critBloodAudio) {
+      critBloodAudio = new Audio(import.meta.env.BASE_URL + "crit-blood.mp3");
+      critBloodAudio.volume = 0.85;
+    }
+    critPunchAudio.currentTime = 0;
+    critPunchAudio.play().catch(() => {});
+    setTimeout(() => {
+      critBloodAudio!.currentTime = 0;
+      critBloodAudio!.play().catch(() => {});
+    }, 120);
+  } catch (_) {}
+}
+
+export function playPlayerHurtSfx() {
+  try {
+    const ac = getCtx();
+    const t = ac.currentTime;
+    osc(ac, "sine", 220, 0.5, t, t + 0.06, 110);
+    noise(ac, 0.35, t, 0.1, 120, 800);
+    osc(ac, "square", 160, 0.25, t + 0.03, t + 0.12, 80);
+  } catch (_) {}
 }
 
 let fatherDefianceAudio: HTMLAudioElement | null = null;

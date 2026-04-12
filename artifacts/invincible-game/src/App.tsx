@@ -44,10 +44,20 @@ function App() {
         s.trainedStats.strength >= 50 &&
         s.trainedStats.defense  >= 50 &&
         s.trainedStats.speed    >= 50;
+      // Auto-disable if no level-up in the last 15 minutes
+      const IDLE_DISABLE_MS = 15 * 60 * 1000;
+      if (s.lastLevelAt && Date.now() - s.lastLevelAt > IDLE_DISABLE_MS) {
+        const idleOff: SaveSlot = { ...s, autoTrain: false };
+        slotRef.current = idleOff;
+        setSlot({ ...idleOff });
+        saveSlot(idleOff);
+        return;
+      }
+
       if (allBurned && !s.autoTrainBurnoutTriggered) {
         const burned: SaveSlot = {
           ...s,
-          autoTrainBurnoutUntil: Date.now() + 60000,
+          autoTrainBurnoutUntil: Date.now() + 240000,
           autoTrainBurnoutTriggered: true,
         };
         slotRef.current = burned;

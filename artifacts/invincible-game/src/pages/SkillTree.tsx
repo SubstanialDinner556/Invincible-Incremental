@@ -213,10 +213,13 @@ function SkillRow({
       <div className="flex-1 min-w-0">
         <p className={`font-bold text-sm ${unlocked ? "text-accent" : "text-foreground"}`}>{skill.name}</p>
         <p className="text-xs text-muted-foreground truncate">{skill.description}</p>
-        <div className="flex gap-3 mt-0.5 text-xs text-muted-foreground">
+        <div className="flex gap-3 mt-0.5 text-xs text-muted-foreground flex-wrap">
           <span>Lv.{skill.levelReq}</span>
           {skill.spCost > 0 && <span>{skill.spCost} SP</span>}
           <span>×{skill.damage.toFixed(1)} dmg</span>
+          {(skill as any).cooldown > 0 && (
+            <span className="text-orange-400 font-semibold">{(skill as any).cooldown}T CD</span>
+          )}
         </div>
       </div>
       {!unlocked && !locked && onUnlock && (

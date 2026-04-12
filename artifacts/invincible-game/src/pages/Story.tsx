@@ -10,7 +10,7 @@ import {
   getEffectiveStats,
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
-import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine, playFatherDefianceSfx } from "@/lib/sfx";
+import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine, playFatherDefianceSfx, playCritSfx, playPlayerHurtSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId, StoryBoss, WaveConfig, StoryAlly } from "@/types/game";
@@ -247,6 +247,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [finisherUsed, setFinisherUsed] = useState(false);
   const [dmgFloat, setDmgFloat] = useState<{ val: number; color: string; crit: boolean } | null>(null);
   const [playerDmgFloat, setPlayerDmgFloat] = useState<{ val: number; crit: boolean } | null>(null);
+  const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
+  const [strBoostTurns, setStrBoostTurns] = useState(0);
+  const [critFlash, setCritFlash] = useState(false);
   const [allyDmgFloat, setAllyDmgFloat] = useState<{ val: number } | null>(null);
   const [allyHp, setAllyHp] = useState(0);
   const [allyMaxHp, setAllyMaxHp] = useState(0);
@@ -534,8 +537,27 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       if (battlePhase !== "player_turn" || !enemy || !chapter) return;
       const skillData = SKILLS.find((s) => s.id === skillId);
       if (!skillData) return;
+      if ((skillCooldowns[skillId] ?? 0) > 0) return;
 
-      let { damage, crit } = calcPlayerDamage(slot, skillData, enemy, playerHp / maxPlayerHp);
+      // Decrement all cooldowns
+      const newCooldowns = Object.fromEntries(
+        Object.entries(skillCooldowns).map(([k, v]) => [k, Math.max(0, v - 1)])
+      );
+      if (skillData.cooldown) newCooldowns[skillId] = skillData.cooldown;
+      setSkillCooldowns(newCooldowns);
+
+      // Apply str boost if active
+      const boostedSlot = strBoostTurns > 0
+        ? { ...slot, trainedStats: { ...slot.trainedStats, strength: Math.floor(slot.trainedStats.strength * 1.75) } }
+        : slot;
+      if (strBoostTurns > 0) setStrBoostTurns((t) => t - 1);
+
+      if (skillData.effect === "str_boost") {
+        setStrBoostTurns(2);
+        addLog({ actor: "player", text: `${slot.name} channels Indomitable Will! STR boosted for 2 turns.`, type: "effect" });
+      }
+
+      let { damage, crit } = calcPlayerDamage(boostedSlot, skillData, enemy, playerHp / maxPlayerHp);
       if (chapter?.boss?.name === "Conquest" && skillId === "backbreaker") {
         damage = Math.max(1, Math.floor(damage * 0.4));
       }
@@ -548,12 +570,18 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       if (skillData.effect === "weaken") {
         newEnemy.weakened = Math.min(newEnemy.weakened + 3, newEnemy.atk - 1);
         addLog({ actor: "player", text: `${slot.name} uses Chop! ${enemy.name}'s attack drops by 3.`, type: "effect" });
-      } else {
+      } else if (skillData.effect !== "str_boost") {
         addLog({ actor: "player", text: `${slot.name} hits ${skillData.name} for ${damage}${crit ? " ★CRIT!" : ""}`, type: crit ? "finisher" : "attack" });
       }
 
       triggerShake();
-      playSkillSfx(skillId);
+      if (crit) {
+        playCritSfx();
+        setCritFlash(true);
+        setTimeout(() => setCritFlash(false), 350);
+      } else {
+        playSkillSfx(skillId);
+      }
       showDmgFloat(damage, crit ? "#f1c40f" : "#f39c12", crit);
       setEnemy(newEnemy);
 
@@ -572,7 +600,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
         setTimeout(() => doEnemyTurn(newEnemy, playerHp, allyHp, allyDown, [...multiAllyHps], [...multiAllyDowns]), 800);
       }
     },
-    [battlePhase, enemy, chapter, slot, playerHp, allyHp, allyDown, finisherUsed, handleVictory, chopRollMade, multiAllyHps, multiAllyDowns]
+    [battlePhase, enemy, chapter, slot, playerHp, allyHp, allyDown, finisherUsed, handleVictory, chopRollMade, multiAllyHps, multiAllyDowns, skillCooldowns, strBoostTurns]
   );
 
   const handleFinisher = useCallback(() => {
@@ -686,6 +714,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
         const newHp = Math.max(0, currentPlayerHp - dmg);
         addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
         triggerPlayerShake();
+        playPlayerHurtSfx();
         showPlayerDmgFloat(dmg, enemyCrit);
         setPlayerHp(newHp);
         if (newHp <= 0) {
@@ -729,6 +758,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       const newHp = Math.max(0, currentPlayerHp - dmg);
       addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
       triggerPlayerShake();
+      playPlayerHurtSfx();
       showPlayerDmgFloat(dmg, enemyCrit);
       setPlayerHp(newHp);
       if (newHp <= 0) {
@@ -911,6 +941,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                 </div>
               )}
               <div style={{ position: "relative", filter: "drop-shadow(0 0 12px #c0392b88)" }}>
+                {critFlash && (
+                  <div style={{ position: "absolute", inset: -8, borderRadius: 8, backgroundColor: "#fff", opacity: 0.7, zIndex: 20, pointerEvents: "none", animation: "critFlashAnim 350ms ease-out forwards" }} />
+                )}
                 {boss?.isFather ? (
                   <PlayerAvatar
                     size={100}
@@ -954,6 +987,11 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
           <div className="border-t border-border px-4 py-3 space-y-2 bg-card">
             {battlePhase === "player_turn" && enemy.hp > 0 && (
               <>
+                {strBoostTurns > 0 && (
+                  <div className="text-center text-xs font-bold text-yellow-400 bg-yellow-400/10 border border-yellow-400/30 rounded px-2 py-1">
+                    ⚡ Indomitable Will active — STR +75% ({strBoostTurns} turn{strBoostTurns !== 1 ? "s" : ""} left)
+                  </div>
+                )}
                 {canFinish && (
                   <button
                     onClick={handleFinisher}
@@ -964,16 +1002,24 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                   </button>
                 )}
                 <div className="grid grid-cols-2 gap-2">
-                  {availableSkills.map((skill) => (
-                    <button
-                      key={skill.id}
-                      onClick={() => handleSkill(skill.id as SkillId)}
-                      className="btn-secondary py-2 text-sm font-semibold text-left px-3 flex flex-col"
-                    >
-                      <span className="font-bold text-foreground text-xs">{skill.name}</span>
-                      <span className="text-[10px] text-muted-foreground">{skill.description.slice(0, 32)}</span>
-                    </button>
-                  ))}
+                  {availableSkills.map((skill) => {
+                    const cd = skillCooldowns[skill.id] ?? 0;
+                    const onCd = cd > 0;
+                    return (
+                      <button
+                        key={skill.id}
+                        onClick={() => handleSkill(skill.id as SkillId)}
+                        disabled={onCd}
+                        className={`py-2 text-sm font-semibold text-left px-3 flex flex-col rounded-lg border transition-all ${onCd ? "opacity-50 cursor-not-allowed border-border bg-muted/20" : "btn-secondary"}`}
+                      >
+                        <span className="font-bold text-foreground text-xs">{skill.name}</span>
+                        {onCd
+                          ? <span className="text-[10px] text-orange-400 font-bold">Cooldown: {cd} turn{cd !== 1 ? "s" : ""}</span>
+                          : <span className="text-[10px] text-muted-foreground">{skill.description.slice(0, 32)}</span>
+                        }
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             )}
