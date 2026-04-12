@@ -48,6 +48,16 @@ function HairSideLayer({ sides, color }: { sides: HairSides; color: string }) {
   return <rect x="0" y="0" width="0" height="0" fill={color} data-sides={sides} />;
 }
 
+export function ChopOverlay({ skinColor, hairColor, size = 64 }: { skinColor?: string; hairColor?: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
+      <rect x="10" y="7" width="12" height="8" fill={skinColor ?? "#e8d5b7"} />
+      <rect x="11" y="4" width="10" height="3" fill={hairColor ?? "#1a1a2e"} />
+      <rect x="13" y="14" width="6" height="1" fill="#c0392b" />
+    </svg>
+  );
+}
+
 const RACE_DEFAULT_SKIN: Record<string, string> = {
   Viltrumite: "#e8d5b7",
   Thraxan: "#8e44ad",
