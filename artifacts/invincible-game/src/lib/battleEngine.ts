@@ -58,7 +58,7 @@ export function getPlayerHp(slot: SaveSlot): number {
   return Math.floor(50 + stats.defense * 5 + slot.level * 8);
 }
 
-const SCALED_IDS = ["rogue_viltrumite", "battle_hardened", "rognarr", "supreme_viltrumite"];
+const SCALED_IDS = ["rogue_viltrumite", "battle_hardened", "rognarr"];
 
 export function spawnEnemy(playerLevel: number, planet?: Planet): Enemy {
   let pool = ENEMIES.filter((e) => playerLevel >= e.minLevel);
@@ -69,9 +69,7 @@ export function spawnEnemy(playerLevel: number, planet?: Planet): Enemy {
     if (planetPool.length > 0) pool = planetPool;
   } else {
     // Fallback: level-tiered progression
-    if (playerLevel >= 30) {
-      pool = pool.filter((e) => e.id === "supreme_viltrumite");
-    } else if (playerLevel >= 20) {
+    if (playerLevel >= 20) {
       pool = pool.filter((e) => e.id === "rognarr");
     } else if (playerLevel >= 10) {
       pool = pool.filter((e) => !["skrawler", "critter"].includes(e.id));
@@ -90,7 +88,7 @@ export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
     : Math.max(template.minLevel, Math.min(level, template.maxLevel));
 
   const lvlFactor = effectiveLevel - template.minLevel;
-  const isViltru = ["rogue_viltrumite", "battle_hardened", "supreme_viltrumite"].includes(template.id);
+  const isViltru = ["rogue_viltrumite", "battle_hardened"].includes(template.id);
   return {
     id: template.id,
     name: template.name,

@@ -44,8 +44,8 @@ function App() {
         s.trainedStats.strength >= 50 &&
         s.trainedStats.defense  >= 50 &&
         s.trainedStats.speed    >= 50;
-      // Auto-disable if no level-up in the last 15 minutes
-      const IDLE_DISABLE_MS = 15 * 60 * 1000;
+      const recentlyLeveled = s.lastLevelAt && Date.now() - s.lastLevelAt < 60000;
+      const IDLE_DISABLE_MS = recentlyLeveled ? 5 * 60 * 1000 : 15 * 60 * 1000;
       if (s.lastLevelAt && Date.now() - s.lastLevelAt > IDLE_DISABLE_MS) {
         const idleOff: SaveSlot = { ...s, autoTrain: false };
         slotRef.current = idleOff;

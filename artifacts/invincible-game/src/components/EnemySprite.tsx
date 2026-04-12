@@ -599,60 +599,63 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
 
   // ── THRAGG (scale 32→48) ──────────────────────────────────────────────────
   if (type === "Thragg") {
-    const TH_SKIN = skinTone ?? "#c8a070";
-    const TH_HAIR = hairTone ?? "#2c1a0a";
-    const SUIT_TH = "#f0f0f0";
-    const GOLD_TH = "#d4af37";
-    const GOLDD_TH = "#a07c1a";
-    const CAPE_TH  = "#8b0000";
-    const CAPET_TH = "#6b0000";
+    const TH_SKIN = skinTone ?? "#a07050";
+    const TH_HAIR = hairTone ?? "#1a1a1a";
+    const RED_TOP = "#c03020";
+    const RED_D   = "#8a1a10";
+    const GREY_P  = "#707078";
+    const GREY_D  = "#505058";
+    const BELT_G  = "#d4af37";
     return (
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         <g transform="scale(1.5)">
           {!chopped && <>
-            <rect x="11" y="2"  width="10" height="2" fill={TH_HAIR}/>
-            <rect x="9"  y="3"  width="14" height="3" fill={TH_HAIR}/>
-            <rect x="7"  y="4"  width="3"  height="8" fill={TH_HAIR}/>
-            <rect x="22" y="4"  width="3"  height="8" fill={TH_HAIR}/>
-            <rect x="9"  y="5"  width="14" height="9" fill={TH_SKIN}/>
-            <rect x="8"  y="7"  width="1"  height="6" fill={TH_SKIN}/>
-            <rect x="23" y="7"  width="1"  height="6" fill={TH_SKIN}/>
-            <rect x="10" y="8"  width="4"  height="2" fill="#1a1a2e"/>
-            <rect x="18" y="8"  width="4"  height="2" fill="#1a1a2e"/>
-            <rect x="10" y="9"  width="4"  height="2" fill="#f8f8f8"/>
-            <rect x="18" y="9"  width="4"  height="2" fill="#f8f8f8"/>
-            <rect x="11" y="9"  width="2"  height="1" fill="#e74c3c"/>
-            <rect x="19" y="9"  width="2"  height="1" fill="#e74c3c"/>
-            <rect x="15" y="11" width="2"  height="1" fill="#8b5e3c"/>
-            <rect x="12" y="13" width="8"  height="1" fill="#3d1a00"/>
-            <rect x="13" y="14" width="6"  height="3" fill={TH_SKIN}/>
+            {/* Short cropped dark hair */}
+            <rect x="11" y="3"  width="10" height="2" fill={TH_HAIR}/>
+            <rect x="10" y="4"  width="12" height="2" fill={TH_HAIR}/>
+            {/* Face — lean, angular */}
+            <rect x="10" y="5"  width="12" height="10" fill={TH_SKIN}/>
+            <rect x="9"  y="7"  width="1"  height="6"  fill={TH_SKIN}/>
+            <rect x="22" y="7"  width="1"  height="6"  fill={TH_SKIN}/>
+            {/* Heavy brow */}
+            <rect x="11" y="7"  width="4"  height="2"  fill={TH_HAIR}/>
+            <rect x="17" y="7"  width="4"  height="2"  fill={TH_HAIR}/>
+            {/* Cold narrow eyes */}
+            <rect x="11" y="9"  width="4"  height="2"  fill="#f0f0f0"/>
+            <rect x="17" y="9"  width="4"  height="2"  fill="#f0f0f0"/>
+            <rect x="12" y="9"  width="2"  height="1"  fill="#c00000"/>
+            <rect x="18" y="9"  width="2"  height="1"  fill="#c00000"/>
+            {/* Nose */}
+            <rect x="15" y="10" width="2"  height="2"  fill="#8b5e3c"/>
+            {/* Prominent black mustache */}
+            <rect x="11" y="12" width="10" height="2"  fill={TH_HAIR}/>
+            <rect x="10" y="12" width="2"  height="1"  fill={TH_HAIR}/>
+            <rect x="20" y="12" width="2"  height="1"  fill={TH_HAIR}/>
+            {/* Mouth under mustache */}
+            <rect x="13" y="14" width="6"  height="1"  fill="#3d1a00"/>
           </>}
-          <rect x="5"  y="14" width="6"  height="14" fill={CAPE_TH}/>
-          <rect x="21" y="14" width="6"  height="14" fill={CAPE_TH}/>
-          <rect x="5"  y="14" width="6"  height="2"  fill={CAPET_TH}/>
-          <rect x="21" y="14" width="6"  height="2"  fill={CAPET_TH}/>
-          <rect x="8"  y="16" width="16" height="9"  fill={SUIT_TH}/>
-          <rect x="8"  y="16" width="16" height="1"  fill="#d0d0e0"/>
-          <rect x="14" y="16" width="4"  height="1"  fill={GOLD_TH}/>
-          <rect x="13" y="17" width="6"  height="1"  fill={GOLD_TH}/>
-          <rect x="12" y="18" width="8"  height="1"  fill={GOLD_TH}/>
-          <rect x="12" y="19" width="8"  height="1"  fill={GOLDD_TH}/>
-          <rect x="12" y="20" width="8"  height="1"  fill={GOLD_TH}/>
-          <rect x="13" y="21" width="6"  height="1"  fill={GOLD_TH}/>
-          <rect x="14" y="22" width="4"  height="1"  fill={GOLD_TH}/>
-          <rect x="15" y="16" width="2"  height="7"  fill={SUIT_TH}/>
-          <rect x="12" y="18" width="1"  height="2"  fill={SUIT_TH}/>
-          <rect x="18" y="20" width="2"  height="3"  fill={SUIT_TH}/>
-          <rect x="8"  y="16" width="2"  height="9"  fill={SUIT_TH}/>
-          <rect x="22" y="16" width="2"  height="9"  fill={SUIT_TH}/>
-          <rect x="7"  y="20" width="2"  height="5"  fill={TH_SKIN}/>
-          <rect x="23" y="20" width="2"  height="5"  fill={TH_SKIN}/>
-          <rect x="9"  y="25" width="14" height="2"  fill={GOLD_TH}/>
-          <rect x="12" y="27" width="8"  height="4"  fill={SUIT_TH}/>
-          <rect x="11" y="29" width="4"  height="3"  fill={SUIT_TH}/>
-          <rect x="17" y="29" width="4"  height="3"  fill={SUIT_TH}/>
-          <rect x="11" y="29" width="4"  height="1"  fill={GOLD_TH}/>
-          <rect x="17" y="29" width="4"  height="1"  fill={GOLD_TH}/>
+          {/* Shoulders — broad, lean */}
+          <rect x="5"  y="15" width="6"  height="3"  fill={RED_TOP}/>
+          <rect x="21" y="15" width="6"  height="3"  fill={RED_TOP}/>
+          {/* Red/orange sleeveless top */}
+          <rect x="9"  y="15" width="14" height="8"  fill={RED_TOP}/>
+          <rect x="9"  y="15" width="14" height="2"  fill={RED_D}/>
+          {/* Neckline */}
+          <rect x="14" y="15" width="4"  height="1"  fill={TH_SKIN}/>
+          {/* Arms — lean, exposed skin */}
+          <rect x="5"  y="18" width="5"  height="7"  fill={TH_SKIN}/>
+          <rect x="22" y="18" width="5"  height="7"  fill={TH_SKIN}/>
+          {/* Belt */}
+          <rect x="9"  y="23" width="14" height="2"  fill={BELT_G}/>
+          {/* Grey tunic/pants */}
+          <rect x="10" y="25" width="12" height="4"  fill={GREY_P}/>
+          <rect x="10" y="25" width="12" height="1"  fill={GREY_D}/>
+          {/* Legs */}
+          <rect x="10" y="29" width="5"  height="3"  fill={GREY_P}/>
+          <rect x="17" y="29" width="5"  height="3"  fill={GREY_P}/>
+          {/* Boots */}
+          <rect x="10" y="31" width="5"  height="1"  fill={GREY_D}/>
+          <rect x="17" y="31" width="5"  height="1"  fill={GREY_D}/>
         </g>
       </svg>
     );
@@ -660,237 +663,112 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
 
   // ── ROGNARR (apex predator redesign — brutal, terrifying) ────────────────
   if (type === "Rognarr") {
-    const RO  = "#5c2000";   // dark charred-brown body
-    const RL  = "#8c3810";   // lighter scale highlight
-    const RD  = "#2a0a00";   // deepest shadow / scales
-    const EY  = "#ff7700";   // glowing amber eye
-    const TH  = "#e8e4d0";   // ivory tooth
-    const CL  = "#b09030";   // claw gold
-    const GU  = "#4a0010";   // mouth interior dark red
-    const SCAR= "#3a1a00";   // scale marking dark
+    const RO  = "#e07020";
+    const RL  = "#f09040";
+    const RD  = "#a04a08";
+    const EY  = "#ffcc00";
+    const TH  = "#f0ead8";
+    const CL  = "#d08020";
+    const GU  = "#6a1010";
+    const SC  = "#c05810";
     return (
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
-          {/* ─ TOP CREST SPINES ─ */}
-          <rect x="11" y="0"  width="4" height="6"  fill={RD}/>
-          <rect x="19" y="0"  width="5" height="8"  fill={RD}/>
-          <rect x="27" y="0"  width="5" height="7"  fill={RD}/>
-          <rect x="35" y="0"  width="4" height="6"  fill={RD}/>
-          {/* ─ SKULL ─ */}
-          <rect x="4"  y="4"  width="40" height="10" fill={RO}/>
-          <rect x="2"  y="7"  width="44" height="7"  fill={RO}/>
-          <rect x="4"  y="4"  width="40" height="2"  fill={RD}/>
-          {/* ─ HEAVY BROW RIDGES ─ (cast shadow over eyes) */}
-          <rect x="2"  y="9"  width="18" height="5"  fill={RD}/>
-          <rect x="28" y="9"  width="18" height="5"  fill={RD}/>
-          {/* ─ LEFT EYE ─ glowing amber slit */}
-          <rect x="3"  y="10" width="16" height="7"  fill="#120400"/>
-          <rect x="4"  y="11" width="12" height="5"  fill={EY}/>
-          <rect x="5"  y="11" width="8"  height="4"  fill="#ffaa33"/>
-          <rect x="8"  y="10" width="3"  height="7"  fill="#000"/>   {/* vertical slit pupil */}
-          <rect x="4"  y="11" width="3"  height="2"  fill="#ffeeaa"/> {/* glint */}
-          {/* ─ RIGHT EYE ─ */}
-          <rect x="29" y="10" width="16" height="7"  fill="#120400"/>
-          <rect x="32" y="11" width="12" height="5"  fill={EY}/>
-          <rect x="33" y="11" width="8"  height="4"  fill="#ffaa33"/>
-          <rect x="37" y="10" width="3"  height="7"  fill="#000"/>
-          <rect x="41" y="11" width="3"  height="2"  fill="#ffeeaa"/>
-          {/* ─ SNOUT / UPPER JAW ─ */}
-          <rect x="7"  y="15" width="34" height="7"  fill={RL}/>
-          <rect x="7"  y="15" width="34" height="2"  fill={RO}/>
+          {/* Head crest spines — orange */}
+          <rect x="14" y="0"  width="3" height="5"  fill={RD}/>
+          <rect x="20" y="0"  width="4" height="7"  fill={RD}/>
+          <rect x="28" y="0"  width="4" height="6"  fill={RD}/>
+          <rect x="35" y="0"  width="3" height="5"  fill={RD}/>
+          {/* Skull — lean and narrow */}
+          <rect x="8"  y="4"  width="32" height="9"  fill={RO}/>
+          <rect x="6"  y="7"  width="36" height="6"  fill={RO}/>
+          <rect x="8"  y="4"  width="32" height="2"  fill={RD}/>
+          {/* Brow ridges */}
+          <rect x="6"  y="9"  width="14" height="4"  fill={RD}/>
+          <rect x="28" y="9"  width="14" height="4"  fill={RD}/>
+          {/* Left eye — bright yellow slit */}
+          <rect x="7"  y="10" width="12" height="5"  fill="#1a0800"/>
+          <rect x="8"  y="11" width="9"  height="3"  fill={EY}/>
+          <rect x="9"  y="11" width="6"  height="2"  fill="#ffe040"/>
+          <rect x="11" y="10" width="2"  height="5"  fill="#000"/>
+          <rect x="8"  y="11" width="2"  height="1"  fill="#fff8c0"/>
+          {/* Right eye */}
+          <rect x="29" y="10" width="12" height="5"  fill="#1a0800"/>
+          <rect x="31" y="11" width="9"  height="3"  fill={EY}/>
+          <rect x="32" y="11" width="6"  height="2"  fill="#ffe040"/>
+          <rect x="35" y="10" width="2"  height="5"  fill="#000"/>
+          <rect x="38" y="11" width="2"  height="1"  fill="#fff8c0"/>
+          {/* Snout — longer, lean */}
+          <rect x="10" y="14" width="28" height="6"  fill={RL}/>
+          <rect x="10" y="14" width="28" height="2"  fill={RO}/>
           {/* Nostrils */}
-          <rect x="17" y="17" width="5"  height="3"  fill={RD}/>
-          <rect x="26" y="17" width="5"  height="3"  fill={RD}/>
-          {/* ─ MOUTH GAP ─ dark interior */}
-          <rect x="4"  y="21" width="40" height="6"  fill={GU}/>
-          {/* ─ UPPER TEETH ─ hanging down into mouth gap */}
-          <rect x="6"  y="21" width="5"  height="9"  fill={TH}/>
-          <rect x="13" y="21" width="4"  height="7"  fill={TH}/>
-          <rect x="19" y="21" width="5"  height="8"  fill={TH}/>
-          <rect x="26" y="21" width="4"  height="7"  fill={TH}/>
-          <rect x="32" y="21" width="5"  height="9"  fill={TH}/>
-          <rect x="39" y="21" width="4"  height="6"  fill={TH}/>
-          {/* ─ LOWER JAW ─ */}
-          <rect x="2"  y="27" width="44" height="8"  fill={RL}/>
-          <rect x="2"  y="27" width="44" height="2"  fill={RO}/>
-          {/* ─ LOWER TEETH ─ sticking up */}
-          <rect x="9"  y="22" width="4"  height="8"  fill={TH}/>
-          <rect x="16" y="22" width="4"  height="6"  fill={TH}/>
-          <rect x="22" y="22" width="5"  height="7"  fill={TH}/>
-          <rect x="29" y="22" width="4"  height="6"  fill={TH}/>
-          <rect x="35" y="22" width="5"  height="8"  fill={TH}/>
-          {/* Chin/lower jaw shadow */}
-          <rect x="4"  y="33" width="40" height="3"  fill={RD}/>
+          <rect x="18" y="16" width="4"  height="2"  fill={RD}/>
+          <rect x="26" y="16" width="4"  height="2"  fill={RD}/>
+          {/* Mouth gap */}
+          <rect x="7"  y="20" width="34" height="5"  fill={GU}/>
+          {/* Upper teeth */}
+          <rect x="9"  y="20" width="4"  height="7"  fill={TH}/>
+          <rect x="15" y="20" width="3"  height="5"  fill={TH}/>
+          <rect x="20" y="20" width="4"  height="6"  fill={TH}/>
+          <rect x="26" y="20" width="3"  height="5"  fill={TH}/>
+          <rect x="31" y="20" width="4"  height="7"  fill={TH}/>
+          <rect x="37" y="20" width="3"  height="4"  fill={TH}/>
+          {/* Lower jaw */}
+          <rect x="5"  y="25" width="38" height="7"  fill={RL}/>
+          <rect x="5"  y="25" width="38" height="2"  fill={RO}/>
+          {/* Lower teeth */}
+          <rect x="12" y="21" width="3"  height="6"  fill={TH}/>
+          <rect x="17" y="22" width="3"  height="4"  fill={TH}/>
+          <rect x="23" y="21" width="4"  height="5"  fill={TH}/>
+          <rect x="28" y="22" width="3"  height="4"  fill={TH}/>
+          <rect x="33" y="21" width="4"  height="6"  fill={TH}/>
+          {/* Chin shadow */}
+          <rect x="7"  y="30" width="34" height="3"  fill={RD}/>
         </>}
-        {/* ─ NECK ─ thick and muscular */}
-        <rect x="13" y="34" width="22" height="5"  fill={RO}/>
-        <rect x="13" y="34" width="22" height="2"  fill={RD}/>
-        <rect x="18" y="35" width="5"  height="2"  fill={SCAR}/>
-        <rect x="26" y="35" width="5"  height="2"  fill={SCAR}/>
-        {/* ─ BODY ─ barrel-chested */}
-        <rect x="7"  y="37" width="34" height="11" fill={RO}/>
-        <rect x="7"  y="37" width="34" height="2"  fill={RD}/>
-        {/* Belly */}
-        <rect x="13" y="39" width="22" height="9"  fill={RL}/>
-        {/* Scale markings */}
-        <rect x="9"  y="40" width="5"  height="2"  fill={SCAR}/>
-        <rect x="34" y="40" width="5"  height="2"  fill={SCAR}/>
-        <rect x="9"  y="44" width="5"  height="2"  fill={SCAR}/>
-        <rect x="34" y="44" width="5"  height="2"  fill={SCAR}/>
-        {/* ─ LEFT ARM ─ long and powerful */}
-        <rect x="0"  y="36" width="9"  height="17" fill={RO}/>
-        <rect x="0"  y="36" width="9"  height="2"  fill={RD}/>
-        <rect x="1"  y="42" width="7"  height="3"  fill={RD}/>
-        {/* Left claws (4, large) */}
-        <rect x="0"  y="47" width="2"  height="3"  fill={CL}/>
-        <rect x="3"  y="47" width="2"  height="4"  fill={CL}/>
-        <rect x="6"  y="47" width="2"  height="3"  fill={CL}/>
-        {/* ─ RIGHT ARM ─ */}
-        <rect x="39" y="36" width="9"  height="17" fill={RO}/>
-        <rect x="39" y="36" width="9"  height="2"  fill={RD}/>
-        <rect x="40" y="42" width="7"  height="3"  fill={RD}/>
+        {/* Neck — lean */}
+        <rect x="15" y="32" width="18" height="4"  fill={RO}/>
+        <rect x="15" y="32" width="18" height="1"  fill={RD}/>
+        {/* Body — lean, not barrel */}
+        <rect x="10" y="35" width="28" height="9"  fill={RO}/>
+        <rect x="10" y="35" width="28" height="2"  fill={RD}/>
+        {/* Lighter belly */}
+        <rect x="15" y="37" width="18" height="7"  fill={RL}/>
+        {/* Scale pattern */}
+        <rect x="11" y="38" width="4"  height="2"  fill={SC}/>
+        <rect x="33" y="38" width="4"  height="2"  fill={SC}/>
+        <rect x="11" y="42" width="4"  height="2"  fill={SC}/>
+        <rect x="33" y="42" width="4"  height="2"  fill={SC}/>
+        {/* Left arm — lean */}
+        <rect x="3"  y="35" width="8"  height="12" fill={RO}/>
+        <rect x="3"  y="35" width="8"  height="2"  fill={RD}/>
+        {/* Left claws */}
+        <rect x="3"  y="46" width="2"  height="2"  fill={CL}/>
+        <rect x="6"  y="46" width="2"  height="3"  fill={CL}/>
+        <rect x="9"  y="46" width="2"  height="2"  fill={CL}/>
+        {/* Right arm */}
+        <rect x="37" y="35" width="8"  height="12" fill={RO}/>
+        <rect x="37" y="35" width="8"  height="2"  fill={RD}/>
         {/* Right claws */}
-        <rect x="40" y="47" width="2"  height="3"  fill={CL}/>
-        <rect x="43" y="47" width="2"  height="4"  fill={CL}/>
-        <rect x="46" y="47" width="2"  height="3"  fill={CL}/>
-        {/* ─ HIP / UPPER LEGS ─ */}
-        <rect x="10" y="46" width="28" height="2"  fill={RD}/>
+        <rect x="37" y="46" width="2"  height="2"  fill={CL}/>
+        <rect x="40" y="46" width="2"  height="3"  fill={CL}/>
+        <rect x="43" y="46" width="2"  height="2"  fill={CL}/>
         {/* Left leg */}
-        <rect x="10" y="46" width="12" height="3"  fill={RO}/>
-        {/* Left foot */}
-        <rect x="8"  y="47" width="16" height="2"  fill={RL}/>
-        <rect x="7"  y="48" width="3"  height="2"  fill={CL}/>
-        <rect x="10" y="48" width="3"  height="2"  fill={CL}/>
-        <rect x="14" y="48" width="3"  height="2"  fill={CL}/>
-        <rect x="17" y="48" width="3"  height="2"  fill={CL}/>
+        <rect x="12" y="43" width="10" height="3"  fill={RO}/>
+        <rect x="10" y="45" width="13" height="2"  fill={RL}/>
+        <rect x="10" y="46" width="3"  height="2"  fill={CL}/>
+        <rect x="14" y="46" width="3"  height="2"  fill={CL}/>
+        <rect x="18" y="46" width="3"  height="2"  fill={CL}/>
         {/* Right leg */}
-        <rect x="26" y="46" width="12" height="3"  fill={RO}/>
-        {/* Right foot */}
-        <rect x="24" y="47" width="16" height="2"  fill={RL}/>
-        <rect x="24" y="48" width="3"  height="2"  fill={CL}/>
-        <rect x="27" y="48" width="3"  height="2"  fill={CL}/>
-        <rect x="31" y="48" width="3"  height="2"  fill={CL}/>
-        <rect x="34" y="48" width="3"  height="2"  fill={CL}/>
-        {/* ─ TAIL ─ thick sweeping right */}
-        <rect x="38" y="38" width="10" height="7"  fill={RO}/>
-        <rect x="38" y="38" width="10" height="2"  fill={RD}/>
-        <rect x="42" y="44" width="6"  height="4"  fill={RL}/>
-        <rect x="44" y="46" width="4"  height="3"  fill={RO}/>
-        {/* Tail spines */}
-        <rect x="40" y="38" width="2"  height="5"  fill={RD}/>
-        <rect x="44" y="43" width="2"  height="3"  fill={RD}/>
-        <rect x="46" y="45" width="1"  height="2"  fill={RD}/>
-      </svg>
-    );
-  }
-
-  // ── SUPREME VILTRUMITE ────────────────────────────────────────────────────
-  if (type === "Supreme Viltrumite") {
-    const SUIT  = "#0b0b18";
-    const SUIT2 = "#18183a";
-    const GOLD  = "#d4af37";
-    const GOLDD = "#a07c1a";
-    const SVSKIN = skinTone ?? "#c0a070";
-    const SVHAIR = hairTone ?? "#1a1a2e";
-    const REDSV  = "#aa0000";
-    const SCARC  = "#6a3010";
-    return (
-      <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
-        {!chopped && <>
-          {/* ─ HAIR (slicked back, battle-worn) ─ */}
-          <rect x="14" y="2"  width="20" height="3"  fill={SVHAIR}/>
-          <rect x="10" y="3"  width="4"  height="8"  fill={SVHAIR}/>
-          <rect x="34" y="3"  width="4"  height="8"  fill={SVHAIR}/>
-          <rect x="14" y="3"  width="20" height="2"  fill={SVHAIR}/>
-          {/* ─ FACE ─ wide, square jaw */}
-          <rect x="12" y="5"  width="24" height="16" fill={SVSKIN}/>
-          <rect x="10" y="8"  width="2"  height="11" fill={SVSKIN}/>
-          <rect x="36" y="8"  width="2"  height="11" fill={SVSKIN}/>
-          {/* ─ VERY HEAVY BROW ─ angular, menacing */}
-          <rect x="12" y="9"  width="10" height="4"  fill={SVHAIR}/>
-          <rect x="26" y="9"  width="10" height="4"  fill={SVHAIR}/>
-          <rect x="10" y="10" width="2"  height="3"  fill={SVHAIR}/>
-          <rect x="36" y="10" width="2"  height="3"  fill={SVHAIR}/>
-          {/* ─ COLD RED EYES ─ narrow, angry */}
-          <rect x="13" y="13" width="9"  height="3"  fill="#1a0000"/>
-          <rect x="14" y="13" width="7"  height="3"  fill={REDSV}/>
-          <rect x="14" y="13" width="3"  height="2"  fill="#ee1111"/>
-          <rect x="21" y="13" width="1"  height="1"  fill="#fff" opacity="0.6"/>
-          <rect x="26" y="13" width="9"  height="3"  fill="#1a0000"/>
-          <rect x="27" y="13" width="7"  height="3"  fill={REDSV}/>
-          <rect x="27" y="13" width="3"  height="2"  fill="#ee1111"/>
-          <rect x="32" y="13" width="1"  height="1"  fill="#fff" opacity="0.6"/>
-          {/* ─ SCAR ─ from left brow across cheek */}
-          <rect x="11" y="11" width="1"  height="6"  fill={SCARC}/>
-          <rect x="12" y="16" width="4"  height="1"  fill={SCARC}/>
-          {/* ─ NOSE ─ strong bridge */}
-          <rect x="22" y="16" width="4"  height="4"  fill={SCARC}/>
-          {/* ─ HARD SCOWL MOUTH ─ thin, downturned */}
-          <rect x="16" y="20" width="16" height="2"  fill={SCARC}/>
-          <rect x="16" y="21" width="3"  height="1"  fill="#1a0000"/>
-          <rect x="29" y="21" width="3"  height="1"  fill="#1a0000"/>
-          {/* ─ SQUARE JAW ─ */}
-          <rect x="11" y="18" width="26" height="5"  fill={SVSKIN}/>
-          <rect x="10" y="17" width="2"  height="5"  fill={SVSKIN}/>
-          <rect x="36" y="17" width="2"  height="5"  fill={SVSKIN}/>
-          {/* ─ NECK ─ thick */}
-          <rect x="20" y="21" width="8"  height="5"  fill={SVSKIN}/>
-        </>}
-        {/* ─ MASSIVE PAULDRONS ─ */}
-        <rect x="4"  y="21" width="10" height="14" fill={SUIT}/>
-        <rect x="34" y="21" width="10" height="14" fill={SUIT}/>
-        <rect x="4"  y="21" width="10" height="2"  fill={GOLD}/>
-        <rect x="34" y="21" width="10" height="2"  fill={GOLD}/>
-        <rect x="4"  y="22" width="1"  height="10" fill={GOLD}/>
-        <rect x="13" y="22" width="1"  height="10" fill={GOLDD}/>
-        <rect x="34" y="22" width="1"  height="10" fill={GOLDD}/>
-        <rect x="43" y="22" width="1"  height="10" fill={GOLD}/>
-        {/* Pauldron spikes */}
-        <rect x="5"  y="19" width="3"  height="3"  fill={GOLDD}/>
-        <rect x="9"  y="18" width="3"  height="4"  fill={GOLD}/>
-        <rect x="36" y="18" width="3"  height="4"  fill={GOLD}/>
-        <rect x="40" y="19" width="3"  height="3"  fill={GOLDD}/>
-        {/* ─ CHEST / BODY ─ */}
-        <rect x="13" y="25" width="22" height="14" fill={SUIT}/>
-        <rect x="13" y="25" width="22" height="2"  fill={SUIT2}/>
-        {/* Viltrum circle emblem */}
-        <rect x="20" y="27" width="8"  height="1"  fill={GOLD}/>
-        <rect x="18" y="28" width="12" height="1"  fill={GOLD}/>
-        <rect x="17" y="29" width="14" height="1"  fill={GOLD}/>
-        <rect x="17" y="30" width="14" height="1"  fill={GOLDD}/>
-        <rect x="17" y="31" width="14" height="1"  fill={GOLD}/>
-        <rect x="18" y="32" width="12" height="1"  fill={GOLD}/>
-        <rect x="20" y="33" width="8"  height="1"  fill={GOLD}/>
-        {/* Center seam */}
-        <rect x="23" y="26" width="2"  height="8"  fill={SUIT}/>
-        {/* ─ FOREARMS ─ */}
-        <rect x="9"  y="34" width="5"  height="9"  fill={SVSKIN}/>
-        <rect x="34" y="34" width="5"  height="9"  fill={SVSKIN}/>
-        {/* Gold bracers */}
-        <rect x="5"  y="34" width="5"  height="9"  fill={GOLDD}/>
-        <rect x="38" y="34" width="5"  height="9"  fill={GOLDD}/>
-        <rect x="5"  y="34" width="5"  height="2"  fill={GOLD}/>
-        <rect x="38" y="34" width="5"  height="2"  fill={GOLD}/>
-        <rect x="5"  y="40" width="5"  height="1"  fill={GOLD}/>
-        <rect x="38" y="40" width="5"  height="1"  fill={GOLD}/>
-        {/* ─ BELT ─ */}
-        <rect x="13" y="39" width="22" height="3"  fill={SUIT}/>
-        <rect x="19" y="39" width="10" height="3"  fill={GOLD}/>
-        <rect x="21" y="39" width="6"  height="3"  fill={GOLDD}/>
-        {/* ─ LOWER BODY ─ */}
-        <rect x="16" y="42" width="16" height="6"  fill={SUIT}/>
-        <rect x="16" y="42" width="16" height="1"  fill={GOLDD}/>
-        {/* ─ LEGS ─ */}
-        <rect x="13" y="42" width="5"  height="6"  fill={SUIT}/>
-        <rect x="30" y="42" width="5"  height="6"  fill={SUIT}/>
-        {/* ─ BOOTS ─ */}
-        <rect x="12" y="44" width="8"  height="4"  fill={SUIT}/>
-        <rect x="28" y="44" width="8"  height="4"  fill={SUIT}/>
-        <rect x="12" y="44" width="8"  height="1"  fill={GOLD}/>
-        <rect x="28" y="44" width="8"  height="1"  fill={GOLD}/>
-        <rect x="11" y="47" width="10" height="1"  fill={GOLDD}/>
-        <rect x="27" y="47" width="10" height="1"  fill={GOLDD}/>
-        {damaged && <DamageMarks48/>}
+        <rect x="26" y="43" width="10" height="3"  fill={RO}/>
+        <rect x="25" y="45" width="13" height="2"  fill={RL}/>
+        <rect x="25" y="46" width="3"  height="2"  fill={CL}/>
+        <rect x="29" y="46" width="3"  height="2"  fill={CL}/>
+        <rect x="33" y="46" width="3"  height="2"  fill={CL}/>
+        {/* Tail — thinner, sweeping */}
+        <rect x="36" y="37" width="8"  height="5"  fill={RO}/>
+        <rect x="36" y="37" width="8"  height="1"  fill={RD}/>
+        <rect x="40" y="41" width="5"  height="3"  fill={RL}/>
+        <rect x="43" y="43" width="4"  height="2"  fill={RO}/>
       </svg>
     );
   }
@@ -1375,7 +1253,7 @@ export function PlayerAvatar({
   );
 
   // Hero suit armor: replaces normal outfit with sleek black/yellow hero suit
-  const heroSuit = equippedItems?.armor === "hero_suit";
+  const heroSuit = false;
   const shouldersItem = equippedItems?.shoulders;
 
   // ── VILTRUMITE ──────────────────────────────────────────────────────────────

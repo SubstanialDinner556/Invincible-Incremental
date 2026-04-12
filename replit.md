@@ -27,14 +27,18 @@ A heavily UI-based incremental RPG game inspired by the Invincible universe.
 - Styles: rollable, non-wipe, bonuses shown as % multipliers
 - Race spinning: requires typing "SPIN" + wipes all progress
 - Turn-based combat with 8-bit pixel SVG enemy sprites
-- Skill system: Basic Strike, Chop, Viltrumite Strike, Backbreaker, Iron Fist, War Cry, Sonic Boom, Power Surge, Ground Pound, Supernova
+- Skill system: Basic Strike → Iron Fist → Viltrumite Strike (evolution chain), Chop, Indomitable Will (nerfed STR boost)
 - **Rebirth system**: at level 30+, rebirth resets progress but keeps identity; grants +10% XP and +5% stats per rebirth
 - **Effective stats formula**: `(base + trained) × (1 + totalMult × levelScale) × rebirthMult`
 - Race tree unlock (1 SP, Lv.2) gates higher skills
 - Chop finisher when enemy HP is low
 - Dot-clicking training mini-game for stats (Strength/Defense/Speed)
-- Story mode (Lv.5+): Chapter 1 — Train with your Father
-- Mission zones by level: Skrawlers/Critters (1-5) → Rogue Viltrumites (5-10) → Battle-Hardened (10-20) → Rognarrs (20-30) → Supreme Viltrumites (30+)
+- Story mode: 5 chapters (ch1-ch5), ch5 boss is Thragg with HP-ratio defense scaling
+- Thragg dialogue SFX: audio clips play during ch5 dialogue with gated advance
+- Mission zones by level: Skrawlers/Critters (1-5) → Rogue Viltrumites (5-10) → Battle-Hardened (10-20) → Rognarrs (20-30)
+- Planets: Earth, Viltrum, Thraxa (Space removed)
+- Auto-train with burnout: faster idle timeout if recently leveled
+- Save migration: handles removed skills, items, planets, mission tiers from old saves
 
 **Files:**
 - `src/types/game.ts` — all TypeScript types

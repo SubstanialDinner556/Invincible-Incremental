@@ -113,23 +113,12 @@ export function playChopSwish() {
   noise(ac, 0.8, t + 0.12, 0.2, 50, 300);
 }
 
-export function playGroundPound() {
-  const ac = getCtx();
-  const t = ac.currentTime;
-  osc(ac, "sine", 50, 1.0, t, t + 0.6, 15);
-  noise(ac, 0.8, t, 0.4, 30, 500);
-  osc(ac, "square", 35, 0.6, t, t + 0.5, 10);
-}
-
 const SKILL_SFX: Record<string, () => void> = {
   basic_strike: playPunch,
   chop: playChopSwish,
   iron_fist: playHeavyPunch,
   indomitable_will: playRoar,
   viltrumite_strike: playHeavyPunch,
-  backbreaker: playCrunch,
-  ground_pound: playGroundPound,
-  supernova: playExplosion,
 };
 
 export function playSkillSfx(skillId: string) {
@@ -202,4 +191,18 @@ export function playConquestVoiceLine() {
     conquestAudio.currentTime = 0;
     conquestAudio.play().catch(() => {});
   } catch (_) {}
+}
+
+export function playDialogueSfx(sfxId: string): Promise<void> {
+  return new Promise((resolve) => {
+    try {
+      const audio = new Audio(import.meta.env.BASE_URL + sfxId + ".mp3");
+      audio.volume = 0.9;
+      audio.addEventListener("ended", () => resolve());
+      audio.addEventListener("error", () => resolve());
+      audio.play().catch(() => resolve());
+    } catch (_) {
+      resolve();
+    }
+  });
 }

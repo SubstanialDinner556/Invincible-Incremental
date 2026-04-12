@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { STORY_CHAPTERS, PATROL_MISSIONS } from "@/lib/gameData";
+import { STORY_CHAPTERS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
 import {
   calcPlayerDamage,
@@ -10,7 +10,7 @@ import {
   getEffectiveStats,
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
-import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine, playFatherDefianceSfx, playCritSfx, playPlayerHurtSfx } from "@/lib/sfx";
+import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine, playFatherDefianceSfx, playCritSfx, playPlayerHurtSfx, playDialogueSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId, StoryBoss, WaveConfig, StoryAlly } from "@/types/game";
@@ -206,9 +206,9 @@ function DialogueLine({
         ) : isThragg ? (
           <EnemySprite type="Thragg" size={64} />
         ) : isKregg ? (
-          <EnemySprite type="Supreme Viltrumite" size={64} skinTone="#d4c0a0" hairTone="#1a1a2e" />
+          <EnemySprite type="Battle-Hardened Viltrumite" size={64} skinTone="#d4c0a0" hairTone="#1a1a2e" />
         ) : isDarker ? (
-          <EnemySprite type="Supreme Viltrumite" size={64} skinTone="#0a0a14" hairTone="#1a1a2e" />
+          <EnemySprite type="Battle-Hardened Viltrumite" size={64} skinTone="#0a0a14" hairTone="#1a1a2e" />
         ) : (
           <PlayerAvatar size={64} race="Viltrumite" />
         )}
@@ -234,6 +234,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [phase, setPhase] = useState<StoryPhase>("list");
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [lineIndex, setLineIndex] = useState(0);
+  const [sfxPlaying, setSfxPlaying] = useState(false);
   const [fatherName] = useState<string>(() =>
     slot.fatherName ?? pickFatherNameFor(slot.name)
   );
@@ -288,7 +289,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [chopRollMade, setChopRollMade] = useState(false);
   const [chopAvailable, setChopAvailable] = useState(false);
 
-  const chapter = STORY_CHAPTERS.find((c) => c.id === activeChapterId) ?? PATROL_MISSIONS.find((c) => c.id === activeChapterId);
+  const chapter = STORY_CHAPTERS.find((c) => c.id === activeChapterId);
   const storyCompleted: string[] = slot.storyCompleted ?? [];
 
   const addLog = (entry: BattleLogEntry) => {
@@ -340,10 +341,16 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setMultiAllyMaxHps([]);
     setMultiAllyDowns([]);
     setPhase("dialogue");
+    const ch = STORY_CHAPTERS.find((c) => c.id === chapterId);
+    const firstLine = ch?.lines?.[0];
+    if (firstLine?.sfx) {
+      setSfxPlaying(true);
+      playDialogueSfx(firstLine.sfx).then(() => setSfxPlaying(false));
+    }
   };
 
   const startGruntMission = (chId: string, gruntIndex: number) => {
-    const ch = STORY_CHAPTERS.find((c) => c.id === chId) ?? PATROL_MISSIONS.find((c) => c.id === chId);
+    const ch = STORY_CHAPTERS.find((c) => c.id === chId);
     if (!ch?.grunts) return;
     const gruntData = ch.grunts[gruntIndex];
     const e: Enemy = {
@@ -377,10 +384,18 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   };
 
   const advanceDialogue = () => {
-    if (!chapter) return;
+    if (!chapter || sfxPlaying) return;
     const lines = chapter.lines ?? [];
     if (lineIndex < lines.length - 1) {
-      setLineIndex((i) => i + 1);
+      const nextIdx = lineIndex + 1;
+      const nextLine = lines[nextIdx];
+      if (nextLine?.sfx) {
+        setSfxPlaying(true);
+        setLineIndex(nextIdx);
+        playDialogueSfx(nextLine.sfx).then(() => setSfxPlaying(false));
+      } else {
+        setLineIndex(nextIdx);
+      }
     } else {
       if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
         setLineIndex(0);
@@ -474,7 +489,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
 
       // ── Standalone grunt mission completion ──────────────────────────────────
       if (standaloneGruntIdx !== null) {
-        const ch = STORY_CHAPTERS.find((c) => c.id === activeChapterId) ?? PATROL_MISSIONS.find((c) => c.id === activeChapterId);
+        const ch = STORY_CHAPTERS.find((c) => c.id === activeChapterId);
         const gruntData = ch?.grunts?.[standaloneGruntIdx];
         const xpGain = gruntData?.gruntReward?.xp ?? 80;
         const goldGain = gruntData?.gruntReward?.gold ?? 12;
@@ -570,11 +585,10 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       }
 
       let { damage, crit } = calcPlayerDamage(boostedSlot, skillData, enemy, playerHp / maxPlayerHp);
-      if (chapter?.boss?.name === "Conquest" && skillId === "backbreaker") {
-        damage = Math.max(1, Math.floor(damage * 0.4));
-      }
       if (chapter?.boss?.name === "Thragg") {
-        damage = Math.max(1, Math.floor(damage * 0.55));
+        const hpRatio = enemy.hp / enemy.maxHp;
+        const defScale = hpRatio > 0.5 ? 0.55 : hpRatio > 0.25 ? 0.4 : 0.3;
+        damage = Math.max(1, Math.floor(damage * defScale));
       }
       const newHp = Math.max(0, enemy.hp - damage);
       const newEnemy = { ...enemy, hp: newHp };
@@ -1320,14 +1334,17 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                   <button
                     onClick={phase === "dialogue" ? advanceDialogue : advancePreBattle}
                     className="btn-primary px-6"
+                    disabled={sfxPlaying}
+                    style={sfxPlaying ? { opacity: 0.5 } : undefined}
                   >
-                    Continue →
+                    {sfxPlaying ? "..." : "Continue →"}
                   </button>
                 ) : hasBoss ? (
                   <button
                     onClick={phase === "dialogue" ? advanceDialogue : advancePreBattle}
                     className="px-6 py-2 rounded-lg font-black text-sm border-2 transition-all"
                     style={{ background: "linear-gradient(135deg, #c0392b, #e74c3c)", borderColor: "#922b21", color: "#fff" }}
+                    disabled={sfxPlaying}
                   >
                     ⚔ Begin Fight
                   </button>
@@ -1472,63 +1489,6 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
             </div>
           );
         })}
-
-        {/* ── Combat Missions (always available) ── */}
-        <div className="mt-2 mb-1">
-          <h2 className="font-black text-base uppercase tracking-widest px-1 mb-2" style={{ color: "#f39c12" }}>
-            ⚔ Combat Missions
-          </h2>
-          <p className="text-xs text-muted-foreground px-1 mb-3">Standalone fights. Always available — no story progress required.</p>
-          <div className="space-y-3">
-            {PATROL_MISSIONS.map((pm) => {
-              const levelOk = slot.level >= pm.levelReq;
-              return (
-                <div key={pm.id} className="card-base" style={{ borderColor: levelOk ? "#f39c1244" : "#33333388", opacity: levelOk ? 1 : 0.5 }}>
-                  <div className="flex items-center justify-between mb-2">
-                    <div>
-                      <h3 className="font-black text-sm text-foreground">{pm.title}</h3>
-                      <p className="text-xs text-muted-foreground">Lv.{pm.levelReq} required</p>
-                    </div>
-                    {!levelOk && <span className="text-xs text-muted-foreground font-semibold">Lv.{pm.levelReq}</span>}
-                  </div>
-                  {pm.grunts && pm.grunts.map((grunt, gi) => {
-                    const gruntKey = `${pm.id}_grunt_${gi}`;
-                    const gruntDone = storyCompleted.includes(gruntKey);
-                    return (
-                      <div key={gruntKey} className="flex items-center gap-3 py-2 border-t border-border/30">
-                        <div style={{ flexShrink: 0 }}>
-                          <EnemySprite
-                            type={grunt.spriteType as Enemy["type"]}
-                            size={44}
-                            skinTone={grunt.skinTone}
-                            hairTone={grunt.hairTone}
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-0.5">
-                            <p className="text-sm font-black text-foreground">{grunt.name}</p>
-                            {gruntDone && <span className="text-xs font-bold" style={{ color: "#27ae60" }}>✓</span>}
-                          </div>
-                          <p className="text-xs text-muted-foreground">HP {grunt.hp} · ATK {grunt.atk}</p>
-                          <p className="text-xs" style={{ color: "#f39c12" }}>+{grunt.gruntReward?.xp ?? 0} XP · +{grunt.gruntReward?.gold ?? 0}g</p>
-                        </div>
-                        {levelOk && (
-                          <button
-                            onClick={() => startGruntMission(pm.id, gi)}
-                            className={gruntDone ? "btn-secondary text-xs px-3 py-2" : "btn-primary text-xs px-3 py-2"}
-                            style={{ flexShrink: 0 }}
-                          >
-                            {gruntDone ? "Replay" : "Fight"}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
-        </div>
 
       </div>
     </div>

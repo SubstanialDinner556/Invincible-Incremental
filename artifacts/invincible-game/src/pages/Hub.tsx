@@ -9,39 +9,31 @@ import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance, Ski
 function GearIcon({ itemId }: { itemId: string }) {
   const icons: Record<string, JSX.Element> = {
     rognarr_hide: (
-      /* Scale-hide texture — overlapping scale rows */
       <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
-        <rect x="0" y="0" width="16" height="16" fill="#5c2000"/>
-        <rect x="2" y="1" width="5" height="4" rx="1" fill="#8c3810"/>
-        <rect x="9" y="1" width="5" height="4" rx="1" fill="#8c3810"/>
-        <rect x="0" y="4" width="4" height="4" rx="1" fill="#7a2a08"/>
-        <rect x="6" y="4" width="5" height="4" rx="1" fill="#7a2a08"/>
-        <rect x="12" y="4" width="4" height="4" rx="1" fill="#7a2a08"/>
-        <rect x="2" y="8" width="5" height="4" rx="1" fill="#8c3810"/>
-        <rect x="9" y="8" width="5" height="4" rx="1" fill="#8c3810"/>
-        <rect x="0" y="12" width="4" height="4" rx="1" fill="#7a2a08"/>
-        <rect x="6" y="12" width="5" height="4" rx="1" fill="#7a2a08"/>
-        <rect x="12" y="12" width="4" height="4" rx="1" fill="#7a2a08"/>
-        <rect x="4" y="1" width="2" height="3" fill="#ff7700" opacity="0.4"/>
-        <rect x="11" y="1" width="2" height="3" fill="#ff7700" opacity="0.4"/>
-      </svg>
-    ),
-    hero_suit: (
-      /* Blue/green Invincible suit with yellow "I" bolt */
-      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
-        <rect x="3" y="2" width="10" height="13" fill="#1a6b3a"/>
-        <rect x="3" y="2" width="10" height="2"  fill="#2ecc71"/>
-        <rect x="3" y="2" width="2"  height="13" fill="#1a5a30"/>
-        <rect x="11" y="2" width="2"  height="13" fill="#1a5a30"/>
-        {/* Yellow "I" bolt mark */}
-        <rect x="6" y="5" width="4"  height="1"  fill="#f1c40f"/>
-        <rect x="7" y="6" width="2"  height="4"  fill="#f1c40f"/>
-        <rect x="6" y="10" width="4" height="1"  fill="#f1c40f"/>
-        <rect x="5" y="14" width="6" height="1"  fill="#2ecc71"/>
+        {/* Orange shoulder pads with tilted Rognarr heads */}
+        <rect x="0" y="3" width="6" height="10" fill="#e07020"/>
+        <rect x="10" y="3" width="6" height="10" fill="#e07020"/>
+        <rect x="0" y="3" width="6" height="2" fill="#c06010"/>
+        <rect x="10" y="3" width="6" height="2" fill="#c06010"/>
+        {/* Left rognarr head (tilted) */}
+        <rect x="0" y="0" width="5" height="4" fill="#e08030"/>
+        <rect x="1" y="1" width="2" height="1" fill="#ff9900"/>
+        <rect x="0" y="3" width="4" height="2" fill="#f0e0c0"/>
+        {/* Right rognarr head (tilted) */}
+        <rect x="11" y="0" width="5" height="4" fill="#e08030"/>
+        <rect x="13" y="1" width="2" height="1" fill="#ff9900"/>
+        <rect x="12" y="3" width="4" height="2" fill="#f0e0c0"/>
+        {/* Scale texture */}
+        <rect x="1" y="6" width="4" height="2" fill="#c06010"/>
+        <rect x="11" y="6" width="4" height="2" fill="#c06010"/>
+        <rect x="1" y="9" width="4" height="2" fill="#c06010"/>
+        <rect x="11" y="9" width="4" height="2" fill="#c06010"/>
+        {/* Neck bridge */}
+        <rect x="5" y="5" width="6" height="8" fill="#d06818"/>
+        <rect x="6" y="4" width="4" height="2" fill="#c06010"/>
       </svg>
     ),
     viltrum_pauldron: (
-      /* Red shoulder armor with gold spike and Viltrum crest */
       <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
         <rect x="1" y="5" width="6" height="9" fill="#8b0000"/>
         <rect x="9" y="5" width="6" height="9" fill="#8b0000"/>
@@ -56,81 +48,16 @@ function GearIcon({ itemId }: { itemId: string }) {
       </svg>
     ),
     battle_bracer: (
-      /* Armored forearm bracer with knuckle spikes */
       <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
         <rect x="3" y="4" width="10" height="10" fill="#4a0070"/>
         <rect x="3" y="4" width="10" height="2"  fill="#9b59b6"/>
         <rect x="3" y="12" width="10" height="2" fill="#9b59b6"/>
         <rect x="3" y="6" width="1"  height="6"  fill="#6c3483"/>
         <rect x="12" y="6" width="1" height="6"  fill="#6c3483"/>
-        {/* Knuckle spikes */}
         <rect x="4" y="1" width="2"  height="4"  fill="#d4af37"/>
         <rect x="7" y="0" width="2"  height="5"  fill="#d4af37"/>
         <rect x="10" y="1" width="2" height="4"  fill="#d4af37"/>
         <rect x="5" y="8" width="6"  height="2"  fill="#c8a0e0"/>
-      </svg>
-    ),
-    warlord_cape: (
-      /* Dark crimson military cape with gold clasp and rank stripe */
-      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
-        <rect x="4" y="0" width="8" height="3" fill="#7b0000"/>
-        <rect x="3" y="3" width="10" height="12" fill="#a00000"/>
-        <rect x="3" y="3" width="10" height="2"  fill="#c0392b"/>
-        {/* Left shadow panel */}
-        <rect x="3" y="5" width="3" height="10" fill="#6a0000"/>
-        <rect x="10" y="5" width="3" height="10" fill="#6a0000"/>
-        {/* Gold shoulder clasp */}
-        <rect x="5" y="1" width="6" height="2"  fill="#d4af37"/>
-        <rect x="6" y="0" width="4" height="1"  fill="#d4af37"/>
-        {/* Gold vertical stripe */}
-        <rect x="7" y="5" width="2" height="10" fill="#d4af37" opacity="0.7"/>
-      </svg>
-    ),
-    warlord_gauntlet: (
-      /* Spiked metal combat gauntlet — finger segments + spikes on knuckles */
-      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
-        {/* Gauntlet back plate */}
-        <rect x="3" y="5" width="10" height="9" fill="#8c4500"/>
-        <rect x="3" y="5" width="10" height="2" fill="#c06000"/>
-        <rect x="3" y="12" width="10" height="2" fill="#5a2800"/>
-        {/* Fingers */}
-        <rect x="3"  y="2" width="2" height="4" fill="#a05010"/>
-        <rect x="6"  y="1" width="2" height="5" fill="#a05010"/>
-        <rect x="9"  y="2" width="2" height="4" fill="#a05010"/>
-        <rect x="12" y="3" width="2" height="3" fill="#a05010"/>
-        {/* Knuckle spikes */}
-        <rect x="4"  y="4" width="1" height="3" fill="#d4af37"/>
-        <rect x="7"  y="3" width="1" height="4" fill="#d4af37"/>
-        <rect x="10" y="4" width="1" height="3" fill="#d4af37"/>
-        {/* Wrist plate */}
-        <rect x="2" y="12" width="12" height="3" fill="#6a3000"/>
-        <rect x="4" y="12" width="8"  height="1" fill="#d4af37"/>
-      </svg>
-    ),
-    supreme_chestplate: (
-      /* Deep-space black chestplate with gold Viltrum circle emblem */
-      <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
-        <rect x="2" y="2" width="12" height="13" fill="#0b0b18"/>
-        <rect x="2" y="2" width="12" height="2"  fill="#18183a"/>
-        <rect x="2" y="2" width="1"  height="13" fill="#18183a"/>
-        <rect x="13" y="2" width="1" height="13" fill="#18183a"/>
-        {/* Pauldron clips */}
-        <rect x="1" y="3" width="2"  height="5"  fill="#0b0b18"/>
-        <rect x="13" y="3" width="2" height="5"  fill="#0b0b18"/>
-        <rect x="1" y="3" width="2"  height="1"  fill="#d4af37"/>
-        <rect x="13" y="3" width="2" height="1"  fill="#d4af37"/>
-        {/* Gold Viltrum circle */}
-        <rect x="6"  y="4"  width="4" height="1" fill="#d4af37"/>
-        <rect x="5"  y="5"  width="6" height="1" fill="#d4af37"/>
-        <rect x="4"  y="6"  width="8" height="1" fill="#d4af37"/>
-        <rect x="4"  y="7"  width="8" height="1" fill="#a07c1a"/>
-        <rect x="4"  y="8"  width="8" height="1" fill="#d4af37"/>
-        <rect x="5"  y="9"  width="6" height="1" fill="#d4af37"/>
-        <rect x="6"  y="10" width="4" height="1" fill="#d4af37"/>
-        {/* Center vertical seam */}
-        <rect x="7"  y="4"  width="2" height="7" fill="#0b0b18"/>
-        {/* Bottom trim */}
-        <rect x="3"  y="14" width="10" height="1" fill="#d4af37"/>
       </svg>
     ),
   };
@@ -236,7 +163,6 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
     rogue_viltrumites: "Defeat Rogue Viltrumites",
     battle_hardened: "Take Down Battle-Hardened Viltrumites",
     rognarrs: "Fight Rognarrs",
-    supreme_viltrumites: "Engage Supreme Viltrumites",
   };
 
   const missionColor: Record<string, string> = {
@@ -244,7 +170,6 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
     rogue_viltrumites: "#c0392b",
     battle_hardened: "#8e44ad",
     rognarrs: "#d35400",
-    supreme_viltrumites: "#d4af37",
   };
 
   return (
@@ -334,8 +259,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 {slot.currentMission === "skrawlers" && "Level 1–5 zone"}
                 {slot.currentMission === "rogue_viltrumites" && "Level 5–10 zone"}
                 {slot.currentMission === "battle_hardened" && "Level 10–20 zone"}
-                {slot.currentMission === "rognarrs" && "Level 20–30 zone"}
-                {slot.currentMission === "supreme_viltrumites" && "Level 30+ zone"}
+                {slot.currentMission === "rognarrs" && "Level 20+ zone"}
               </p>
             </div>
 
@@ -663,7 +587,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
         })()}
 
         {activeTab === "world" && (() => {
-          const allPlanets: Planet[] = ["Earth", "Viltrum", "Thraxa", "Space"];
+          const allPlanets: Planet[] = ["Earth", "Viltrum", "Thraxa"];
           const travelTo = (planet: Planet) => {
             const updated = { ...slot, currentPlanet: planet };
             saveSlot(updated);
@@ -687,7 +611,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Travel To</p>
                 {allPlanets.filter((p) => p !== (slot.currentPlanet ?? "Earth")).map((planet) => {
                   const info = PLANET_INFO[planet];
-                  const minLevelReq: Record<Planet, number> = { Earth: 1, Viltrum: 5, Thraxa: 20, Space: 30 };
+                  const minLevelReq: Record<Planet, number> = { Earth: 1, Viltrum: 5, Thraxa: 20 };
                   const req = minLevelReq[planet];
                   const canTravel = slot.level >= req;
                   return (
@@ -721,7 +645,6 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                   { label: "Rogue Viltrumites",    planet: "Viltrum", color: "#c0392b", range: "Lv. 5–10" },
                   { label: "Battle-Hardened Viltrumites", planet: "Viltrum", color: "#8e44ad", range: "Lv. 10–20" },
                   { label: "Rognarrs",             planet: "Thraxa", color: "#d35400", range: "Lv. 20–30" },
-                  { label: "Supreme Viltrumites",  planet: "Space",  color: "#d4af37", range: "Lv. 30+" },
                 ].map((z) => (
                   <div key={z.label} className="flex items-center justify-between py-1.5 border-b border-border last:border-0">
                     <div>

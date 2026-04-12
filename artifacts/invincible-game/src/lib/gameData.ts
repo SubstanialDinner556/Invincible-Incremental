@@ -1,6 +1,5 @@
 import type { RaceData, TraitData, StyleData, SkillData, EnemyTemplate, StoryChapter, LootItem, Planet } from "@/types/game";
 
-// bonuses here are MULTIPLIERS (e.g. 0.12 = 12% bonus, scales with level)
 export const RACES: RaceData[] = [
   {
     name: "Viltrumite",
@@ -25,7 +24,6 @@ export const RACES: RaceData[] = [
   },
 ];
 
-// bonuses here are MULTIPLIERS (e.g. 0.12 = 12% bonus, scales with level)
 export const TRAITS: TraitData[] = [
   {
     id: "Agile",
@@ -65,7 +63,6 @@ export const TRAITS: TraitData[] = [
   },
 ];
 
-// bonuses here are MULTIPLIERS (e.g. 0.12 = 12% bonus, scales with level)
 export const STYLES: StyleData[] = [
   {
     id: "Basic",
@@ -117,7 +114,7 @@ export const SKILLS: SkillData[] = [
   {
     id: "iron_fist",
     name: "Iron Fist",
-    description: "A hardened punch that tears through enemy defenses. 2-turn cooldown.",
+    description: "An evolved strike — hardened punch that tears through defenses. 2-turn cooldown.",
     spCost: 8,
     levelReq: 5,
     damage: 1.4,
@@ -127,55 +124,22 @@ export const SKILLS: SkillData[] = [
   {
     id: "indomitable_will",
     name: "Indomitable Will",
-    description: "Summon your will to fight. Boosts your strength by 75% for 2 turns. 4-turn cooldown.",
+    description: "Summon your will to fight. Boosts your strength by 40% for 2 turns. 5-turn cooldown.",
     spCost: 8,
     levelReq: 7,
-    damage: 0.8,
+    damage: 0.6,
     effect: "str_boost",
-    cooldown: 4,
+    cooldown: 5,
     unlockable: true,
   },
   {
     id: "viltrumite_strike",
     name: "Viltrumite Strike",
-    description: "A devastating blow drawn from Viltrum combat doctrine. 3-turn cooldown.",
+    description: "The ultimate evolution of your fist — devastating Viltrum combat doctrine. 3-turn cooldown.",
     spCost: 10,
     levelReq: 10,
     damage: 1.8,
     cooldown: 3,
-    unlockable: true,
-  },
-  {
-    id: "backbreaker",
-    name: "Backbreaker",
-    description: "A bone-shattering move that leaves enemies broken. 4-turn cooldown.",
-    spCost: 15,
-    levelReq: 15,
-    damage: 2.5,
-    effect: "heavy",
-    cooldown: 4,
-    unlockable: true,
-  },
-  {
-    id: "ground_pound",
-    name: "Ground Pound",
-    description: "Slams the enemy into the earth with devastating force. 5-turn cooldown.",
-    spCost: 18,
-    levelReq: 20,
-    damage: 3.0,
-    effect: "heavy",
-    cooldown: 5,
-    unlockable: true,
-  },
-  {
-    id: "supernova",
-    name: "Supernova",
-    description: "The ultimate Viltrumite technique. Unleashes everything at once. 7-turn cooldown.",
-    spCost: 25,
-    levelReq: 25,
-    damage: 4.0,
-    effect: "heavy",
-    cooldown: 7,
     unlockable: true,
   },
 ];
@@ -261,61 +225,17 @@ export const ENEMIES: EnemyTemplate[] = [
     xpReward: 480,
     goldReward: 90,
   },
-  {
-    id: "viltrumite_warlord",
-    name: "Viltrumite Warlord",
-    type: "Battle-Hardened Viltrumite",
-    spriteColor: "#4a0080",
-    minLevel: 25,
-    maxLevel: 32,
-    baseHp: 1400,
-    hpPerLevel: 130,
-    baseAtk: 145,
-    atkPerLevel: 20,
-    baseDef: 90,
-    defPerLevel: 12,
-    xpReward: 800,
-    goldReward: 160,
-  },
-  {
-    id: "supreme_viltrumite",
-    name: "Supreme Viltrumite",
-    type: "Supreme Viltrumite",
-    spriteColor: "#1a1a2e",
-    minLevel: 30,
-    maxLevel: 999,
-    baseHp: 2200,
-    hpPerLevel: 180,
-    baseAtk: 185,
-    atkPerLevel: 24,
-    baseDef: 110,
-    defPerLevel: 14,
-    xpReward: 1200,
-    goldReward: 250,
-  },
 ];
-
-// ─── LOOT ITEMS ────────────────────────────────────────────────────────────────
 
 export const LOOT_ITEMS: LootItem[] = [
   {
     id: "rognarr_hide",
     name: "Rognarr Hide",
-    description: "Tanned Rognarr scales with bony protrusions. Boosts your speed significantly.",
+    description: "Tanned Rognarr scales. Boosts speed significantly.",
     statBonus: { speed: 8 },
     equipSlot: "shoulders",
     dropSource: ["rognarr"],
     dropChance: 0.18,
-  },
-  {
-    id: "hero_suit",
-    name: "Hero Suit",
-    description: "A reinforced suit earned defending Earth from alien threats. Only wearable by Half-Viltrumites.",
-    statBonus: { defense: 12 },
-    equipSlot: "armor",
-    raceReq: "Half-Viltrumite",
-    dropSource: ["skrawler", "critter"],
-    dropChance: 0.10,
   },
   {
     id: "viltrum_pauldron",
@@ -335,49 +255,18 @@ export const LOOT_ITEMS: LootItem[] = [
     dropSource: ["battle_hardened"],
     dropChance: 0.12,
   },
-  {
-    id: "warlord_cape",
-    name: "Warlord's Command Cape",
-    description: "A tattered cape taken from a Viltrumite Warlord. Its weight carries authority and raw power.",
-    statBonus: { strength: 14, defense: 6 },
-    equipSlot: "armor",
-    dropSource: ["viltrumite_warlord"],
-    dropChance: 0.15,
-  },
-  {
-    id: "warlord_gauntlet",
-    name: "Warlord's Gauntlet",
-    description: "Reinforced combat gloves from a Viltrumite commanding officer. Hits land harder.",
-    statBonus: { strength: 16 },
-    equipSlot: "shoulders",
-    dropSource: ["viltrumite_warlord"],
-    dropChance: 0.14,
-  },
-  {
-    id: "supreme_chestplate",
-    name: "Supreme Chestplate",
-    description: "Forged in Deep Space. Worn by only the highest rank Viltrumites. Impenetrable.",
-    statBonus: { defense: 22, strength: 8 },
-    equipSlot: "armor",
-    dropSource: ["supreme_viltrumite"],
-    dropChance: 0.08,
-  },
 ];
-
-// ─── PLANET → ENEMY POOL ───────────────────────────────────────────────────────
 
 export const PLANET_ENEMIES: Record<Planet, string[]> = {
   Earth:  ["skrawler", "critter"],
-  Viltrum: ["rogue_viltrumite", "battle_hardened", "viltrumite_warlord"],
+  Viltrum: ["rogue_viltrumite", "battle_hardened"],
   Thraxa:  ["rognarr"],
-  Space:   ["supreme_viltrumite"],
 };
 
 export const PLANET_INFO: Record<Planet, { label: string; color: string; emoji: string; desc: string }> = {
   Earth:   { label: "Earth",   color: "#2980b9", emoji: "🌍", desc: "Home planet. Skrawlers and Critters roam here." },
   Viltrum: { label: "Viltrum", color: "#c0392b", emoji: "🔴", desc: "Viltrum Empire homeworld. Rogue soldiers patrol the ruins." },
   Thraxa:  { label: "Thraxa",  color: "#8e44ad", emoji: "🟣", desc: "Dense jungle world. Rognarrs hunt in packs." },
-  Space:   { label: "Deep Space", color: "#d4af37", emoji: "⭐", desc: "The void between stars. Supreme Viltrumites lurk here." },
 };
 
 export const STORY_CHAPTERS: StoryChapter[] = [
@@ -460,7 +349,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "CONQUEST", text: "Ha. There it is." },
     ],
     grunts: [
-      { name: "Conquest's Herald", spriteType: "Supreme Viltrumite", hp: 450, atk: 68, def: 28, skinTone: "#d4a574", hairTone: "#c0392b", gruntReward: { xp: 420, gold: 55 } },
+      { name: "Conquest's Herald", spriteType: "Battle-Hardened Viltrumite", hp: 450, atk: 68, def: 28, skinTone: "#d4a574", hairTone: "#c0392b", gruntReward: { xp: 420, gold: 55 } },
     ],
     preBattleLines: [
       { speaker: "CONQUEST", text: "I've broken planets. Crushed generals. You will be nothing but another name I forget." },
@@ -513,13 +402,10 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     title: "Chapter 5 — Thragg",
     levelReq: 25,
     lines: [
-      { speaker: "THRAGG", text: "Invincible. I expected more from your father's blood." },
-      { speaker: "YOU", text: "Thragg." },
-      { speaker: "THRAGG", text: "Conquest fell. Lucan fell. Even your father — once my finest warrior — abandoned us." },
-      { speaker: "YOU", text: "He didn't abandon you. He outgrew you." },
-      { speaker: "THRAGG", text: "He betrayed the Empire. And you will share his fate." },
-      { speaker: "YOU", text: "You'll have to kill me first." },
-      { speaker: "THRAGG", text: "That was always the intention." },
+      { speaker: "THRAGG", text: "You..", sfx: "you-thor-gow" },
+      { speaker: "YOU", text: "I won't let you hurt any of my family EVER AGAIN!" },
+      { speaker: "THRAGG", text: "ONE OF US DIES TODAY!", sfx: "one-of-us-dies-today" },
+      { speaker: "YOU", text: "I WILL DESTROY YOU." },
     ],
     preBattleLines: [
       { speaker: "THRAGG", text: "You carry his pride. His defiance. Today, both end." },
@@ -535,178 +421,11 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       hairTone: "#1a1a1a",
     },
     grunts: [
-      { name: "Viltrum Warlord", spriteType: "Battle-Hardened Viltrumite", hp: 1600, atk: 155, def: 85, skinTone: "#c8a882", hairTone: "#1a1a2e", gruntReward: { xp: 900, gold: 150 } },
-      { name: "Viltrum Warlord Elite", spriteType: "Battle-Hardened Viltrumite", hp: 1900, atk: 170, def: 95, skinTone: "#e0c8a0", hairTone: "#2c1810", gruntReward: { xp: 1100, gold: 180 } },
-      { name: "Viltrum High Warlord", spriteType: "Battle-Hardened Viltrumite", hp: 2200, atk: 188, def: 108, skinTone: "#b07850", hairTone: "#1a1a1a", gruntReward: { xp: 1400, gold: 220 } },
+      { name: "Thragg's Guard", spriteType: "Battle-Hardened Viltrumite", hp: 1600, atk: 155, def: 85, skinTone: "#c8a882", hairTone: "#1a1a2e", gruntReward: { xp: 900, gold: 150 } },
+      { name: "Thragg's Elite", spriteType: "Battle-Hardened Viltrumite", hp: 1900, atk: 170, def: 95, skinTone: "#e0c8a0", hairTone: "#2c1810", gruntReward: { xp: 1100, gold: 180 } },
+      { name: "Thragg's Warlord", spriteType: "Battle-Hardened Viltrumite", hp: 2200, atk: 188, def: 108, skinTone: "#b07850", hairTone: "#1a1a1a", gruntReward: { xp: 1400, gold: 220 } },
     ],
     reward: { xp: 4000, sp: 12, gold: 1000 },
-  },
-  {
-    id: "ch6",
-    title: "Chapter 6 — Kregg",
-    levelReq: 30,
-    lines: [
-      { speaker: "KREGG", text: "So. The half-blood who killed Thragg. I expected something... more." },
-      { speaker: "YOU", text: "Kregg. Thragg's enforcer. You stepped up fast." },
-      { speaker: "KREGG", text: "The Empire does not die with one man. I have led campaigns that leveled civilizations." },
-      { speaker: "NOLAN", text: "He's not lying. Kregg has been fighting longer than Thragg. More patient. Twice as brutal." },
-      { speaker: "YOU", text: "Then why is he standing here talking?" },
-      { speaker: "KREGG", text: "Because I am giving you one moment to kneel. It will not come again." },
-      { speaker: "YOU", text: "I don't kneel." },
-      { speaker: "KREGG", text: "Good. Submission would have bored me anyway." },
-    ],
-    grunts: [
-      { name: "Imperial Sentinel", spriteType: "Supreme Viltrumite", hp: 700, atk: 90, def: 40, skinTone: "#e0d0c0", hairTone: "#1a1a2e", gruntReward: { xp: 600, gold: 90 } },
-      { name: "Imperial Enforcer", spriteType: "Supreme Viltrumite", hp: 900, atk: 105, def: 48, skinTone: "#d4c0a0", hairTone: "#4a3728", gruntReward: { xp: 750, gold: 110 } },
-      { name: "Imperial Warden", spriteType: "Supreme Viltrumite", hp: 1100, atk: 120, def: 55, skinTone: "#b09070", hairTone: "#1a1a1a", gruntReward: { xp: 900, gold: 130 } },
-    ],
-    preBattleLines: [
-      { speaker: "KREGG", text: "I have broken planets. I broke your father's spirit once before. I will break you completely." },
-      { speaker: "YOU", text: "He recovered. So will I. Come on." },
-    ],
-    boss: {
-      name: "Kregg",
-      spriteType: "Supreme Viltrumite",
-      hp: 28000,
-      atk: 260,
-      def: 120,
-      skinTone: "#d4c0a0",
-    },
-    reward: { xp: 7000, sp: 15, gold: 1800 },
-  },
-  {
-    id: "ch7",
-    title: "Chapter 7 — The Viltrumite War",
-    levelReq: 36,
-    lines: [
-      { speaker: "ALLEN", text: "The Coalition fleet is moving in. This is it — the war everyone saw coming." },
-      { speaker: "YOU", text: "How many are we talking about?" },
-      { speaker: "ALLEN", text: "The entire remaining Viltrumite military. Hundreds of them." },
-      { speaker: "NOLAN", text: "We cannot fight them all. We hold the line — make them bleed for every inch." },
-      { speaker: "TJ", text: "Tech Jacket systems nominal. Ready to fight." },
-      { speaker: "YOU", text: "Then let's end this war." },
-      { speaker: "ALLEN", text: "For the Coalition. Move out!" },
-    ],
-    preBattleLines: [
-      { speaker: "ALLEN", text: "Wave after wave — stay standing. We do this together." },
-      { speaker: "YOU", text: "No retreat. Not today. Not ever." },
-    ],
-    allies: [
-      { name: "Allen", spriteType: "Allen", damagePerRound: 55 },
-      { name: "Tech Jacket", spriteType: "TechJacket", damagePerRound: 45 },
-      { name: "Nolan", spriteType: "Nolan", damagePerRound: 70 },
-    ],
-    waves: [
-      { name: "Viltrumite Striker",   spriteType: "Supreme Viltrumite", hp: 900,  atk: 100, def: 45,  skinTone: "#e8dcc0", hairTone: "#1a1a1a" },
-      { name: "Viltrumite Brute",     spriteType: "Supreme Viltrumite", hp: 1100, atk: 115, def: 52,  skinTone: "#c8a882", hairTone: "#2c1810" },
-      { name: "Viltrumite Hunter",    spriteType: "Supreme Viltrumite", hp: 1300, atk: 128, def: 58,  skinTone: "#d4a574", hairTone: "#1a1a2e" },
-      { name: "Viltrumite Captain",   spriteType: "Supreme Viltrumite", hp: 1550, atk: 142, def: 65,  skinTone: "#e0c8a0", hairTone: "#4a3728" },
-      { name: "Viltrumite General",   spriteType: "Supreme Viltrumite", hp: 1800, atk: 158, def: 72,  skinTone: "#c09070", hairTone: "#1a1a2e" },
-      { name: "Viltrumite Warlord",   spriteType: "Supreme Viltrumite", hp: 2100, atk: 175, def: 80,  skinTone: "#b07850", hairTone: "#2c1810" },
-      { name: "Viltrumite Commander", spriteType: "Supreme Viltrumite", hp: 2400, atk: 190, def: 88,  skinTone: "#d4c4b0", hairTone: "#c0392b" },
-      { name: "Viltrumite Overlord",  spriteType: "Supreme Viltrumite", hp: 2800, atk: 210, def: 98,  skinTone: "#e8d5c0", hairTone: "#1a1a2e" },
-      { name: "Viltrumite Champion",  spriteType: "Supreme Viltrumite", hp: 3200, atk: 230, def: 110, skinTone: "#d4c0a0", hairTone: "#1a1a1a" },
-    ],
-    reward: { xp: 12000, sp: 20, gold: 3000 },
-  },
-  {
-    id: "ch8",
-    title: "Chapter 8 — The Immortal Threat",
-    levelReq: 42,
-    lines: [
-      { speaker: "YOU", text: "I thought the war was over." },
-      { speaker: "NOLAN", text: "It is. But not every wound heals clean." },
-      { speaker: "DARKER", text: "The war only thinned out the weak. I am what remains when empires fall." },
-      { speaker: "YOU", text: "Who are you?" },
-      { speaker: "DARKER", text: "They called me the Eternal Vanguard. I've outlasted kings, wars, and worlds." },
-      { speaker: "NOLAN", text: "He's been in stasis for centuries. The war woke him up." },
-      { speaker: "DARKER", text: "And I intend to finish what was started — beginning with you, half-blood." },
-      { speaker: "YOU", text: "I've beaten everyone they've thrown at me. You're next." },
-      { speaker: "DARKER", text: "They were soldiers. I am something older. Something worse." },
-    ],
-    grunts: [
-      { name: "Vanguard Shade",   spriteType: "Battle-Hardened Viltrumite", hp: 1200, atk: 140, def: 65, skinTone: "#1a1a2e", hairTone: "#c0392b", gruntReward: { xp: 1100, gold: 180 } },
-      { name: "Vanguard Warden",  spriteType: "Supreme Viltrumite",          hp: 1500, atk: 165, def: 78, skinTone: "#1a1a1a", hairTone: "#1a1a2e", gruntReward: { xp: 1400, gold: 220 } },
-      { name: "Vanguard Specter", spriteType: "Supreme Viltrumite",          hp: 1800, atk: 185, def: 90, skinTone: "#2a1a1a", hairTone: "#2c1810", gruntReward: { xp: 1700, gold: 260 } },
-      { name: "Vanguard Titan",   spriteType: "Supreme Viltrumite",          hp: 2200, atk: 210, def: 105, skinTone: "#0a0a14", hairTone: "#4a3728", gruntReward: { xp: 2100, gold: 320 } },
-    ],
-    preBattleLines: [
-      { speaker: "DARKER", text: "I have watched civilizations beg. You are nothing but another chapter in a long history of failure." },
-      { speaker: "YOU", text: "Then let's write the last page. Right now." },
-    ],
-    boss: {
-      name: "The Eternal Vanguard",
-      spriteType: "Supreme Viltrumite",
-      hp: 60000,
-      atk: 340,
-      def: 160,
-      skinTone: "#0a0a14",
-      hairTone: "#1a1a2e",
-    },
-    reward: { xp: 20000, sp: 30, gold: 6000 },
-  },
-];
-
-export const PATROL_MISSIONS: StoryChapter[] = [
-  {
-    id: "patrol_earth",
-    title: "Earth Defense — Skrawler Nest",
-    levelReq: 1,
-    isPatrol: true,
-    grunts: [
-      { name: "Skrawler Scout",   spriteType: "Skrawler",  hp: 35,  atk: 12, def: 3,  gruntReward: { xp: 40,  gold: 5  } },
-      { name: "Skrawler Warrior", spriteType: "Skrawler",  hp: 55,  atk: 16, def: 5,  gruntReward: { xp: 60,  gold: 8  } },
-      { name: "Skrawler Alpha",   spriteType: "Critter",   hp: 90,  atk: 22, def: 8,  gruntReward: { xp: 100, gold: 14 } },
-    ],
-    reward: { xp: 0, gold: 0 },
-  },
-  {
-    id: "patrol_viltrum",
-    title: "Viltrum Outpost — Rogue Soldiers",
-    levelReq: 10,
-    isPatrol: true,
-    grunts: [
-      { name: "Rogue Viltrumite",   spriteType: "Rogue Viltrumite",          hp: 200, atk: 38, def: 15, skinTone: "#e8d5c0", hairTone: "#1a1a2e", gruntReward: { xp: 180, gold: 25 } },
-      { name: "Battle-Scarred Vet", spriteType: "Battle-Hardened Viltrumite",hp: 320, atk: 52, def: 22, skinTone: "#c8a882", hairTone: "#2c1810", gruntReward: { xp: 280, gold: 38 } },
-      { name: "Hardened Officer",   spriteType: "Battle-Hardened Viltrumite",hp: 450, atk: 68, def: 30, skinTone: "#d4a574", hairTone: "#1a1a2e", gruntReward: { xp: 380, gold: 52 } },
-    ],
-    reward: { xp: 0, gold: 0 },
-  },
-  {
-    id: "patrol_thraxa",
-    title: "Thraxa Hunt — Rognarr Pack",
-    levelReq: 18,
-    isPatrol: true,
-    grunts: [
-      { name: "Rognarr Juvenile", spriteType: "Rognarr", hp: 500,  atk: 65,  def: 28, gruntReward: { xp: 420, gold: 60  } },
-      { name: "Rognarr Hunter",   spriteType: "Rognarr", hp: 780,  atk: 88,  def: 38, gruntReward: { xp: 620, gold: 90  } },
-      { name: "Rognarr Alpha",    spriteType: "Rognarr", hp: 1200, atk: 110, def: 52, gruntReward: { xp: 900, gold: 130 } },
-    ],
-    reward: { xp: 0, gold: 0 },
-  },
-  {
-    id: "patrol_warlord",
-    title: "Warlord Hunt — Viltrum Elite",
-    levelReq: 25,
-    isPatrol: true,
-    grunts: [
-      { name: "Warlord Soldier",    spriteType: "Battle-Hardened Viltrumite", hp: 1200, atk: 130, def: 68, skinTone: "#d4c4b0", hairTone: "#1a1a2e", gruntReward: { xp: 800,  gold: 130 } },
-      { name: "Warlord Commander",  spriteType: "Battle-Hardened Viltrumite", hp: 1600, atk: 152, def: 82, skinTone: "#c8a882", hairTone: "#2c1810", gruntReward: { xp: 1000, gold: 165 } },
-      { name: "Viltrum High Lord",  spriteType: "Battle-Hardened Viltrumite", hp: 2100, atk: 178, def: 98, skinTone: "#e0c8a0", hairTone: "#1a1a1a", gruntReward: { xp: 1300, gold: 210 } },
-    ],
-    reward: { xp: 0, gold: 0 },
-  },
-  {
-    id: "patrol_space",
-    title: "Deep Space — Supreme Threat",
-    levelReq: 30,
-    isPatrol: true,
-    grunts: [
-      { name: "Space Enforcer",   spriteType: "Supreme Viltrumite", hp: 1800, atk: 170, def: 90,  skinTone: "#e0d0c0", hairTone: "#1a1a2e", gruntReward: { xp: 1200, gold: 200 } },
-      { name: "Void Sentinel",    spriteType: "Supreme Viltrumite", hp: 2400, atk: 200, def: 108, skinTone: "#c8b890", hairTone: "#4a3728", gruntReward: { xp: 1600, gold: 260 } },
-      { name: "Supreme Enforcer", spriteType: "Supreme Viltrumite", hp: 3000, atk: 228, def: 125, skinTone: "#b09070", hairTone: "#1a1a1a", gruntReward: { xp: 2000, gold: 320 } },
-    ],
-    reward: { xp: 0, gold: 0 },
   },
 ];
 

@@ -88,9 +88,37 @@ export function loadAllSlots(): (SaveSlot | null)[] {
       // Migrate inventory / equipment
       if (slot && !slot.inventory) slot.inventory = [];
       if (slot && !slot.equippedItems) slot.equippedItems = {};
-      // Migrate old nolans_elite mission tier
       if (slot && (slot.currentMission as string) === "nolans_elite") {
         slot.currentMission = "rognarrs";
+      }
+      if (slot && (slot.currentMission as string) === "supreme_viltrumites") {
+        slot.currentMission = "rognarrs";
+      }
+      if (slot && (slot.currentPlanet as string) === "Space") {
+        slot.currentPlanet = "Thraxa";
+      }
+      if (slot && slot.unlockedSkills) {
+        const removed = ["backbreaker", "ground_pound", "supernova"];
+        slot.unlockedSkills = slot.unlockedSkills.filter((s: string) => !removed.includes(s));
+        if (slot.equippedMoves) {
+          slot.equippedMoves = slot.equippedMoves.filter((s: string) => !removed.includes(s));
+          if (slot.equippedMoves.length === 0) slot.equippedMoves = ["basic_strike"];
+        }
+      }
+      if (slot && slot.inventory) {
+        const removedItems = ["warlord_cape", "warlord_gauntlet", "hero_suit", "supreme_chestplate"];
+        slot.inventory = slot.inventory.filter((id: string) => !removedItems.includes(id));
+        if (slot.equippedItems) {
+          for (const key of Object.keys(slot.equippedItems)) {
+            if (removedItems.includes(slot.equippedItems[key])) {
+              delete slot.equippedItems[key];
+            }
+          }
+        }
+      }
+      if (slot && slot.storyCompleted) {
+        const removedChapters = ["ch6", "ch7", "ch8"];
+        slot.storyCompleted = slot.storyCompleted.filter((id: string) => !removedChapters.some(c => id.startsWith(c)));
       }
       return slot;
     });
@@ -136,8 +164,7 @@ export function addXp(slot: SaveSlot, amount: number): SaveSlot {
     updated.xpToNext = xpToNextLevel(updated.level);
     updated.lastLevelAt = Date.now();
     updated.sp += 2;
-    if (updated.level >= 30)      updated.currentMission = "supreme_viltrumites";
-    else if (updated.level >= 20) updated.currentMission = "rognarrs";
+    if (updated.level >= 20) updated.currentMission = "rognarrs";
     else if (updated.level >= 10) updated.currentMission = "battle_hardened";
     else if (updated.level >= 5)  updated.currentMission = "rogue_viltrumites";
     else                          updated.currentMission = "skrawlers";

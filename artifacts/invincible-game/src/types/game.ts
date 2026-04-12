@@ -5,18 +5,13 @@ export type SkillId =
   | "basic_strike"
   | "chop"
   | "viltrumite_strike"
-  | "backbreaker"
   | "iron_fist"
-  | "ground_pound"
-  | "supernova"
   | "indomitable_will";
 export type StatKey = "strength" | "defense" | "speed";
-export type Planet = "Earth" | "Viltrum" | "Thraxa" | "Space";
+export type Planet = "Earth" | "Viltrum" | "Thraxa";
 export type EquipSlot = "armor" | "shoulders";
 
-// Primary hair shapes (top of head)
 export type HairStyle = "mark" | "slickback" | "buzz" | "spiky" | "swept" | "wavy" | "curly" | "mohawk" | "bald";
-// Side/length layer (mixed on top of primary)
 export type HairSides = "none" | "short" | "long" | "wavy" | "curly";
 export type BodyType = "standard" | "lean" | "bulky";
 
@@ -121,12 +116,12 @@ export interface SaveSlot {
   lastSaved: string;
 }
 
-export type MissionTier = "skrawlers" | "rogue_viltrumites" | "battle_hardened" | "rognarrs" | "supreme_viltrumites";
+export type MissionTier = "skrawlers" | "rogue_viltrumites" | "battle_hardened" | "rognarrs";
 
 export interface EnemyTemplate {
   id: string;
   name: string;
-  type: "Skrawler" | "Critter" | "Rogue Viltrumite" | "Battle-Hardened Viltrumite" | "Rognarr" | "Supreme Viltrumite" | "Lucan" | "Conquest" | "Allen" | "TechJacket" | "Thragg" | "Viltrum Empire Elite" | "Nolan's Elite";
+  type: "Skrawler" | "Critter" | "Rogue Viltrumite" | "Battle-Hardened Viltrumite" | "Rognarr" | "Lucan" | "Conquest" | "Allen" | "TechJacket" | "Thragg" | "Viltrum Empire Elite" | "Nolan's Elite";
   spriteColor: string;
   minLevel: number;
   maxLevel: number;
@@ -201,7 +196,7 @@ export interface StoryChapter {
   id: string;
   title: string;
   levelReq: number;
-  lines?: { speaker: string; text: string }[];
+  lines?: { speaker: string; text: string; sfx?: string }[];
   grunts?: WaveConfig[];
   preBattleLines?: { speaker: string; text: string }[];
   boss?: StoryBoss;
