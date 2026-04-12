@@ -8,8 +8,9 @@ function randFrom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-export function getStatCap(level: number): number {
-  return level * 5; // 5 per level — e.g. lv12 = cap 60 per trained stat
+// Max auto-train PENDING points per stat before the player must collect
+export function getAutoTrainCap(level: number): number {
+  return level * 5;
 }
 
 export function getEffectiveStats(slot: SaveSlot): Stats {
@@ -18,12 +19,7 @@ export function getEffectiveStats(slot: SaveSlot): Stats {
   const style = STYLES.find((s) => s.id === slot.style);
 
   const base = slot.baseStats;
-  const cap = getStatCap(slot.level);
-  const trained = {
-    strength: Math.min(slot.trainedStats.strength, cap),
-    defense:  Math.min(slot.trainedStats.defense,  cap),
-    speed:    Math.min(slot.trainedStats.speed,     cap),
-  };
+  const trained = slot.trainedStats; // No ceiling — all trained points count
   const raceBon = race?.bonuses ?? {};
   const traitBon = trait?.bonuses ?? {};
   const styleBon = style?.bonuses ?? {};
@@ -88,20 +84,24 @@ export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
   };
 }
 
-export function calcPlayerDamage(slot: SaveSlot, skill: SkillData, enemy: Enemy): number {
+export function calcPlayerDamage(slot: SaveSlot, skill: SkillData, enemy: Enemy): { damage: number; crit: boolean } {
   const stats = getEffectiveStats(slot);
   const raw = Math.floor(stats.strength * skill.damage * (1 + slot.level * 0.05));
   const reduced = Math.max(1, raw - Math.max(0, enemy.def - enemy.weakened));
+  const crit = Math.random() < 0.12;
   const variance = 0.85 + Math.random() * 0.3;
-  return Math.max(1, Math.floor(reduced * variance));
+  const damage = Math.max(1, Math.floor(reduced * variance * (crit ? 1.8 : 1)));
+  return { damage, crit };
 }
 
-export function calcEnemyDamage(enemy: Enemy, slot: SaveSlot): number {
+export function calcEnemyDamage(enemy: Enemy, slot: SaveSlot): { damage: number; crit: boolean } {
   const stats = getEffectiveStats(slot);
   const effectiveAtk = Math.max(1, enemy.atk - enemy.weakened);
   const raw = Math.max(1, effectiveAtk - Math.floor(stats.defense * 0.4));
+  const crit = Math.random() < 0.08;
   const variance = 0.8 + Math.random() * 0.4;
-  return Math.max(1, Math.floor(raw * variance));
+  const damage = Math.max(1, Math.floor(raw * variance * (crit ? 1.5 : 1)));
+  return { damage, crit };
 }
 
 export function isFinishable(enemy: Enemy): boolean {

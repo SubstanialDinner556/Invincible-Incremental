@@ -133,6 +133,9 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
           <span className="text-accent font-bold">{slot.gold}g</span>
           <span className="text-muted-foreground">{slot.sp} SP</span>
           <span className="text-muted-foreground text-xs">{slot.kills} kills</span>
+          {(slot.winStreak ?? 0) > 1 && (
+            <span className="text-xs font-bold text-orange-400">🔥×{slot.winStreak}</span>
+          )}
         </div>
       </header>
 

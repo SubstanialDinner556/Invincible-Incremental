@@ -83,6 +83,7 @@ export interface SaveSlot {
   appearance: CharacterAppearance;
   autoTrain: boolean;
   autoTrainPending: { strength: number; defense: number; speed: number };
+  winStreak: number;
   createdAt: string;
   lastSaved: string;
 }

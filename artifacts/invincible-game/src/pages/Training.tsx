@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { saveSlot, addXp } from "@/lib/storage";
+import { getAutoTrainCap } from "@/lib/battleEngine";
 import type { SaveSlot, StatKey } from "@/types/game";
 
 interface TrainingProps {
@@ -157,11 +158,12 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
           <div className="w-full space-y-2">
             {(["strength", "defense", "speed"] as StatKey[]).map((stat) => {
               const c = statConfig[stat];
-              const statCap = slot.level * 5;
+              const autoTrainCap = getAutoTrainCap(slot.level);
               const trained = slot.trainedStats[stat];
-              const isCapped = trained >= statCap;
+              const pending = slot.autoTrainPending[stat];
+              const queueFull = canAutoTrain && pending >= autoTrainCap;
               return (
-                <div key={stat} className="card-base" style={{ borderColor: isCapped ? "#27ae6088" : c.color + "33" }}>
+                <div key={stat} className="card-base" style={{ borderColor: c.color + "33" }}>
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">{c.emoji}</span>
                     <div className="flex-1">
@@ -169,9 +171,13 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                       <p className="text-xs text-muted-foreground">{c.desc}</p>
                     </div>
                     <div className="text-right text-xs">
-                      <p className="font-bold text-foreground">{slot.baseStats[stat] + trained}</p>
-                      <p className="text-muted-foreground">{trained}/{statCap} trained</p>
-                      {isCapped && <p className="text-green-400 font-bold text-[10px]">CAPPED</p>}
+                      <p className="font-bold text-foreground text-base">{slot.baseStats[stat] + trained}</p>
+                      <p className="text-muted-foreground">{trained} trained</p>
+                      {canAutoTrain && pending > 0 && (
+                        <p className={`font-bold text-[10px] ${queueFull ? "text-yellow-400" : "text-accent"}`}>
+                          {pending}/{autoTrainCap} queued
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="flex gap-2 mt-2">
@@ -180,16 +186,12 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                       style={{ background: c.color + "22", color: c.color, border: `1px solid ${c.color}44` }}>
                       Manual Train
                     </button>
-                    {canAutoTrain && slot.autoTrainPending[stat] > 0 && (
+                    {canAutoTrain && pending > 0 && (
                       <button onClick={() => collectAutoPoints(stat)}
-                        className="flex-1 py-1.5 rounded text-xs font-bold bg-accent/20 text-accent border border-accent/40 animate-pulse">
-                        Collect +{slot.autoTrainPending[stat]}
+                        className={`flex-1 py-1.5 rounded text-xs font-bold border transition-all ${queueFull ? "bg-yellow-400/20 text-yellow-300 border-yellow-400/40 animate-pulse" : "bg-accent/20 text-accent border-accent/40"}`}>
+                        {queueFull ? "Queue Full! +" : "Collect +"}
+                        {pending}
                       </button>
-                    )}
-                    {canAutoTrain && isCapped && slot.autoTrainPending[stat] === 0 && (
-                      <div className="flex-1 py-1.5 rounded text-xs font-bold text-center text-green-400/70 border border-green-400/20">
-                        At cap
-                      </div>
                     )}
                   </div>
                 </div>
@@ -203,7 +205,7 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                 <div>
                   <p className="font-bold text-sm text-foreground">Auto-Training</p>
                   <p className="text-xs text-muted-foreground">
-                    +1/stat per 2s · capped at {slot.level * 5}/stat (Lv.{slot.level})
+                    +1/stat per 2s · queue holds up to {getAutoTrainCap(slot.level)} pts (Lv.{slot.level})
                   </p>
                 </div>
                 <button

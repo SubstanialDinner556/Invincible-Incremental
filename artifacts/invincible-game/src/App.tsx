@@ -35,9 +35,9 @@ function App() {
     const interval = setInterval(() => {
       const s = slotRef.current;
       if (!s || !s.autoTrain || s.level < 10) return;
-      const cap = s.level * 5;
+      const cap = s.level * 5; // pending queue cap per stat
       const addFor = (stat: "strength" | "defense" | "speed") =>
-        s.trainedStats[stat] + s.autoTrainPending[stat] < cap
+        s.autoTrainPending[stat] < cap
           ? s.autoTrainPending[stat] + 1
           : s.autoTrainPending[stat];
       const updated: SaveSlot = {

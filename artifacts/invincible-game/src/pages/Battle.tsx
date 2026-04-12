@@ -36,7 +36,8 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const [wasChopped, setWasChopped] = useState(false);
   const [showPlayerChop, setShowPlayerChop] = useState(false);
   const [finisherUsed, setFinisherUsed] = useState(false);
-  const [dmgFloat, setDmgFloat] = useState<{ val: number; x: number; y: number; color: string } | null>(null);
+  const [dmgFloat, setDmgFloat] = useState<{ val: number; x: number; y: number; color: string; crit: boolean } | null>(null);
+  const [playerDmgFloat, setPlayerDmgFloat] = useState<{ val: number; crit: boolean } | null>(null);
 
   const addLog = (entry: BattleLogEntry) => {
     setLog((prev) => [entry, ...prev].slice(0, 12));
@@ -60,9 +61,14 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     setTimeout(() => setPlayerShake(false), 400);
   };
 
-  const showDmgFloat = (val: number, color: string) => {
-    setDmgFloat({ val, x: 30 + Math.random() * 40, y: 20 + Math.random() * 20, color });
-    setTimeout(() => setDmgFloat(null), 1000);
+  const showDmgFloat = (val: number, color: string, crit = false) => {
+    setDmgFloat({ val, x: 30 + Math.random() * 40, y: 20 + Math.random() * 20, color, crit });
+    setTimeout(() => setDmgFloat(null), 1100);
+  };
+
+  const showPlayerDmgFloat = (val: number, crit = false) => {
+    setPlayerDmgFloat({ val, crit });
+    setTimeout(() => setPlayerDmgFloat(null), 1100);
   };
 
   const handleSkill = useCallback((skillId: SkillId) => {
@@ -70,7 +76,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     const skillData = SKILLS.find((s) => s.id === skillId);
     if (!skillData) return;
 
-    const damage = calcPlayerDamage(slot, skillData, enemy);
+    const { damage, crit } = calcPlayerDamage(slot, skillData, enemy);
     const newEnemyHp = Math.max(0, enemy.hp - damage);
     let newEnemy = { ...enemy, hp: newEnemyHp };
 
@@ -78,11 +84,11 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
       newEnemy.weakened = Math.min(newEnemy.weakened + 3, newEnemy.atk - 1);
       addLog({ actor: "player", text: `${slot.name} uses Chop! ${enemy.name}'s attack drops by 3.`, type: "effect" });
     } else {
-      addLog({ actor: "player", text: `${slot.name} hits with ${skillData.name} for ${damage} damage!`, type: "attack" });
+      addLog({ actor: "player", text: `${slot.name} hits ${skillData.name} for ${damage}${crit ? " ★CRIT!" : ""}`, type: crit ? "finisher" : "attack" });
     }
 
     triggerShake();
-    showDmgFloat(damage, "#f39c12");
+    showDmgFloat(damage, crit ? "#f1c40f" : "#f39c12", crit);
     setEnemy(newEnemy);
 
     if (newEnemyHp <= 0) {
@@ -115,12 +121,16 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const CHOP_KILLERS = ["Battle-Hardened Viltrumite", "Nolan's Elite"];
 
   const doEnemyTurn = (currentEnemy: Enemy, currentPlayerHp: number) => {
-    const dmg = calcEnemyDamage(currentEnemy, slot);
+    const { damage: dmg, crit: enemyCrit } = calcEnemyDamage(currentEnemy, slot);
     const newHp = Math.max(0, currentPlayerHp - dmg);
-    addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg} damage!`, type: "attack" });
+    addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
     triggerPlayerShake();
+    showPlayerDmgFloat(dmg, enemyCrit);
     setPlayerHp(newHp);
     if (newHp <= 0) {
+      const defeatedSlot: SaveSlot = { ...slot, winStreak: 0 };
+      saveSlot(defeatedSlot);
+      onSlotUpdate(defeatedSlot);
       if (CHOP_KILLERS.includes(currentEnemy.type)) {
         setShowPlayerChop(true);
         addLog({ actor: "enemy", text: `${currentEnemy.name} delivers the final CHOP!`, type: "finisher" });
@@ -135,13 +145,17 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   };
 
   const handleVictory = (deadEnemy: Enemy) => {
-    const xp = getEnemyXpReward(deadEnemy.id, slot.level);
+    const newStreak = (slot.winStreak ?? 0) + 1;
+    const streakBonus = Math.min(newStreak, 10) * 0.05; // +5% XP per streak, max +50%
+    const baseXp = getEnemyXpReward(deadEnemy.id, slot.level);
+    const xp = Math.floor(baseXp * (1 + streakBonus));
     const gold = getEnemyGoldReward(deadEnemy.id, slot.level);
     let updated = addXp(slot, xp);
-    updated = { ...updated, gold: updated.gold + gold, kills: updated.kills + 1 };
+    updated = { ...updated, gold: updated.gold + gold, kills: updated.kills + 1, winStreak: newStreak };
     saveSlot(updated);
     onSlotUpdate(updated);
-    addLog({ actor: "player", text: `Victory! +${xp} XP, +${gold}g`, type: "info" });
+    const streakText = newStreak > 1 ? ` 🔥×${newStreak}` : "";
+    addLog({ actor: "player", text: `Victory!${streakText} +${xp} XP, +${gold}g`, type: "info" });
     setPhase("victory");
   };
 
@@ -174,6 +188,11 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
       <div className="flex-1 overflow-hidden flex flex-col max-w-lg mx-auto w-full">
         <div className="relative flex items-end justify-between px-6 py-4 gap-4" style={{ minHeight: 180 }}>
           <div className={`flex flex-col items-center gap-2 relative ${playerShake ? "battle-shake" : ""}`}>
+            {playerDmgFloat && (
+              <div className="damage-float" style={{ left: "30%", top: "10%", color: playerDmgFloat.crit ? "#e74c3c" : "#e74c3c", fontSize: playerDmgFloat.crit ? 22 : 16, fontWeight: 900 }}>
+                -{playerDmgFloat.val}{playerDmgFloat.crit ? " CRIT!" : ""}
+              </div>
+            )}
             <div style={{ position: "relative", filter: `drop-shadow(0 0 10px ${race === "Viltrumite" ? "#c0392b" : race === "Thraxan" ? "#8e44ad" : "#2980b9"}88)` }}>
               <PlayerAvatar size={100} race={race ?? undefined}
                 hairStyle={slot.appearance?.hairStyle}
@@ -205,9 +224,9 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
             {dmgFloat && (
               <div
                 className="damage-float"
-                style={{ left: `${dmgFloat.x}%`, top: `${dmgFloat.y}%`, color: dmgFloat.color }}
+                style={{ left: `${dmgFloat.x}%`, top: `${dmgFloat.y}%`, color: dmgFloat.color, fontSize: dmgFloat.crit ? 22 : 16, fontWeight: 900 }}
               >
-                -{dmgFloat.val}
+                -{dmgFloat.val}{dmgFloat.crit ? " CRIT!" : ""}
               </div>
             )}
             <div style={{ position: "relative" }}>
