@@ -287,9 +287,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     boss: {
       name: "Conquest",
       spriteType: "Conquest",
-      hp: 550,
-      atk: 42,
-      def: 22,
+      hp: 680,
+      atk: 54,
+      def: 38,
     },
     reward: { xp: 1500, sp: 5, gold: 400 },
   },

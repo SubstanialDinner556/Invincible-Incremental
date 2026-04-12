@@ -342,7 +342,10 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       const skillData = SKILLS.find((s) => s.id === skillId);
       if (!skillData) return;
 
-      const { damage, crit } = calcPlayerDamage(slot, skillData, enemy);
+      let { damage, crit } = calcPlayerDamage(slot, skillData, enemy);
+      if (chapter?.boss?.name === "Conquest" && skillId === "backbreaker") {
+        damage = Math.max(1, Math.floor(damage * 0.4));
+      }
       const newHp = Math.max(0, enemy.hp - damage);
       const newEnemy = { ...enemy, hp: newHp };
 
