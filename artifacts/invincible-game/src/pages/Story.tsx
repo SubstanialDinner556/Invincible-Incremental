@@ -61,9 +61,8 @@ function pickFatherNameFor(playerName: string): string {
 }
 
 function scaleWaveEnemy(wave: WaveConfig, slot: SaveSlot): Enemy {
-  const stats = getEffectiveStats(slot);
-  const scaledHp  = Math.floor(wave.hp  + stats.defense * 12 + stats.strength * 4);
-  const scaledAtk = Math.floor(wave.atk + stats.defense * 1.0 + stats.strength * 0.3);
+  const scaledHp  = Math.floor(wave.hp  + slot.level * 12);
+  const scaledAtk = Math.floor(wave.atk + slot.level * 1.5);
   return {
     id: wave.name.toLowerCase().replace(/\s/g, "_"),
     name: wave.name,
@@ -80,9 +79,8 @@ function scaleWaveEnemy(wave: WaveConfig, slot: SaveSlot): Enemy {
 }
 
 function scaleStoryBoss(boss: StoryBoss, slot: SaveSlot, displayName: string): Enemy {
-  const stats = getEffectiveStats(slot);
-  const scaledAtk = Math.floor(boss.atk + stats.defense * 2.5 + stats.strength * 0.6);
-  const scaledHp  = Math.floor(boss.hp  + stats.defense * 22 + stats.strength * 6);
+  const scaledAtk = Math.floor(boss.atk + slot.level * 3);
+  const scaledHp  = Math.floor(boss.hp  + slot.level * 40);
   return {
     id: boss.spriteType.toLowerCase(),
     name: displayName,
