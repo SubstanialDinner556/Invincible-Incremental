@@ -149,6 +149,18 @@ export function playEnemyHitSfx() {
   try { playPunch(); } catch (_) {}
 }
 
+export function playFatherDefianceSfx() {
+  try {
+    const ac = getCtx();
+    const t = ac.currentTime;
+    osc(ac, "sine", 220, 0.6, t, t + 0.5, 140);
+    osc(ac, "sine", 180, 0.4, t + 0.05, t + 0.55, 110);
+    osc(ac, "square", 100, 0.3, t + 0.1, t + 0.45, 60);
+    noise(ac, 0.15, t + 0.02, 0.4, 80, 600);
+    osc(ac, "sine", 260, 0.35, t + 0.25, t + 0.7, 150);
+  } catch (_) {}
+}
+
 let conquestAudio: HTMLAudioElement | null = null;
 
 export function playConquestVoiceLine() {

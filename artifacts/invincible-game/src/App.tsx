@@ -35,6 +35,27 @@ function App() {
     const interval = setInterval(() => {
       const s = slotRef.current;
       if (!s || !s.autoTrain || s.level < 10) return;
+
+      // Burnout: if currently in cooldown, skip
+      if (s.autoTrainBurnoutUntil && Date.now() < s.autoTrainBurnoutUntil) return;
+
+      // Burnout trigger: all stats hit 50+ and burnout hasn't been triggered yet
+      const allBurned =
+        s.trainedStats.strength >= 50 &&
+        s.trainedStats.defense  >= 50 &&
+        s.trainedStats.speed    >= 50;
+      if (allBurned && !s.autoTrainBurnoutTriggered) {
+        const burned: SaveSlot = {
+          ...s,
+          autoTrainBurnoutUntil: Date.now() + 60000,
+          autoTrainBurnoutTriggered: true,
+        };
+        slotRef.current = burned;
+        setSlot({ ...burned });
+        saveSlot(burned);
+        return;
+      }
+
       const updated: SaveSlot = {
         ...s,
         trainedStats: {

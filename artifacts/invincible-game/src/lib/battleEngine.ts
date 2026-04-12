@@ -119,7 +119,7 @@ export function calcPlayerDamage(slot: SaveSlot, skill: SkillData, enemy: Enemy)
 export function calcEnemyDamage(enemy: Enemy, slot: SaveSlot): { damage: number; crit: boolean } {
   const stats = getEffectiveStats(slot);
   const effectiveAtk = Math.max(1, enemy.atk - enemy.weakened);
-  const raw = Math.max(1, effectiveAtk - Math.floor(stats.defense * 0.4));
+  const raw = Math.max(1, effectiveAtk - Math.floor(stats.defense * 0.25));
   const crit = Math.random() < 0.08;
   const variance = 0.8 + Math.random() * 0.4;
   const damage = Math.max(1, Math.floor(raw * variance * (crit ? 1.5 : 1)));

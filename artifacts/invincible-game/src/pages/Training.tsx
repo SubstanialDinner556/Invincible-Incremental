@@ -33,6 +33,8 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
   const dotIdRef = useRef(0);
 
   const canAutoTrain = slot.level >= 10;
+  const isBurntOut = !!(slot.autoTrainBurnoutUntil && Date.now() < slot.autoTrainBurnoutUntil);
+  const burnoutSecsLeft = isBurntOut ? Math.ceil(((slot.autoTrainBurnoutUntil ?? 0) - Date.now()) / 1000) : 0;
 
   const spawnDot = useCallback(() => {
     if (!arenaRef.current || !selectedStat) return;
@@ -176,18 +178,29 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                 <div>
                   <p className="font-bold text-sm text-foreground">Auto-Training</p>
                   <p className="text-xs text-muted-foreground">
-                    {slot.autoTrain
+                    {isBurntOut
+                      ? `Burned out — resuming in ${burnoutSecsLeft}s`
+                      : slot.autoTrain
                       ? "+1 to all stats every 2s — applied automatically"
                       : "Passively trains +1/stat every 2s while playing (Lv.10+)"}
                   </p>
+                  {isBurntOut && (
+                    <p className="text-xs text-orange-400 font-semibold mt-0.5">
+                      Your body needs a moment to recover.
+                    </p>
+                  )}
                 </div>
                 <button
                   onClick={toggleAutoTrain}
-                  className={`px-3 py-1.5 rounded text-xs font-bold border transition-all ${slot.autoTrain
-                    ? "bg-accent text-background border-accent"
-                    : "border-border text-muted-foreground"}`}
+                  className={`px-3 py-1.5 rounded text-xs font-bold border transition-all ${
+                    isBurntOut
+                      ? "border-orange-600 text-orange-500 opacity-70 cursor-not-allowed"
+                      : slot.autoTrain
+                      ? "bg-accent text-background border-accent"
+                      : "border-border text-muted-foreground"}`}
+                  disabled={isBurntOut}
                 >
-                  {slot.autoTrain ? "ON" : "OFF"}
+                  {isBurntOut ? "BURNT OUT" : slot.autoTrain ? "ON" : "OFF"}
                 </button>
               </div>
             </div>

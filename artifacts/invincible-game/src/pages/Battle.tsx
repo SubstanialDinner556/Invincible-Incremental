@@ -39,6 +39,8 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const [wasChopped, setWasChopped] = useState(false);
   const [showPlayerChop, setShowPlayerChop] = useState(false);
   const [finisherUsed, setFinisherUsed] = useState(false);
+  const [chopRollMade, setChopRollMade] = useState(false);
+  const [chopAvailable, setChopAvailable] = useState(false);
   const [dmgFloat, setDmgFloat] = useState<{ val: number; x: number; y: number; color: string; crit: boolean } | null>(null);
   const [playerDmgFloat, setPlayerDmgFloat] = useState<{ val: number; crit: boolean } | null>(null);
 
@@ -98,17 +100,21 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     const chopBlocked = ["Skrawler", "Critter"].includes(enemy.type);
     if (newEnemyHp <= 0) {
       handleVictory(newEnemy);
-    } else if (isFinishable(newEnemy) && !finisherUsed && !chopBlocked) {
-      setPhase("player_turn");
-      addLog({ actor: "player", text: `${enemy.name} is on its last legs — go for the CHOP!`, type: "info" });
     } else {
+      if (!chopRollMade && !chopBlocked && newEnemyHp <= Math.floor(newEnemy.maxHp * 0.20)) {
+        setChopRollMade(true);
+        if (Math.random() < 0.12) {
+          setChopAvailable(true);
+          addLog({ actor: "player", text: `${enemy.name} is staggered — CHOP opening!`, type: "info" });
+        }
+      }
       setPhase("enemy_turn");
       setTimeout(() => doEnemyTurn(newEnemy, playerHp), 800);
     }
-  }, [phase, enemy, slot, playerHp, finisherUsed]);
+  }, [phase, enemy, slot, playerHp, finisherUsed, chopRollMade]);
 
   const handleFinisher = useCallback(() => {
-    if (phase !== "player_turn" || !isFinishable(enemy)) return;
+    if (phase !== "player_turn" || !chopAvailable) return;
     setFinisherUsed(true);
     playChopFinisherSfx();
     setShowChop(true);
@@ -122,7 +128,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
       showDmgFloat(finalDmg, "#e74c3c");
       setTimeout(() => handleVictory({ ...enemy, hp: 0 }), 500);
     }, 800);
-  }, [phase, enemy, slot]);
+  }, [phase, enemy, slot, chopAvailable]);
 
   const CHOP_KILLERS = ["Battle-Hardened Viltrumite", "Nolan's Elite"];
 
@@ -183,6 +189,8 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     setPlayerHp(maxPlayerHp);
     setLog([]);
     setFinisherUsed(false);
+    setChopRollMade(false);
+    setChopAvailable(false);
     setShowChop(false);
     setWasChopped(false);
     setPhase("intro");
@@ -191,7 +199,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   };
 
   const availableSkills = getAvailableSkills(slot);
-  const canFinish = isFinishable(enemy) && !finisherUsed && phase === "player_turn" && enemy.hp > 0 && !["Skrawler", "Critter"].includes(enemy.type);
+  const canFinish = chopAvailable && !finisherUsed && phase === "player_turn" && enemy.hp > 0 && !["Skrawler", "Critter"].includes(enemy.type);
   const stats = getEffectiveStats(slot);
   const race = slot.race;
 

@@ -10,7 +10,7 @@ import {
   getEffectiveStats,
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
-import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine } from "@/lib/sfx";
+import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine, playFatherDefianceSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId, StoryBoss, WaveConfig, StoryAlly } from "@/types/game";
@@ -62,7 +62,8 @@ function pickFatherNameFor(playerName: string): string {
 
 function scaleWaveEnemy(wave: WaveConfig, slot: SaveSlot): Enemy {
   const stats = getEffectiveStats(slot);
-  const scaledHp = Math.floor(wave.hp + stats.defense * 5);
+  const scaledHp  = Math.floor(wave.hp  + stats.defense * 12 + stats.strength * 4);
+  const scaledAtk = Math.floor(wave.atk + stats.defense * 1.0 + stats.strength * 0.3);
   return {
     id: wave.name.toLowerCase().replace(/\s/g, "_"),
     name: wave.name,
@@ -72,7 +73,7 @@ function scaleWaveEnemy(wave: WaveConfig, slot: SaveSlot): Enemy {
     hairTone: wave.hairTone,
     maxHp: scaledHp,
     hp: scaledHp,
-    atk: wave.atk,
+    atk: scaledAtk,
     def: wave.def,
     weakened: 0,
   };
@@ -80,8 +81,8 @@ function scaleWaveEnemy(wave: WaveConfig, slot: SaveSlot): Enemy {
 
 function scaleStoryBoss(boss: StoryBoss, slot: SaveSlot, displayName: string): Enemy {
   const stats = getEffectiveStats(slot);
-  const scaledAtk = Math.floor(boss.atk + stats.defense * 1.3);
-  const scaledHp  = Math.floor(boss.hp  + stats.defense * 14);
+  const scaledAtk = Math.floor(boss.atk + stats.defense * 2.5 + stats.strength * 0.6);
+  const scaledHp  = Math.floor(boss.hp  + stats.defense * 22 + stats.strength * 6);
   return {
     id: boss.spriteType.toLowerCase(),
     name: displayName,
@@ -344,6 +345,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     if (phase === "dialogue" && chapter?.id === "ch3" && lineIndex === 0) {
       playConquestVoiceLine();
     }
+    if (phase === "dialogue" && chapter?.id === "ch2" && lineIndex === 0) {
+      playFatherDefianceSfx();
+    }
   }, [phase, chapter?.id, lineIndex]);
 
   const advancePreBattle = () => {
@@ -501,7 +505,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
         // Roll for rare chop finisher when enemy first enters low HP
         if (!chopRollMade && newHp <= newEnemy.maxHp * 0.22) {
           setChopRollMade(true);
-          if (Math.random() < 0.35) {
+          if (Math.random() < 0.12) {
             setChopAvailable(true);
             addLog({ actor: "player", text: `${enemy.name} is staggering — CHOP opening!`, type: "info" });
           }

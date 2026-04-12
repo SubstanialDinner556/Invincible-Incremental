@@ -115,6 +115,8 @@ export interface SaveSlot {
   hasBeard?: boolean;
   isEmperor?: boolean;
   rebirths?: number;
+  autoTrainBurnoutUntil?: number;
+  autoTrainBurnoutTriggered?: boolean;
   createdAt: string;
   lastSaved: string;
 }

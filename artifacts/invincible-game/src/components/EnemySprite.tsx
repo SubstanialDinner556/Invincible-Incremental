@@ -1190,9 +1190,18 @@ export function PlayerAvatar({
   );
 
   // ── Equipment overlay helpers ──────────────────────────────────────────────
-  // Rognarr hide: hide-covered shoulder pauldron + trim (for shoulders slot)
+  // Rognarr hide: hide-covered shoulder pauldron + tiny rognarr head trophy
   const RognarrShoulder = () => (
     <>
+      {/* Tiny rognarr trophy heads on each shoulder */}
+      <rect x={ebx - 4} y="12" width="4" height="3" fill="#e67e22"/>
+      <rect x={ebx - 4} y="12" width="4" height="1" fill="#a84300"/>
+      <rect x={ebx - 3} y="14" width="1" height="1" fill="#f1c40f"/>
+      <rect x={ebx - 1} y="14" width="1" height="1" fill="#f1c40f"/>
+      <rect x={ebx + ebw - 1} y="12" width="4" height="3" fill="#e67e22"/>
+      <rect x={ebx + ebw - 1} y="12" width="4" height="1" fill="#a84300"/>
+      <rect x={ebx + ebw}     y="14" width="1" height="1" fill="#f1c40f"/>
+      <rect x={ebx + ebw + 2} y="14" width="1" height="1" fill="#f1c40f"/>
       {/* Left shoulder rognarr hide plate */}
       <rect x={ebx - 4} y="16" width="5"  height="6"  fill="#e67e22"/>
       <rect x={ebx - 4} y="16" width="5"  height="1"  fill="#c05c11"/>
@@ -1240,11 +1249,21 @@ export function PlayerAvatar({
     const LGD = "#707070";
     const legsY = isEmperor ? 30 : 29;
     const bodyH = isEmperor ? 6 : 5;
-    const BODY_CLR = heroSuit ? "#111827" : W;
-    const BODY_LINE = heroSuit ? "#374151" : WL;
+    const BODY_CLR = heroSuit ? "#1e3a8a" : W;
+    const BODY_LINE = heroSuit ? "#1e40af" : WL;
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
         {!chopped && Head}
+        {!chopped && heroSuit && (
+          <>
+            <rect x="9"  y="9"  width="14" height="5" fill="#facc15"/>
+            <rect x="10" y="10" width="4"  height="3" fill="#b45309"/>
+            <rect x="10" y="10" width="4"  height="1" fill="#d97706"/>
+            <rect x="18" y="10" width="4"  height="3" fill="#b45309"/>
+            <rect x="18" y="10" width="4"  height="1" fill="#d97706"/>
+            <rect x="14" y="11" width="4"  height="1" fill="#facc15"/>
+          </>
+        )}
         {/* Bodysuit */}
         <rect x={ebx} y="17" width={ebw} height={bodyH} fill={BODY_CLR}/>
         <rect x={ebx} y="17" width={ebw} height="1" fill={BODY_LINE}/>
@@ -1323,23 +1342,38 @@ export function PlayerAvatar({
   }
 
   // ── HALF-VILTRUMITE ─────────────────────────────────────────────────────────
-  const SHIRT    = heroSuit ? "#111827" : "#2563eb";
+  const SHIRT    = heroSuit ? "#1e3a8a" : "#2563eb";
   const JEANS    = "#1e3a5f";
   const JEANS_DK = "#172a4a";
   return (
     <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated" }}>
       {!chopped && Head}
+      {!chopped && heroSuit && (
+        <>
+          <rect x="9"  y="9"  width="14" height="5" fill="#facc15"/>
+          <rect x="10" y="10" width="4"  height="3" fill="#b45309"/>
+          <rect x="10" y="10" width="4"  height="1" fill="#d97706"/>
+          <rect x="18" y="10" width="4"  height="3" fill="#b45309"/>
+          <rect x="18" y="10" width="4"  height="1" fill="#d97706"/>
+          <rect x="14" y="11" width="4"  height="1" fill="#facc15"/>
+        </>
+      )}
       {heroSuit ? (
         /* Hero suit overlay */
         <>
           <rect x={bx} y="17" width={bw} height="7" fill={SHIRT}/>
+          {/* Yellow collar trim */}
+          <rect x={bx} y="17" width={bw} height="1" fill="#facc15"/>
           {/* Yellow "I" logo */}
-          <rect x="14" y="17" width="4" height="1" fill="#facc15"/>
-          <rect x="15" y="18" width="2" height="4" fill="#facc15"/>
+          <rect x="14" y="18" width="4" height="1" fill="#facc15"/>
+          <rect x="15" y="19" width="2" height="3" fill="#facc15"/>
           <rect x="14" y="22" width="4" height="1" fill="#facc15"/>
           {/* Arms */}
           <rect x={bx - 2} y="17" width="2" height="7" fill={SHIRT}/>
           <rect x={bx + bw} y="17" width="2" height="7" fill={SHIRT}/>
+          {/* Yellow arm bands */}
+          <rect x={bx - 2} y="20" width="2" height="1" fill="#facc15"/>
+          <rect x={bx + bw} y="20" width="2" height="1" fill="#facc15"/>
           <rect x={bx - 2} y="23" width="2" height="2" fill={skin}/>
           <rect x={bx + bw} y="23" width="2" height="2" fill={skin}/>
         </>
