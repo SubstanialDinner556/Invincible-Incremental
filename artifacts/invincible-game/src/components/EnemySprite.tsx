@@ -364,52 +364,65 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
 
   // ── CONQUEST (scale 32→48) ────────────────────────────────────────────────
   if (type === "Conquest") {
-    const cSkin  = skinTone ?? "#d0b89a";
-    const HAIR_C = hairTone ?? "#9e9ea8";
-    const W      = "#f0f0f0";
-    const WD     = "#c8c8d4";
-    const BELT   = "#4a4a5a";
-    const CLOTH  = "#c8c8d4";
+    const cSkin   = skinTone ?? "#d0b89a";
+    const HAIR_C  = hairTone ?? "#9e9ea8";
+    const W       = "#f0f0f0";
+    const WD      = "#c8c8d4";
+    const BELT    = "#4a4a5a";
+    const CLOTH   = "#c8c8d4";
     const CLOTH_D = "#a0a0b0";
-    const BOOT   = "#8a8a98";
-    const LOGO   = "#7a7a88";
-    const LOGO_D = "#3a3a48";
-    const GOLD   = "#c8a442";
-    const GOLD_D = "#8b6914";
-    const GOLD_L = "#e8c870";
-    const BLUE   = "#2980b9";
-    const BLUE_L = "#74b9ff";
+    const BOOT    = "#8a8a98";
+    const LOGO    = "#7a7a88";
+    const LOGO_D  = "#3a3a48";
+    const GOLD    = "#c8a442";
+    const GOLD_D  = "#8b6914";
+    const GOLD_L  = "#e8c870";
+    const BLUE    = "#2980b9";
+    const BLUE_L  = "#74b9ff";
+    const SCAR    = "#d8c8c8";
+    const SCAR_D  = "#c4b0b0";
+    const GAUNT   = "#b8a070";
+    const GAUNT_D = "#8b7040";
+    const GAUNT_L = "#d4c090";
     return (
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         <g transform="scale(1.5)">
           {!chopped && <>
+            {/* Hair sides */}
             <rect x="12" y="2"  width="8"  height="1" fill={HAIR_C}/>
             <rect x="8"  y="3"  width="3"  height="8" fill={HAIR_C}/>
             <rect x="21" y="3"  width="3"  height="8" fill={HAIR_C}/>
+            {/* Face */}
             <rect x="10" y="2"  width="12" height="10" fill={cSkin}/>
             <rect x="9"  y="5"  width="1"  height="6"  fill={cSkin}/>
             <rect x="22" y="5"  width="1"  height="6"  fill={cSkin}/>
-            <rect x="12" y="3"  width="1"  height="1"  fill="#8b0000" opacity="0.8"/>
-            <rect x="11" y="4"  width="1"  height="1"  fill="#8b0000" opacity="0.8"/>
-            <rect x="11" y="5"  width="1"  height="1"  fill="#8b0000" opacity="0.8"/>
-            <rect x="11" y="6"  width="1"  height="1"  fill="#8b0000" opacity="0.8"/>
+            {/* Full-head scar — pale, runs across entire scalp */}
+            <rect x="9"  y="3"  width="14" height="1"  fill={SCAR}/>
+            <rect x="10" y="4"  width="12" height="1"  fill={SCAR_D} opacity="0.7"/>
+            <rect x="11" y="5"  width="4"  height="1"  fill={SCAR_D} opacity="0.5"/>
+            <rect x="10" y="6"  width="2"  height="1"  fill={SCAR_D} opacity="0.4"/>
+            {/* Brows */}
             <rect x="11" y="7" width="2" height="1" fill={HAIR_C}/>
             <rect x="20" y="7" width="2" height="1" fill={HAIR_C}/>
             <rect x="10" y="7" width="2" height="1" fill="#1a1a2e"/>
             <rect x="20" y="7" width="2" height="1" fill="#1a1a2e"/>
-            <rect x="10" y="8" width="3" height="2" fill="#f8f8f8"/>
+            {/* Left eye (viewer's left = character's right) — completely blank/milky white */}
+            <rect x="10" y="8" width="3" height="2" fill="#f4f0f0"/>
+            {/* Right eye (viewer's right = character's left) — blue pupil */}
             <rect x="19" y="8" width="3" height="2" fill="#f8f8f8"/>
-            <rect x="11" y="8" width="1" height="1" fill={BLUE}/>
             <rect x="20" y="8" width="1" height="1" fill={BLUE}/>
-            <rect x="11" y="9" width="1" height="1" fill={BLUE_L}/>
             <rect x="20" y="9" width="1" height="1" fill={BLUE_L}/>
+            {/* Nose & mouth */}
             <rect x="15" y="10" width="2" height="1" fill="#c09070"/>
             <rect x="13" y="11" width="6" height="1" fill="#5a2a00"/>
+            {/* Neck */}
             <rect x="14" y="12" width="4" height="3" fill={cSkin}/>
           </>}
+          {/* Body — white Viltrumite suit */}
           <rect x="9"  y="15" width="14" height="9"  fill={W}/>
           <rect x="9"  y="15" width="14" height="1"  fill={WD}/>
           <rect x="15" y="15" width="2"  height="9"  fill={WD}/>
+          {/* Conquest emblem */}
           <rect x="14" y="16" width="4"  height="1"  fill={LOGO}/>
           <rect x="13" y="17" width="6"  height="1"  fill={LOGO}/>
           <rect x="12" y="18" width="8"  height="1"  fill={LOGO}/>
@@ -420,25 +433,43 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           <rect x="15" y="16" width="2"  height="7"  fill={W}/>
           <rect x="12" y="18" width="1"  height="2"  fill={W}/>
           <rect x="18" y="20" width="2"  height="3"  fill={W}/>
+          {/* Left arm (viewer's left = character's right) — normal suit arm + skin hand */}
           <rect x="5"  y="13" width="5"  height="7"  fill={W}/>
-          <rect x="22" y="13" width="5"  height="7"  fill={W}/>
           <rect x="5"  y="13" width="5"  height="1"  fill={GOLD}/>
-          <rect x="22" y="13" width="5"  height="1"  fill={GOLD}/>
           <rect x="5"  y="14" width="1"  height="6"  fill={GOLD_L}/>
-          <rect x="26" y="14" width="1"  height="6"  fill={GOLD_L}/>
           <rect x="8"  y="20" width="2"  height="5"  fill={cSkin}/>
-          <rect x="22" y="20" width="2"  height="5"  fill={cSkin}/>
           <rect x="5"  y="22" width="3"  height="4"  fill={GOLD_D}/>
-          <rect x="24" y="22" width="3"  height="4"  fill={GOLD_D}/>
           <rect x="5"  y="22" width="3"  height="1"  fill={GOLD}/>
-          <rect x="24" y="22" width="3"  height="1"  fill={GOLD}/>
+          {/* Right arm (viewer's right = character's left) — BRONZE GAUNTLET */}
+          <rect x="22" y="13" width="5"  height="7"  fill={W}/>
+          <rect x="22" y="13" width="5"  height="1"  fill={GOLD}/>
+          <rect x="26" y="14" width="1"  height="6"  fill={GOLD_L}/>
+          {/* Gauntlet cuff */}
+          <rect x="22" y="20" width="5"  height="2"  fill={GAUNT}/>
+          <rect x="22" y="20" width="5"  height="1"  fill={GAUNT_L}/>
+          {/* Blue gem on cuff */}
+          <rect x="23" y="21" width="2"  height="2"  fill={BLUE}/>
+          <rect x="23" y="21" width="1"  height="1"  fill={BLUE_L}/>
+          {/* Gauntlet body */}
+          <rect x="22" y="22" width="5"  height="3"  fill={GAUNT_D}/>
+          <rect x="22" y="22" width="5"  height="1"  fill={GAUNT}/>
+          {/* Mechanical fingers */}
+          <rect x="22" y="25" width="1"  height="2"  fill={GAUNT}/>
+          <rect x="23" y="25" width="1"  height="2"  fill={GAUNT_D}/>
+          <rect x="24" y="25" width="1"  height="2"  fill={GAUNT}/>
+          <rect x="25" y="25" width="1"  height="2"  fill={GAUNT_D}/>
+          <rect x="26" y="24" width="1"  height="2"  fill={GAUNT}/>
+          {/* Belt */}
           <rect x="10" y="24" width="12" height="2"  fill={BELT}/>
           <rect x="14" y="24" width="4"  height="2"  fill={GOLD}/>
+          {/* Cloth skirt */}
           <rect x="12" y="26" width="8"  height="5"  fill={CLOTH}/>
           <rect x="12" y="26" width="8"  height="1"  fill={CLOTH_D}/>
           <rect x="15" y="26" width="2"  height="5"  fill={CLOTH_D}/>
+          {/* Legs */}
           <rect x="10" y="26" width="2"  height="4"  fill={W}/>
           <rect x="20" y="26" width="2"  height="4"  fill={W}/>
+          {/* Boots */}
           <rect x="10" y="29" width="4"  height="3"  fill={BOOT}/>
           <rect x="18" y="29" width="4"  height="3"  fill={BOOT}/>
           <rect x="10" y="29" width="4"  height="1"  fill={GOLD}/>

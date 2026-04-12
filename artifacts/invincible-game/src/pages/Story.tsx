@@ -255,10 +255,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [allyDown, setAllyDown] = useState(false);
   const [battlePhase, setBattlePhase] = useState<"player_turn" | "enemy_turn" | "father_turn" | "allies_turn" | "finisher">("player_turn");
 
-  // Grunt (pre-boss filler) state
-  const [isGruntFight, setIsGruntFight] = useState(false);
-  const [gruntIndex, setGruntIndex] = useState(0);
-  const gruntIndexRef = useRef(0);
+  // Standalone grunt mission state (null = not in a grunt mission)
+  const [standaloneGruntIdx, setStandaloneGruntIdx] = useState<number | null>(null);
+  const [gruntVictory, setGruntVictory] = useState<{ name: string; xp: number; gold: number } | null>(null);
 
   // Wave state
   const [waveIndex, setWaveIndex] = useState(0);
@@ -321,24 +320,34 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setLineIndex(0);
     setWaveIndex(0);
     waveIndexRef.current = 0;
-    setGruntIndex(0);
-    gruntIndexRef.current = 0;
-    setIsGruntFight(false);
+    setStandaloneGruntIdx(null);
     setMultiAllyHps([]);
     setMultiAllyMaxHps([]);
     setMultiAllyDowns([]);
     setPhase("dialogue");
   };
 
-  const startGruntFight = (index: number, restoreHp: boolean) => {
-    if (!chapter?.grunts) return;
-    const gruntData = chapter.grunts[index];
-    const e = scaleWaveEnemy(gruntData, slot);
-    gruntIndexRef.current = index;
-    setGruntIndex(index);
-    setIsGruntFight(true);
+  const startGruntMission = (chId: string, gruntIndex: number) => {
+    const ch = STORY_CHAPTERS.find((c) => c.id === chId);
+    if (!ch?.grunts) return;
+    const gruntData = ch.grunts[gruntIndex];
+    const e: Enemy = {
+      id: gruntData.name.toLowerCase().replace(/\s/g, "_"),
+      name: gruntData.name,
+      type: gruntData.spriteType as Enemy["type"],
+      spriteColor: "#c0392b",
+      skinTone: gruntData.skinTone,
+      hairTone: gruntData.hairTone,
+      maxHp: Math.floor(gruntData.hp + slot.level * 10),
+      hp: Math.floor(gruntData.hp + slot.level * 10),
+      atk: Math.floor(gruntData.atk + slot.level * 2),
+      def: gruntData.def,
+      weakened: 0,
+    };
+    setActiveChapterId(chId);
+    setStandaloneGruntIdx(gruntIndex);
     setEnemy(e);
-    if (restoreHp) setPlayerHp(getPlayerHp(slot));
+    setPlayerHp(getPlayerHp(slot));
     setLog([]);
     setFinisherUsed(false);
     setShowChop(false);
@@ -348,7 +357,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setBattlePhase("player_turn");
     setPhase("battle");
     setTimeout(() => {
-      addLog({ actor: "player", text: `${e.name} blocks your path!`, type: "info" });
+      addLog({ actor: "player", text: `${e.name} steps forward to block your path!`, type: "info" });
     }, 300);
   };
 
@@ -358,9 +367,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     if (lineIndex < lines.length - 1) {
       setLineIndex((i) => i + 1);
     } else {
-      if (chapter.grunts && chapter.grunts.length > 0) {
-        startGruntFight(0, true);
-      } else if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
+      if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
         setLineIndex(0);
         setPhase("preBattle");
       } else if (chapter.boss || (chapter.waves && chapter.waves.length > 0)) {
@@ -450,32 +457,24 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     (deadEnemy: Enemy) => {
       if (!chapter) return;
 
-      // ── Grunt fight advancement ───────────────────────────────────────────────
-      if (isGruntFight) {
-        const currentGruntIdx = gruntIndexRef.current;
-        const nextGrunt = currentGruntIdx + 1;
-        addLog({ actor: "player", text: `${deadEnemy.name} defeated!`, type: "finisher" });
-
-        if (chapter.grunts && nextGrunt < chapter.grunts.length) {
-          gruntIndexRef.current = nextGrunt;
-          setGruntIndex(nextGrunt);
-          setFinisherUsed(false);
-          setShowChop(false);
-          setWasChopped(false);
-          setChopRollMade(false);
-          setChopAvailable(false);
-          setTimeout(() => startGruntFight(nextGrunt, false), 1000);
-        } else {
-          setIsGruntFight(false);
-          setTimeout(() => {
-            if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
-              setLineIndex(0);
-              setPhase("preBattle");
-            } else {
-              beginBattle();
-            }
-          }, 900);
-        }
+      // ── Standalone grunt mission completion ──────────────────────────────────
+      if (standaloneGruntIdx !== null) {
+        const ch = STORY_CHAPTERS.find((c) => c.id === activeChapterId);
+        const gruntData = ch?.grunts?.[standaloneGruntIdx];
+        const xpGain = gruntData?.gruntReward?.xp ?? 80;
+        const goldGain = gruntData?.gruntReward?.gold ?? 12;
+        const gruntKey = `${activeChapterId}_grunt_${standaloneGruntIdx}`;
+        const newCompleted = storyCompleted.includes(gruntKey)
+          ? storyCompleted
+          : [...storyCompleted, gruntKey];
+        let updated = { ...slot, gold: (slot.gold ?? 0) + goldGain, storyCompleted: newCompleted };
+        updated = addXp(updated, xpGain);
+        saveSlot(updated);
+        onSlotUpdate(updated);
+        addLog({ actor: "player", text: `${deadEnemy.name} defeated! +${xpGain} XP · +${goldGain}g`, type: "finisher" });
+        setGruntVictory({ name: deadEnemy.name, xp: xpGain, gold: goldGain });
+        setStandaloneGruntIdx(null);
+        setTimeout(() => setPhase("victory"), 600);
         return;
       }
 
@@ -527,7 +526,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       addLog({ actor: "player", text: `${deadEnemy.name} defeated! Chapter complete!`, type: "info" });
       setTimeout(() => setPhase("victory"), 600);
     },
-    [chapter, slot, storyCompleted, onSlotUpdate, waveIndex, isGruntFight, gruntIndex]
+    [chapter, slot, storyCompleted, onSlotUpdate, waveIndex, standaloneGruntIdx, activeChapterId]
   );
 
   const handleSkill = useCallback(
@@ -774,10 +773,11 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setMultiAllyDowns([]);
     setChopRollMade(false);
     setChopAvailable(false);
+    setGruntVictory(null);
   };
 
   // ── BATTLE SCREEN ─────────────────────────────────────────────────────────
-  if (phase === "battle" && enemy && chapter && (chapter.boss || (chapter.waves && chapter.waves.length > 0))) {
+  if (phase === "battle" && enemy && chapter && (chapter.boss || (chapter.waves && chapter.waves.length > 0) || standaloneGruntIdx !== null)) {
     const availableSkills = getAvailableSkills(slot);
     const canFinish = chopAvailable && !finisherUsed && battlePhase === "player_turn" && enemy.hp > 0 && isFinishable(enemy);
     const boss = chapter.boss;
@@ -1028,6 +1028,34 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   }
 
   // ── VICTORY SCREEN ────────────────────────────────────────────────────────
+  // ── GRUNT MISSION VICTORY ─────────────────────────────────────────────────
+  if (phase === "victory" && gruntVictory) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
+        <div className="max-w-md w-full space-y-4" style={{ background: "linear-gradient(180deg, hsl(220 20% 5%) 0%, hsl(220 25% 8%) 100%)" }}>
+          <div className="card-base text-center space-y-4" style={{ borderColor: "#c0392b66" }}>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">Mission Complete</p>
+            <p className="text-2xl font-black text-destructive">{gruntVictory.name}</p>
+            <p className="text-sm text-muted-foreground">Defeated</p>
+            <div className="flex justify-center gap-6 text-sm">
+              <div className="text-center">
+                <p className="font-black text-foreground text-lg">+{gruntVictory.xp}</p>
+                <p className="text-xs text-muted-foreground">XP</p>
+              </div>
+              <div className="text-center">
+                <p className="font-black text-accent text-lg">+{gruntVictory.gold}g</p>
+                <p className="text-xs text-muted-foreground">Gold</p>
+              </div>
+            </div>
+            <button onClick={resetToList} className="btn-primary w-full py-3 font-black">
+              Continue →
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (phase === "victory" && chapter) {
     const isEmperorVictory = chapter.id === "ch5";
 
@@ -1286,45 +1314,103 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
           </p>
         </div>
 
-        {STORY_CHAPTERS.map((ch) => {
-          const locked = slot.level < ch.levelReq;
+        {STORY_CHAPTERS.map((ch, chIdx) => {
+          const prevCh = chIdx > 0 ? STORY_CHAPTERS[chIdx - 1] : null;
+          const prevDone = !prevCh || storyCompleted.includes(prevCh.id);
+          const prevGruntsDone = !prevCh?.grunts || prevCh.grunts.every((_, gi) =>
+            storyCompleted.includes(`${prevCh.id}_grunt_${gi}`)
+          );
+          const levelOk = slot.level >= ch.levelReq;
+          const locked = !levelOk || !prevDone || !prevGruntsDone;
           const done = storyCompleted.includes(ch.id);
           const hasBoss = !!ch.boss;
           return (
-            <div
-              key={ch.id}
-              className={`card-base ${locked ? "opacity-50" : ""}`}
-              style={{ borderColor: done ? "#f39c12aa" : undefined }}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-black text-foreground">{ch.title}</h3>
-                {done && <span className="badge-legendary">Completed</span>}
-                {locked && (
-                  <span className="text-xs text-muted-foreground">Lv.{ch.levelReq} required</span>
+            <div key={ch.id} className="space-y-2">
+              {/* ── Chapter card ── */}
+              <div
+                className={`card-base ${locked ? "opacity-40" : ""}`}
+                style={{ borderColor: done ? "#f39c12aa" : undefined }}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="font-black text-foreground">{ch.title}</h3>
+                  <div className="flex items-center gap-2">
+                    {done && <span className="badge-legendary">Completed</span>}
+                    {locked && !levelOk && (
+                      <span className="text-xs text-muted-foreground">Lv.{ch.levelReq} req</span>
+                    )}
+                    {locked && levelOk && (
+                      <span className="text-xs text-muted-foreground">Complete prior missions</span>
+                    )}
+                  </div>
+                </div>
+                {hasBoss && !ch.waves && (
+                  <p className="text-xs text-destructive font-semibold mb-1">⚔ Boss: {ch.boss!.isFather ? fatherName : ch.boss!.name}</p>
+                )}
+                {ch.waves && ch.waves.length > 0 && (
+                  <p className="text-xs font-semibold mb-1" style={{ color: "#e74c3c" }}>
+                    ⚔ Survival: {ch.waves.length} Waves
+                  </p>
+                )}
+                <p className="text-xs text-muted-foreground mb-3">
+                  {Object.entries(ch.reward ?? {}).map(([k, v]) => `+${v} ${k}`).join("  ·  ")}
+                </p>
+                {!locked && (
+                  <button
+                    onClick={() => startChapter(ch.id)}
+                    className={done ? "btn-secondary w-full" : "btn-primary w-full"}
+                  >
+                    {done ? "Replay" : "Begin Chapter"}
+                  </button>
                 )}
               </div>
-              {hasBoss && !ch.waves && (
-                <p className="text-xs text-destructive font-semibold mb-1">⚔ Boss Fight: {ch.boss!.isFather ? fatherName : ch.boss!.name}</p>
-              )}
-              {ch.waves && ch.waves.length > 0 && (
-                <p className="text-xs font-semibold mb-1" style={{ color: "#e74c3c" }}>
-                  ⚔ Survival: {ch.waves.length} Waves — {ch.allies?.length ?? 0} Allies
-                </p>
-              )}
-              <p className="text-xs text-muted-foreground mb-3">
-                {ch.lines.length} dialogue lines
-                {ch.boss?.allyName && ` · ${fatherName} assists`}
-                {" · "}
-                {Object.entries(ch.reward ?? {}).map(([k, v]) => `+${v} ${k}`).join(", ")}
-              </p>
-              {!locked && (
-                <button
-                  onClick={() => startChapter(ch.id)}
-                  className={done ? "btn-secondary w-full" : "btn-primary w-full"}
-                >
-                  {done ? "Replay" : "Begin Chapter"}
-                </button>
-              )}
+
+              {/* ── Grunt sub-missions (shown after chapter is done) ── */}
+              {done && ch.grunts && ch.grunts.map((grunt, gi) => {
+                const gruntKey = `${ch.id}_grunt_${gi}`;
+                const gruntDone = storyCompleted.includes(gruntKey);
+                return (
+                  <div
+                    key={gruntKey}
+                    className="card-base ml-4"
+                    style={{
+                      borderColor: gruntDone ? "#27ae6088" : "#c0392b44",
+                      background: "hsl(220 15% 9%)",
+                    }}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div style={{ flexShrink: 0 }}>
+                        <EnemySprite
+                          type={grunt.spriteType as Enemy["type"]}
+                          size={52}
+                          skinTone={grunt.skinTone}
+                          hairTone={grunt.hairTone}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                          <p className="text-sm font-black text-foreground">{grunt.name}</p>
+                          {gruntDone && (
+                            <span className="text-xs font-bold" style={{ color: "#27ae60" }}>✓ Done</span>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          HP {grunt.hp + slot.level * 10} · ATK {grunt.atk + slot.level * 2}
+                        </p>
+                        <p className="text-xs" style={{ color: "#f39c12" }}>
+                          +{grunt.gruntReward?.xp ?? 80} XP · +{grunt.gruntReward?.gold ?? 12}g
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => startGruntMission(ch.id, gi)}
+                        className={gruntDone ? "btn-secondary text-xs px-3 py-2" : "btn-primary text-xs px-3 py-2"}
+                        style={{ flexShrink: 0 }}
+                      >
+                        {gruntDone ? "Replay" : "Fight"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           );
         })}

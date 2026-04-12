@@ -194,6 +194,7 @@ export interface WaveConfig {
   def: number;
   skinTone?: string;
   hairTone?: string;
+  gruntReward?: { xp: number; gold: number };
 }
 
 export interface StoryChapter {
