@@ -1,6 +1,6 @@
 export type Race = "Viltrumite" | "Thraxan" | "Half-Viltrumite";
 export type TraitId = "Agile" | "Valor" | "Durable" | "Unbreakable" | "Invincible";
-export type StyleId = "Basic" | "Berserker" | "Balanced";
+export type StyleId = "Basic" | "Berserker" | "Balanced" | "WayOfHero";
 export type SkillId =
   | "basic_strike"
   | "chop"
@@ -106,8 +106,6 @@ export interface SaveSlot {
   inventory: string[];
   equippedItems: Partial<Record<EquipSlot, string>>;
   fatherName?: string;
-  hasBeard?: boolean;
-  isEmperor?: boolean;
   rebirths?: number;
   autoTrainBurnoutUntil?: number;
   autoTrainBurnoutTriggered?: boolean;

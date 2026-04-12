@@ -599,64 +599,95 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
 
   // ── THRAGG (scale 32→48) ──────────────────────────────────────────────────
   if (type === "Thragg") {
-    const TH_SKIN = skinTone ?? "#a07050";
+    const TH_SKIN = skinTone ?? "#d4c4a0";
     const TH_HAIR = hairTone ?? "#1a1a1a";
-    const RED_TOP = "#c03020";
-    const RED_D   = "#8a1a10";
-    const GREY_P  = "#707078";
-    const GREY_D  = "#505058";
-    const BELT_G  = "#d4af37";
+    const RED     = "#c0392b";
+    const RED_D   = "#922b21";
+    const GREY    = "#505058";
+    const GREY_D  = "#3a3a42";
+    const GREY_L  = "#606068";
+    const BOOT    = "#404048";
     return (
-      <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
-        <g transform="scale(1.5)">
-          {!chopped && <>
-            {/* Short cropped dark hair */}
-            <rect x="11" y="3"  width="10" height="2" fill={TH_HAIR}/>
-            <rect x="10" y="4"  width="12" height="2" fill={TH_HAIR}/>
-            {/* Face — lean, angular */}
-            <rect x="10" y="5"  width="12" height="10" fill={TH_SKIN}/>
-            <rect x="9"  y="7"  width="1"  height="6"  fill={TH_SKIN}/>
-            <rect x="22" y="7"  width="1"  height="6"  fill={TH_SKIN}/>
-            {/* Heavy brow */}
-            <rect x="11" y="7"  width="4"  height="2"  fill={TH_HAIR}/>
-            <rect x="17" y="7"  width="4"  height="2"  fill={TH_HAIR}/>
-            {/* Cold narrow eyes */}
-            <rect x="11" y="9"  width="4"  height="2"  fill="#f0f0f0"/>
-            <rect x="17" y="9"  width="4"  height="2"  fill="#f0f0f0"/>
-            <rect x="12" y="9"  width="2"  height="1"  fill="#c00000"/>
-            <rect x="18" y="9"  width="2"  height="1"  fill="#c00000"/>
-            {/* Nose */}
-            <rect x="15" y="10" width="2"  height="2"  fill="#8b5e3c"/>
-            {/* Prominent black mustache */}
-            <rect x="11" y="12" width="10" height="2"  fill={TH_HAIR}/>
-            <rect x="10" y="12" width="2"  height="1"  fill={TH_HAIR}/>
-            <rect x="20" y="12" width="2"  height="1"  fill={TH_HAIR}/>
-            {/* Mouth under mustache */}
-            <rect x="13" y="14" width="6"  height="1"  fill="#3d1a00"/>
-          </>}
-          {/* Shoulders — broad, lean */}
-          <rect x="5"  y="15" width="6"  height="3"  fill={RED_TOP}/>
-          <rect x="21" y="15" width="6"  height="3"  fill={RED_TOP}/>
-          {/* Red/orange sleeveless top */}
-          <rect x="9"  y="15" width="14" height="8"  fill={RED_TOP}/>
-          <rect x="9"  y="15" width="14" height="2"  fill={RED_D}/>
-          {/* Neckline */}
-          <rect x="14" y="15" width="4"  height="1"  fill={TH_SKIN}/>
-          {/* Arms — lean, exposed skin */}
-          <rect x="5"  y="18" width="5"  height="7"  fill={TH_SKIN}/>
-          <rect x="22" y="18" width="5"  height="7"  fill={TH_SKIN}/>
-          {/* Belt */}
-          <rect x="9"  y="23" width="14" height="2"  fill={BELT_G}/>
-          {/* Grey tunic/pants */}
-          <rect x="10" y="25" width="12" height="4"  fill={GREY_P}/>
-          <rect x="10" y="25" width="12" height="1"  fill={GREY_D}/>
-          {/* Legs */}
-          <rect x="10" y="29" width="5"  height="3"  fill={GREY_P}/>
-          <rect x="17" y="29" width="5"  height="3"  fill={GREY_P}/>
-          {/* Boots */}
-          <rect x="10" y="31" width="5"  height="1"  fill={GREY_D}/>
-          <rect x="17" y="31" width="5"  height="1"  fill={GREY_D}/>
-        </g>
+      <svg width={s} height={s} viewBox="0 0 32 38" style={{ imageRendering: "pixelated", opacity }} className={cls}>
+        {!chopped && <>
+          {/* Hair — wavy top, short sides (black, bigger) */}
+          <rect x="10" y="3"  width="12" height="2" fill={TH_HAIR}/>
+          <rect x="9"  y="4"  width="14" height="3" fill={TH_HAIR}/>
+          <rect x="11" y="3"  width="3"  height="1" fill={TH_HAIR}/>
+          <rect x="18" y="3"  width="3"  height="1" fill={TH_HAIR}/>
+          <rect x="10" y="2"  width="4"  height="2" fill={TH_HAIR}/>
+          <rect x="16" y="2"  width="5"  height="2" fill={TH_HAIR}/>
+          {/* Wavy texture on top */}
+          <rect x="11" y="2"  width="2"  height="1" fill="#2a2a3a"/>
+          <rect x="17" y="2"  width="2"  height="1" fill="#2a2a3a"/>
+          <rect x="13" y="3"  width="2"  height="1" fill="#2a2a3a"/>
+          {/* Short sides */}
+          <rect x="8"  y="6"  width="2"  height="5" fill={TH_HAIR}/>
+          <rect x="22" y="6"  width="2"  height="5" fill={TH_HAIR}/>
+          {/* Face — paleish tan */}
+          <rect x="10" y="7"  width="12" height="8" fill={TH_SKIN}/>
+          <rect x="9"  y="11" width="1"  height="1" fill={TH_SKIN}/>
+          <rect x="22" y="11" width="1"  height="1" fill={TH_SKIN}/>
+          {/* Brows — slightly less bushy */}
+          <rect x="11" y="10" width="3"  height="1" fill={TH_HAIR}/>
+          <rect x="18" y="10" width="3"  height="1" fill={TH_HAIR}/>
+          {/* Eyes — dark brown pupils */}
+          <rect x="11" y="11" width="3"  height="1" fill="#f8f8f8"/>
+          <rect x="18" y="11" width="3"  height="1" fill="#f8f8f8"/>
+          <rect x="12" y="11" width="1"  height="1" fill="#3d2b1f"/>
+          <rect x="19" y="11" width="1"  height="1" fill="#3d2b1f"/>
+          {/* Nose */}
+          <rect x="15" y="12" width="2"  height="1" fill="#c8a07a"/>
+          {/* Smaller mustache */}
+          <rect x="12" y="13" width="8"  height="1" fill={TH_HAIR}/>
+          {/* Mouth */}
+          <rect x="13" y="14" width="6"  height="1" fill="#c0392b"/>
+          {/* Chin / jaw */}
+          <rect x="14" y="15" width="4"  height="2" fill={TH_SKIN}/>
+        </>}
+        {/* Torso — top half darkish gray, bottom half red */}
+        <rect x="9"  y="17" width="14" height="3" fill={GREY}/>
+        <rect x="9"  y="17" width="14" height="1" fill={GREY_D}/>
+        <rect x="9"  y="20" width="14" height="3" fill={RED}/>
+        <rect x="9"  y="20" width="14" height="1" fill={RED_D}/>
+        {/* Center seam */}
+        <rect x="15" y="17" width="2"  height="6" fill={GREY_L}/>
+        {/* Small red circle logo on torso with darkish gray vertical lines */}
+        <rect x="14" y="18" width="4"  height="1" fill={RED}/>
+        <rect x="13" y="19" width="6"  height="1" fill={RED}/>
+        <rect x="13" y="20" width="6"  height="1" fill={RED_D}/>
+        <rect x="14" y="21" width="4"  height="1" fill={RED}/>
+        {/* Gray vertical lines inside circle */}
+        <rect x="14" y="18" width="1"  height="4" fill={GREY_D}/>
+        <rect x="16" y="18" width="1"  height="4" fill={GREY_D}/>
+        <rect x="18" y="19" width="1"  height="2" fill={GREY_D}/>
+        {/* Arms — red long sleeves */}
+        <rect x="7"  y="17" width="2"  height="6" fill={RED}/>
+        <rect x="23" y="17" width="2"  height="6" fill={RED}/>
+        <rect x="7"  y="20" width="2"  height="1" fill={RED_D}/>
+        <rect x="23" y="20" width="2"  height="1" fill={RED_D}/>
+        {/* Fists */}
+        <rect x="7"  y="23" width="2"  height="2" fill={TH_SKIN}/>
+        <rect x="23" y="23" width="2"  height="2" fill={TH_SKIN}/>
+        {/* Waist cloth */}
+        <rect x="9"  y="23" width="14" height="2" fill={GREY_L}/>
+        <rect x="12" y="25" width="8"  height="4" fill={GREY_L}/>
+        <rect x="15" y="25" width="2"  height="3" fill={GREY_D}/>
+        <rect x="9"  y="23" width="3"  height="2" fill={GREY_D}/>
+        <rect x="20" y="23" width="3"  height="2" fill={GREY_D}/>
+        {/* Legs */}
+        <rect x="10" y="29" width="5"  height="5" fill={GREY}/>
+        <rect x="17" y="29" width="5"  height="5" fill={GREY}/>
+        {/* Darkish gray boots */}
+        <rect x="9"  y="33" width="6"  height="3" fill={BOOT}/>
+        <rect x="17" y="33" width="6"  height="3" fill={BOOT}/>
+        <rect x="9"  y="33" width="6"  height="1" fill={GREY_D}/>
+        <rect x="17" y="33" width="6"  height="1" fill={GREY_D}/>
+        {damaged && <>
+          <rect x="17" y="11" width="2" height="3" fill="#8b0000" opacity="0.7"/>
+          <rect x="14" y="8"  width="1" height="2" fill="#c0392b"/>
+          <rect x="13" y="13" width="2" height="1" fill="#c0392b" opacity="0.8"/>
+        </>}
       </svg>
     );
   }
@@ -1132,8 +1163,6 @@ export interface PlayerAvatarProps {
   skinColor?: string;
   damaged?: boolean;
   chopped?: boolean;
-  beard?: boolean;
-  isEmperor?: boolean;
   equippedItems?: Partial<Record<EquipSlot, string>>;
 }
 
@@ -1154,8 +1183,6 @@ export function PlayerAvatar({
   skinColor,
   damaged = false,
   chopped = false,
-  beard = false,
-  isEmperor = false,
   equippedItems = {},
 }: PlayerAvatarProps) {
   const s = size;
@@ -1163,11 +1190,11 @@ export function PlayerAvatar({
   const hs  = (hairStyle || "mark") as HairStyle;
   const hsd = (hairSides  || "none") as HairSides;
 
-  const baseBt = isEmperor ? "bulky" : bodyType;
+  const baseBt = bodyType;
   const bx = baseBt === "lean" ? 11 : baseBt === "bulky" ? 9  : 10;
   const bw = baseBt === "lean" ? 10 : baseBt === "bulky" ? 14 : 12;
-  const ebx = isEmperor ? bx - 1 : bx;
-  const ebw = isEmperor ? bw + 2 : bw;
+  const ebx = bx;
+  const ebw = bw;
 
   const Head = (
     <>
@@ -1186,14 +1213,6 @@ export function PlayerAvatar({
       <rect x="15" y="12" width="2" height="1" fill={skin === "#8e44ad" ? "#6c3483" : "#c8a07a"}/>
       <rect x="13" y="14" width="6" height="1" fill="#c0392b"/>
       <rect x="14" y="15" width="4" height="2" fill={skin}/>
-      {beard && (
-        <>
-          <rect x="11" y="14" width="10" height="1" fill={hairColor}/>
-          <rect x="10" y="15" width="12" height="2" fill={hairColor}/>
-          <rect x="11" y="17" width="10" height="1" fill={hairColor}/>
-          <rect x="12" y="18" width="8"  height="1" fill={hairColor}/>
-        </>
-      )}
       {damaged && (
         <>
           <rect x="17" y="11" width="2" height="3" fill="#8b0000" opacity="0.7"/>
@@ -1260,10 +1279,8 @@ export function PlayerAvatar({
   if (race === "Viltrumite") {
     const W   = "#f0f0f0";
     const WL  = "#8ea8b2";
-    const LG  = "#909090";
-    const LGD = "#707070";
-    const legsY = isEmperor ? 30 : 29;
-    const bodyH = isEmperor ? 6 : 5;
+    const legsY = 29;
+    const bodyH = 5;
     const BODY_CLR = heroSuit ? "#1e3a8a" : W;
     const BODY_LINE = heroSuit ? "#1e40af" : WL;
     return (
@@ -1308,19 +1325,6 @@ export function PlayerAvatar({
         {/* Fists */}
         <rect x={ebx - 2} y="23" width="2" height="2" fill={skin}/>
         <rect x={ebx + ebw} y="23" width="2" height="2" fill={skin}/>
-        {/* Emperor logo */}
-        {isEmperor && <>
-          <rect x="14" y="17" width="4" height="1" fill={LG}/>
-          <rect x="13" y="18" width="6" height="1" fill={LG}/>
-          <rect x="12" y="19" width="8" height="1" fill={LG}/>
-          <rect x="12" y="20" width="8" height="1" fill={LGD}/>
-          <rect x="12" y="21" width="8" height="1" fill={LG}/>
-          <rect x="13" y="22" width="6" height="1" fill={LG}/>
-          <rect x="14" y="23" width="4" height="1" fill={LG}/>
-          <rect x="15" y="17" width="2" height="7" fill={W}/>
-          <rect x="12" y="19" width="1" height="2" fill={W}/>
-          <rect x="18" y="21" width="2" height="3" fill={W}/>
-        </>}
         {/* Shoulder overlays */}
         {shouldersItem === "rognarr_hide" && <RognarrShoulder/>}
         {shouldersItem === "viltrum_pauldron" && <ViltrumPauldron/>}

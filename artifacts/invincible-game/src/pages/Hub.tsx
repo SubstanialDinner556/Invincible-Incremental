@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { saveSlot, rebirth } from "@/lib/storage";
 import { getEffectiveStats, getPlayerHp, getMoveSlotCount } from "@/lib/battleEngine";
 import { RACES, TRAITS, STYLES, SKILLS, LOOT_ITEMS, PLANET_INFO, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
@@ -7,7 +7,7 @@ import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance, SkillId, Planet, EquipSlot } from "@/types/game";
 
 function GearIcon({ itemId }: { itemId: string }) {
-  const icons: Record<string, JSX.Element> = {
+  const icons: Record<string, React.ReactElement> = {
     rognarr_hide: (
       <svg width="22" height="22" viewBox="0 0 16 16" style={{ imageRendering: "pixelated" }}>
         {/* Orange shoulder pads with tilted Rognarr heads */}
@@ -187,15 +187,12 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 eyeColor={slot.appearance?.eyeColor}
                 bodyType={slot.appearance?.bodyType}
                 skinColor={slot.appearance?.skinColor}
-                beard={slot.hasBeard}
-                isEmperor={slot.isEmperor}
                 equippedItems={slot.equippedItems}
               />
             </div>
             <div>
               <p className="font-bold text-sm leading-none flex items-center gap-1">
                 {slot.name}
-                {slot.isEmperor && <span title="Emperor" style={{ color: "#d4af37", fontSize: "10px" }}>♛</span>}
                 {(slot.rebirths ?? 0) > 0 && <span title={`${slot.rebirths} Rebirths`} style={{ color: "#9b59b6", fontSize: "10px" }}>✦×{slot.rebirths}</span>}
               </p>
               <p className="text-xs leading-none mt-0.5" style={{ color: race?.color ?? "#888" }}>
@@ -348,8 +345,6 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                   eyeColor={slot.appearance?.eyeColor}
                   bodyType={slot.appearance?.bodyType}
                   skinColor={slot.appearance?.skinColor}
-                  beard={slot.hasBeard}
-                  isEmperor={slot.isEmperor}
                   equippedItems={slot.equippedItems}
                 />
               </div>

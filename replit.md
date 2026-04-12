@@ -35,6 +35,8 @@ A heavily UI-based incremental RPG game inspired by the Invincible universe.
 - Dot-clicking training mini-game for stats (Strength/Defense/Speed)
 - Story mode: 5 chapters (ch1-ch5), ch5 boss is Thragg with HP-ratio defense scaling
 - Thragg dialogue SFX: audio clips play during ch5 dialogue with gated advance
+- Grunt sub-missions fully removed (UI, state, gating logic, victory screen all cleaned up)
+- beard/isEmperor player properties fully removed from types, storage, components, and all pages
 - Mission zones by level: Skrawlers/Critters (1-5) → Rogue Viltrumites (5-10) → Battle-Hardened (10-20) → Rognarrs (20-30)
 - Planets: Earth, Viltrum, Thraxa (Space removed)
 - Auto-train with burnout: faster idle timeout if recently leveled

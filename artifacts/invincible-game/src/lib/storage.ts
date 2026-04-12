@@ -186,8 +186,6 @@ export function rebirth(slot: SaveSlot): SaveSlot {
     inventory: slot.inventory ?? [],
     equippedItems: slot.equippedItems ?? {},
     fatherName: slot.fatherName,
-    hasBeard: slot.hasBeard,
-    isEmperor: slot.isEmperor,
     rebirths,
     createdAt: slot.createdAt,
   };
