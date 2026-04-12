@@ -219,22 +219,34 @@
     text-transform: uppercase;
   }
 
-  .chop-text {
-    font-size: 3rem;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    background: linear-gradient(135deg, #e74c3c, #c0392b);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-shadow: none;
-    filter: drop-shadow(0 0 12px rgba(231,76,60,0.8));
-    animation: chopSlam 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  @keyframes chopHeadFly {
+    0%   { transform: translateX(0)    translateY(0)    rotate(0deg);  opacity: 1; }
+    100% { transform: translateX(55px) translateY(-85px) rotate(70deg); opacity: 0; }
   }
-
-  @keyframes chopSlam {
-    0% { transform: scale(0.3) rotate(-15deg); opacity: 0; }
-    60% { transform: scale(1.2) rotate(3deg); opacity: 1; }
-    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  .chop-head-fly {
+    animation: chopHeadFly 0.75s ease-out forwards;
+    position: absolute;
+    pointer-events: none;
+  }
+  @keyframes chopHeadFlyLeft {
+    0%   { transform: translateX(0)     translateY(0)    rotate(0deg);   opacity: 1; }
+    100% { transform: translateX(-55px) translateY(-85px) rotate(-70deg); opacity: 0; }
+  }
+  .chop-head-fly-left {
+    animation: chopHeadFlyLeft 0.75s ease-out forwards;
+    position: absolute;
+    pointer-events: none;
+  }
+  @keyframes chopBloodDrip {
+    0%   { transform: scaleY(0); opacity: 1; }
+    40%  { transform: scaleY(1); opacity: 1; }
+    100% { transform: scaleY(1); opacity: 0; }
+  }
+  .chop-blood-spray {
+    animation: chopBloodDrip 0.65s ease-out forwards;
+    transform-origin: top center;
+    position: absolute;
+    pointer-events: none;
   }
 
   @keyframes battleShake {

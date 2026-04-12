@@ -7,6 +7,7 @@ interface EnemySpriteProps {
   size?: number;
   shake?: boolean;
   dead?: boolean;
+  damaged?: boolean;
   skinTone?: string;
   hairTone?: string;
 }
@@ -30,7 +31,18 @@ function ViltrumiteCloth() {
   );
 }
 
-export function EnemySprite({ type, size = 120, shake = false, dead = false, skinTone, hairTone }: EnemySpriteProps) {
+function ViltruDamageMarks() {
+  return (
+    <>
+      <rect x="16" y="9"  width="2" height="4" fill="#8b0000" opacity="0.75"/>
+      <rect x="11" y="18" width="3" height="2" fill="#c0392b" opacity="0.85"/>
+      <rect x="18" y="20" width="2" height="1" fill="#c0392b" opacity="0.7"/>
+      <rect x="14" y="17" width="2" height="1" fill="#555"/>
+    </>
+  );
+}
+
+export function EnemySprite({ type, size = 120, shake = false, dead = false, damaged = false, skinTone, hairTone }: EnemySpriteProps) {
   const s = size;
   const opacity = dead ? 0.3 : 1;
   const cls = shake ? "battle-shake" : "";
@@ -146,6 +158,7 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
         {/* Legs */}
         <rect x="10" y="29" width="4" height="3" fill={WHITE}/>
         <rect x="18" y="29" width="4" height="3" fill={WHITE}/>
+        {damaged && <ViltruDamageMarks/>}
       </svg>
     );
   }
@@ -198,6 +211,7 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
         {/* Legs */}
         <rect x="10" y="29" width="4" height="3" fill={WHITE}/>
         <rect x="18" y="29" width="4" height="3" fill={WHITE}/>
+        {damaged && <ViltruDamageMarks/>}
       </svg>
     );
   }
@@ -250,7 +264,69 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, ski
       <rect x="18" y="29" width="4" height="3" fill={ELITE}/>
       <rect x="10" y="29" width="4" height="1" fill={RED}/>
       <rect x="18" y="29" width="4" height="1" fill={RED}/>
+      {damaged && <ViltruDamageMarks/>}
     </svg>
+  );
+}
+
+// ─── CHOP OVERLAY ─────────────────────────────────────────────────────────────
+
+export function ChopOverlay({
+  skinColor = "#e8d5b7",
+  hairColor = "#1a1a2e",
+  flipped = false,
+}: {
+  skinColor?: string;
+  hairColor?: string;
+  flipped?: boolean;
+}) {
+  const headCls = flipped ? "chop-head-fly-left" : "chop-head-fly";
+  return (
+    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 20, overflow: "visible" }}>
+      {/* Flying decapitated head */}
+      <svg
+        className={headCls}
+        style={{ imageRendering: "pixelated", top: "2%", left: flipped ? "auto" : "15%", right: flipped ? "15%" : "auto" }}
+        width={46} height={46}
+        viewBox="0 0 32 32"
+      >
+        <rect x="13" y="2" width="6" height="2" fill={hairColor}/>
+        <rect x="11" y="4" width="10" height="2" fill={hairColor}/>
+        <rect x="10" y="6" width="12" height="1" fill={hairColor}/>
+        <rect x="10" y="6" width="12" height="9" fill={skinColor}/>
+        <rect x="9"  y="10" width="1" height="1" fill={skinColor}/>
+        <rect x="22" y="10" width="1" height="1" fill={skinColor}/>
+        <rect x="11" y="9"  width="3" height="1" fill="#1a1a2e"/>
+        <rect x="18" y="9"  width="3" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="10" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="18" y="10" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="12" y="10" width="1" height="1" fill="#c0392b"/>
+        <rect x="19" y="10" width="1" height="1" fill="#c0392b"/>
+        <rect x="12" y="15" width="8" height="2" fill="#c0392b"/>
+        <rect x="11" y="16" width="10" height="1" fill="#8b0000"/>
+      </svg>
+      {/* Blood spray at neck */}
+      <svg
+        className="chop-blood-spray"
+        style={{ imageRendering: "pixelated", top: "40%", left: "8%" }}
+        width={60} height={50}
+        viewBox="0 0 36 30"
+      >
+        <rect x="13" y="0"  width="10" height="3" fill="#c0392b"/>
+        <rect x="11" y="2"  width="3"  height="7" fill="#c0392b"/>
+        <rect x="22" y="2"  width="3"  height="7" fill="#c0392b"/>
+        <rect x="14" y="4"  width="8"  height="4" fill="#8b0000"/>
+        <rect x="15" y="8"  width="6"  height="5" fill="#c0392b"/>
+        <rect x="10" y="8"  width="3"  height="4" fill="#c0392b"/>
+        <rect x="23" y="8"  width="3"  height="4" fill="#c0392b"/>
+        <rect x="13" y="13" width="3"  height="3" fill="#c0392b"/>
+        <rect x="20" y="14" width="3"  height="3" fill="#c0392b"/>
+        <rect x="16" y="16" width="4"  height="4" fill="#c0392b"/>
+        <rect x="12" y="19" width="2"  height="2" fill="#c0392b"/>
+        <rect x="22" y="20" width="2"  height="2" fill="#c0392b"/>
+        <rect x="15" y="22" width="3"  height="2" fill="#8b0000"/>
+      </svg>
+    </div>
   );
 }
 
@@ -391,6 +467,7 @@ export interface PlayerAvatarProps {
   eyeColor?: string;
   bodyType?: string;
   skinColor?: string;
+  damaged?: boolean;
 }
 
 const RACE_DEFAULT_SKIN: Record<string, string> = {
@@ -408,6 +485,7 @@ export function PlayerAvatar({
   eyeColor = "#74b9ff",
   bodyType = "standard",
   skinColor,
+  damaged = false,
 }: PlayerAvatarProps) {
   const s = size;
   const skin = skinColor ?? (race ? RACE_DEFAULT_SKIN[race] ?? "#e8d5b7" : "#e8d5b7");
@@ -445,6 +523,13 @@ export function PlayerAvatar({
       <rect x="13" y="14" width="6" height="1" fill="#c0392b"/>
       {/* Neck */}
       <rect x="14" y="15" width="4" height="2" fill={skin}/>
+      {damaged && (
+        <>
+          <rect x="17" y="11" width="2" height="3" fill="#8b0000" opacity="0.7"/>
+          <rect x="14" y="8"  width="1" height="2" fill="#c0392b"/>
+          <rect x="13" y="13" width="2" height="1" fill="#c0392b" opacity="0.8"/>
+        </>
+      )}
     </>
   );
 

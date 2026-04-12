@@ -12,7 +12,7 @@ import {
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
-import { EnemySprite, PlayerAvatar } from "@/components/EnemySprite";
+import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId } from "@/types/game";
 
@@ -33,6 +33,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const [shake, setShake] = useState(false);
   const [playerShake, setPlayerShake] = useState(false);
   const [showChop, setShowChop] = useState(false);
+  const [showPlayerChop, setShowPlayerChop] = useState(false);
   const [finisherUsed, setFinisherUsed] = useState(false);
   const [dmgFloat, setDmgFloat] = useState<{ val: number; x: number; y: number; color: string } | null>(null);
 
@@ -109,6 +110,8 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     }, 600);
   }, [phase, enemy, slot]);
 
+  const CHOP_KILLERS = ["Battle-Hardened Viltrumite", "Nolan's Elite"];
+
   const doEnemyTurn = (currentEnemy: Enemy, currentPlayerHp: number) => {
     const dmg = calcEnemyDamage(currentEnemy, slot);
     const newHp = Math.max(0, currentPlayerHp - dmg);
@@ -116,8 +119,14 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     triggerPlayerShake();
     setPlayerHp(newHp);
     if (newHp <= 0) {
-      addLog({ actor: "enemy", text: `${slot.name} has fallen!`, type: "death" });
-      setPhase("defeat");
+      if (CHOP_KILLERS.includes(currentEnemy.type)) {
+        setShowPlayerChop(true);
+        addLog({ actor: "enemy", text: `${currentEnemy.name} delivers the final CHOP!`, type: "finisher" });
+        setTimeout(() => { setShowPlayerChop(false); setPhase("defeat"); }, 900);
+      } else {
+        addLog({ actor: "enemy", text: `${slot.name} has fallen!`, type: "death" });
+        setPhase("defeat");
+      }
     } else {
       setPhase("player_turn");
     }
@@ -161,8 +170,8 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
 
       <div className="flex-1 overflow-hidden flex flex-col max-w-lg mx-auto w-full">
         <div className="relative flex items-end justify-between px-6 py-4 gap-4" style={{ minHeight: 180 }}>
-          <div className={`flex flex-col items-center gap-2 ${playerShake ? "battle-shake" : ""}`}>
-            <div style={{ filter: `drop-shadow(0 0 10px ${race === "Viltrumite" ? "#c0392b" : race === "Thraxan" ? "#8e44ad" : "#2980b9"}88)` }}>
+          <div className={`flex flex-col items-center gap-2 relative ${playerShake ? "battle-shake" : ""}`}>
+            <div style={{ position: "relative", filter: `drop-shadow(0 0 10px ${race === "Viltrumite" ? "#c0392b" : race === "Thraxan" ? "#8e44ad" : "#2980b9"}88)` }}>
               <PlayerAvatar size={100} race={race ?? undefined}
                 hairStyle={slot.appearance?.hairStyle}
                 hairSides={slot.appearance?.hairSides}
@@ -170,7 +179,15 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 eyeColor={slot.appearance?.eyeColor}
                 bodyType={slot.appearance?.bodyType}
                 skinColor={slot.appearance?.skinColor}
+                damaged={playerHp < maxPlayerHp * 0.5}
               />
+              {showPlayerChop && (
+                <ChopOverlay
+                  skinColor={slot.appearance?.skinColor ?? "#e8d5b7"}
+                  hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
+                  flipped
+                />
+              )}
             </div>
             <div className="w-28">
               <StatBar label={slot.name} current={playerHp} max={maxPlayerHp} color="hp" showNumbers={false} />
@@ -189,12 +206,17 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 -{dmgFloat.val}
               </div>
             )}
-            {showChop && (
-              <div className="absolute inset-0 flex items-center justify-center z-10">
-                <span className="chop-text">CHOP!</span>
-              </div>
-            )}
-            <EnemySprite type={enemy.type} size={100} shake={shake} dead={enemy.hp <= 0} skinTone={enemy.skinTone} hairTone={enemy.hairTone} />
+            <div style={{ position: "relative" }}>
+              <EnemySprite type={enemy.type} size={100} shake={shake} dead={enemy.hp <= 0}
+                damaged={enemy.hp > 0 && enemy.hp < enemy.maxHp * 0.5}
+                skinTone={enemy.skinTone} hairTone={enemy.hairTone} />
+              {showChop && (
+                <ChopOverlay
+                  skinColor={enemy.skinTone ?? "#e8d5b7"}
+                  hairColor={enemy.hairTone ?? "#1a1a2e"}
+                />
+              )}
+            </div>
             <div className="w-28">
               <StatBar label={enemy.name} current={enemy.hp} max={enemy.maxHp} color="enemy" showNumbers={false} />
               <p className="text-center text-xs text-muted-foreground mt-0.5">{enemy.hp}/{enemy.maxHp}</p>

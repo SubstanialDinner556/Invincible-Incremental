@@ -8,13 +8,22 @@ function randFrom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+export function getStatCap(level: number): number {
+  return level * 5; // 5 per level — e.g. lv12 = cap 60 per trained stat
+}
+
 export function getEffectiveStats(slot: SaveSlot): Stats {
   const race = RACES.find((r) => r.name === slot.race);
   const trait = slot.trait ? TRAITS.find((t) => t.id === slot.trait) : null;
   const style = STYLES.find((s) => s.id === slot.style);
 
   const base = slot.baseStats;
-  const trained = slot.trainedStats;
+  const cap = getStatCap(slot.level);
+  const trained = {
+    strength: Math.min(slot.trainedStats.strength, cap),
+    defense:  Math.min(slot.trainedStats.defense,  cap),
+    speed:    Math.min(slot.trainedStats.speed,     cap),
+  };
   const raceBon = race?.bonuses ?? {};
   const traitBon = trait?.bonuses ?? {};
   const styleBon = style?.bonuses ?? {};
