@@ -407,8 +407,8 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "NOLAN", text: "I never do." },
     ],
     grunts: [
-      { name: "Viltrumite Recruit", spriteType: "Nolan's Elite", hp: 60, atk: 14, def: 6, skinTone: "#f5cba7", hairTone: "#1a1a2e" },
-      { name: "Viltrumite Guard", spriteType: "Nolan's Elite", hp: 100, atk: 20, def: 10, skinTone: "#c8a882", hairTone: "#2c1810" },
+      { name: "Viltrumite Recruit", spriteType: "Rogue Viltrumite", hp: 60, atk: 14, def: 6, skinTone: "#f5cba7", hairTone: "#1a1a2e" },
+      { name: "Viltrumite Guard", spriteType: "Battle-Hardened Viltrumite", hp: 100, atk: 20, def: 10, skinTone: "#c8a882", hairTone: "#2c1810" },
     ],
     preBattleLines: [
       { speaker: "NOLAN", text: "Show me everything you've got. Don't disappoint me." },
@@ -438,7 +438,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "NOLAN", text: "Stay sharp. I'll cover your back." },
     ],
     grunts: [
-      { name: "Lucan's Vanguard", spriteType: "Nolan's Elite", hp: 240, atk: 42, def: 18, skinTone: "#8B5E3C", hairTone: "#1a1a2e" },
+      { name: "Lucan's Vanguard", spriteType: "Battle-Hardened Viltrumite", hp: 240, atk: 42, def: 18, skinTone: "#8B5E3C", hairTone: "#1a1a2e" },
     ],
     preBattleLines: [
       { speaker: "LUCAN", text: "Two against one? Fine. I've crushed entire planets alone." },
@@ -472,7 +472,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "CONQUEST", text: "Ha. There it is." },
     ],
     grunts: [
-      { name: "Conquest's Herald", spriteType: "Nolan's Elite", hp: 450, atk: 68, def: 28, skinTone: "#d4a574", hairTone: "#c0392b" },
+      { name: "Conquest's Herald", spriteType: "Supreme Viltrumite", hp: 450, atk: 68, def: 28, skinTone: "#d4a574", hairTone: "#c0392b" },
     ],
     preBattleLines: [
       { speaker: "CONQUEST", text: "I've broken planets. Crushed generals. You will be nothing but another name I forget." },

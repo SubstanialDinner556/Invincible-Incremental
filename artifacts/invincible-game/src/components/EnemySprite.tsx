@@ -829,6 +829,77 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     );
   }
 
+  // ── NOLAN (bearded older Viltrumite, dark-red armor) ─────────────────────
+  if (type === "Nolan") {
+    const NSKIN = skinTone ?? "#a0784a";
+    const NHAIR = hairTone ?? "#2a2a2a";
+    const NGREY = "#888";
+    const NRED  = "#7a0000";
+    const NBLK  = "#111";
+    return (
+      <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
+        <g transform="scale(1.5)">
+          {!chopped && <>
+            {/* Grey-streaked swept hair */}
+            <rect x="10" y="4"  width="12" height="2" fill={NHAIR}/>
+            <rect x="11" y="3"  width="6"  height="2" fill={NGREY}/>
+            <rect x="8"  y="6"  width="2"  height="6" fill={NHAIR}/>
+            <rect x="22" y="6"  width="2"  height="6" fill={NGREY}/>
+            {/* Face */}
+            <rect x="9"  y="6"  width="14" height="9" fill={NSKIN}/>
+            {/* Heavy brow */}
+            <rect x="11" y="8"  width="3"  height="1" fill={NHAIR}/>
+            <rect x="18" y="8"  width="3"  height="1" fill={NHAIR}/>
+            {/* Eyes — cold red */}
+            <rect x="11" y="9"  width="3"  height="2" fill="#f0f0f0"/>
+            <rect x="12" y="9"  width="1"  height="1" fill="#cc0000"/>
+            <rect x="18" y="9"  width="3"  height="2" fill="#f0f0f0"/>
+            <rect x="19" y="9"  width="1"  height="1" fill="#cc0000"/>
+            {/* Nose */}
+            <rect x="15" y="12" width="2"  height="1" fill="#7a5a30"/>
+            {/* Goatee / beard */}
+            <rect x="13" y="13" width="6"  height="1" fill={NHAIR}/>
+            <rect x="12" y="14" width="8"  height="2" fill={NHAIR}/>
+            <rect x="14" y="16" width="4"  height="1" fill={NGREY}/>
+            {/* Neck */}
+            <rect x="15" y="16" width="2"  height="2" fill={NSKIN}/>
+          </>}
+          {/* Dark-red Viltrumite suit body */}
+          <rect x="7"  y="18" width="18" height="8"  fill={NRED}/>
+          <rect x="7"  y="18" width="18" height="1"  fill="#aa1111"/>
+          {/* Black center stripe */}
+          <rect x="15" y="18" width="2"  height="8"  fill={NBLK}/>
+          {/* V emblem */}
+          <rect x="11" y="20" width="2"  height="1"  fill="#ff4444"/>
+          <rect x="12" y="21" width="2"  height="1"  fill="#ff4444"/>
+          <rect x="14" y="22" width="2"  height="1"  fill="#ff4444"/>
+          <rect x="16" y="21" width="2"  height="1"  fill="#ff4444"/>
+          <rect x="18" y="20" width="2"  height="1"  fill="#ff4444"/>
+          {/* Shoulders / arms */}
+          <rect x="5"  y="17" width="3"  height="9"  fill={NRED}/>
+          <rect x="5"  y="17" width="3"  height="1"  fill="#aa1111"/>
+          <rect x="24" y="17" width="3"  height="9"  fill={NRED}/>
+          <rect x="24" y="17" width="3"  height="1"  fill="#aa1111"/>
+          {/* Hands */}
+          <rect x="5"  y="25" width="3"  height="2"  fill={NSKIN}/>
+          <rect x="24" y="25" width="3"  height="2"  fill={NSKIN}/>
+          {/* Belt */}
+          <rect x="9"  y="25" width="14" height="1"  fill="#333"/>
+          {/* Legs */}
+          <rect x="10" y="26" width="5"  height="6"  fill={NBLK}/>
+          <rect x="17" y="26" width="5"  height="6"  fill={NBLK}/>
+          {/* Boots */}
+          <rect x="10" y="31" width="5"  height="2"  fill={NRED}/>
+          <rect x="17" y="31" width="5"  height="2"  fill={NRED}/>
+          {damaged && <>
+            <rect x="15" y="8"  width="2" height="3" fill="#8b0000" opacity="0.7"/>
+            <rect x="10" y="19" width="3" height="2" fill="#cc0000" opacity="0.8"/>
+          </>}
+        </g>
+      </svg>
+    );
+  }
+
   // ── NOLAN'S ELITE (scale 32→48) ───────────────────────────────────────────
   const ELITE = "#1c2833";
   const RED   = "#c0392b";
