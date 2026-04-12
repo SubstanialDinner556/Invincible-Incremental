@@ -534,21 +534,26 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       skinTone: "#d4c4a0",
       hairTone: "#1a1a1a",
     },
+    grunts: [
+      { name: "Viltrum Warlord", spriteType: "Battle-Hardened Viltrumite", hp: 1600, atk: 155, def: 85, skinTone: "#c8a882", hairTone: "#1a1a2e", gruntReward: { xp: 900, gold: 150 } },
+      { name: "Viltrum Warlord Elite", spriteType: "Battle-Hardened Viltrumite", hp: 1900, atk: 170, def: 95, skinTone: "#e0c8a0", hairTone: "#2c1810", gruntReward: { xp: 1100, gold: 180 } },
+      { name: "Viltrum High Warlord", spriteType: "Battle-Hardened Viltrumite", hp: 2200, atk: 188, def: 108, skinTone: "#b07850", hairTone: "#1a1a1a", gruntReward: { xp: 1400, gold: 220 } },
+    ],
     reward: { xp: 4000, sp: 12, gold: 1000 },
   },
   {
     id: "ch6",
-    title: "Chapter 6 — The Grand Regent",
+    title: "Chapter 6 — Kregg",
     levelReq: 30,
     lines: [
       { speaker: "KREGG", text: "So. The half-blood who killed Thragg. I expected something... more." },
-      { speaker: "YOU", text: "Grand Regent Kregg. I've heard about you." },
+      { speaker: "YOU", text: "Kregg. Thragg's enforcer. You stepped up fast." },
       { speaker: "KREGG", text: "The Empire does not die with one man. I have led campaigns that leveled civilizations." },
-      { speaker: "NOLAN", text: "He's not lying. Kregg is older than Thragg. More patient. More brutal." },
+      { speaker: "NOLAN", text: "He's not lying. Kregg has been fighting longer than Thragg. More patient. Twice as brutal." },
       { speaker: "YOU", text: "Then why is he standing here talking?" },
       { speaker: "KREGG", text: "Because I am giving you one moment to kneel. It will not come again." },
       { speaker: "YOU", text: "I don't kneel." },
-      { speaker: "KREGG", text: "Good. Submission would have bored me." },
+      { speaker: "KREGG", text: "Good. Submission would have bored me anyway." },
     ],
     grunts: [
       { name: "Imperial Sentinel", spriteType: "Supreme Viltrumite", hp: 700, atk: 90, def: 40, skinTone: "#e0d0c0", hairTone: "#1a1a2e", gruntReward: { xp: 600, gold: 90 } },
@@ -560,7 +565,7 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "YOU", text: "He recovered. So will I. Come on." },
     ],
     boss: {
-      name: "Grand Regent Kregg",
+      name: "Kregg",
       spriteType: "Supreme Viltrumite",
       hp: 28000,
       atk: 260,
@@ -639,6 +644,69 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       hairTone: "#1a1a2e",
     },
     reward: { xp: 20000, sp: 30, gold: 6000 },
+  },
+];
+
+export const PATROL_MISSIONS: StoryChapter[] = [
+  {
+    id: "patrol_earth",
+    title: "Earth Defense — Skrawler Nest",
+    levelReq: 1,
+    isPatrol: true,
+    grunts: [
+      { name: "Skrawler Scout",   spriteType: "Skrawler",  hp: 35,  atk: 12, def: 3,  gruntReward: { xp: 40,  gold: 5  } },
+      { name: "Skrawler Warrior", spriteType: "Skrawler",  hp: 55,  atk: 16, def: 5,  gruntReward: { xp: 60,  gold: 8  } },
+      { name: "Skrawler Alpha",   spriteType: "Critter",   hp: 90,  atk: 22, def: 8,  gruntReward: { xp: 100, gold: 14 } },
+    ],
+    reward: { xp: 0, gold: 0 },
+  },
+  {
+    id: "patrol_viltrum",
+    title: "Viltrum Outpost — Rogue Soldiers",
+    levelReq: 10,
+    isPatrol: true,
+    grunts: [
+      { name: "Rogue Viltrumite",   spriteType: "Rogue Viltrumite",          hp: 200, atk: 38, def: 15, skinTone: "#e8d5c0", hairTone: "#1a1a2e", gruntReward: { xp: 180, gold: 25 } },
+      { name: "Battle-Scarred Vet", spriteType: "Battle-Hardened Viltrumite",hp: 320, atk: 52, def: 22, skinTone: "#c8a882", hairTone: "#2c1810", gruntReward: { xp: 280, gold: 38 } },
+      { name: "Hardened Officer",   spriteType: "Battle-Hardened Viltrumite",hp: 450, atk: 68, def: 30, skinTone: "#d4a574", hairTone: "#1a1a2e", gruntReward: { xp: 380, gold: 52 } },
+    ],
+    reward: { xp: 0, gold: 0 },
+  },
+  {
+    id: "patrol_thraxa",
+    title: "Thraxa Hunt — Rognarr Pack",
+    levelReq: 18,
+    isPatrol: true,
+    grunts: [
+      { name: "Rognarr Juvenile", spriteType: "Rognarr", hp: 500,  atk: 65,  def: 28, gruntReward: { xp: 420, gold: 60  } },
+      { name: "Rognarr Hunter",   spriteType: "Rognarr", hp: 780,  atk: 88,  def: 38, gruntReward: { xp: 620, gold: 90  } },
+      { name: "Rognarr Alpha",    spriteType: "Rognarr", hp: 1200, atk: 110, def: 52, gruntReward: { xp: 900, gold: 130 } },
+    ],
+    reward: { xp: 0, gold: 0 },
+  },
+  {
+    id: "patrol_warlord",
+    title: "Warlord Hunt — Viltrum Elite",
+    levelReq: 25,
+    isPatrol: true,
+    grunts: [
+      { name: "Warlord Soldier",    spriteType: "Battle-Hardened Viltrumite", hp: 1200, atk: 130, def: 68, skinTone: "#d4c4b0", hairTone: "#1a1a2e", gruntReward: { xp: 800,  gold: 130 } },
+      { name: "Warlord Commander",  spriteType: "Battle-Hardened Viltrumite", hp: 1600, atk: 152, def: 82, skinTone: "#c8a882", hairTone: "#2c1810", gruntReward: { xp: 1000, gold: 165 } },
+      { name: "Viltrum High Lord",  spriteType: "Battle-Hardened Viltrumite", hp: 2100, atk: 178, def: 98, skinTone: "#e0c8a0", hairTone: "#1a1a1a", gruntReward: { xp: 1300, gold: 210 } },
+    ],
+    reward: { xp: 0, gold: 0 },
+  },
+  {
+    id: "patrol_space",
+    title: "Deep Space — Supreme Threat",
+    levelReq: 30,
+    isPatrol: true,
+    grunts: [
+      { name: "Space Enforcer",   spriteType: "Supreme Viltrumite", hp: 1800, atk: 170, def: 90,  skinTone: "#e0d0c0", hairTone: "#1a1a2e", gruntReward: { xp: 1200, gold: 200 } },
+      { name: "Void Sentinel",    spriteType: "Supreme Viltrumite", hp: 2400, atk: 200, def: 108, skinTone: "#c8b890", hairTone: "#4a3728", gruntReward: { xp: 1600, gold: 260 } },
+      { name: "Supreme Enforcer", spriteType: "Supreme Viltrumite", hp: 3000, atk: 228, def: 125, skinTone: "#b09070", hairTone: "#1a1a1a", gruntReward: { xp: 2000, gold: 320 } },
+    ],
+    reward: { xp: 0, gold: 0 },
   },
 ];
 

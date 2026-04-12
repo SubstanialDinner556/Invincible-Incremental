@@ -201,7 +201,7 @@ export interface StoryChapter {
   id: string;
   title: string;
   levelReq: number;
-  lines: { speaker: string; text: string }[];
+  lines?: { speaker: string; text: string }[];
   grunts?: WaveConfig[];
   preBattleLines?: { speaker: string; text: string }[];
   boss?: StoryBoss;
@@ -209,4 +209,5 @@ export interface StoryChapter {
   allies?: StoryAlly[];
   reward?: { xp?: number; gold?: number; sp?: number };
   completed?: boolean;
+  isPatrol?: boolean;
 }

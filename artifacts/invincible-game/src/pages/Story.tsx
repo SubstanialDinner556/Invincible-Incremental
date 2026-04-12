@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from "react";
-import { STORY_CHAPTERS } from "@/lib/gameData";
+import { STORY_CHAPTERS, PATROL_MISSIONS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
 import {
   calcPlayerDamage,
@@ -114,6 +114,8 @@ function getSpeakerColor(speaker: string, slotName: string): string {
   if (speaker === "ALLEN") return "#27ae60";
   if (speaker === "TJ") return "#74b9ff";
   if (speaker === "THRAGG") return "#7b0000";
+  if (speaker === "KREGG") return "#6c3483";
+  if (speaker === "DARKER") return "#2c2c2c";
   if (speaker === "YOU" || speaker === slotName) return "#5dade2";
   return "#ecf0f1";
 }
@@ -138,6 +140,8 @@ function DialogueLine({
   const isAllen = speaker === "ALLEN";
   const isTJ = speaker === "TJ";
   const isThragg = speaker === "THRAGG";
+  const isKregg = speaker === "KREGG";
+  const isDarker = speaker === "DARKER";
   const color = getSpeakerColor(speaker, slotName);
 
   const displayName = isPlayer
@@ -154,6 +158,10 @@ function DialogueLine({
     ? "TECH JACKET"
     : isThragg
     ? "THRAGG"
+    : isKregg
+    ? "KREGG"
+    : isDarker
+    ? "THE ETERNAL VANGUARD"
     : speaker;
 
   return (
@@ -197,6 +205,10 @@ function DialogueLine({
           <EnemySprite type="TechJacket" size={64} />
         ) : isThragg ? (
           <EnemySprite type="Thragg" size={64} />
+        ) : isKregg ? (
+          <EnemySprite type="Supreme Viltrumite" size={64} skinTone="#d4c0a0" hairTone="#1a1a2e" />
+        ) : isDarker ? (
+          <EnemySprite type="Supreme Viltrumite" size={64} skinTone="#0a0a14" hairTone="#1a1a2e" />
         ) : (
           <PlayerAvatar size={64} race="Viltrumite" />
         )}
@@ -276,7 +288,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [chopRollMade, setChopRollMade] = useState(false);
   const [chopAvailable, setChopAvailable] = useState(false);
 
-  const chapter = STORY_CHAPTERS.find((c) => c.id === activeChapterId);
+  const chapter = STORY_CHAPTERS.find((c) => c.id === activeChapterId) ?? PATROL_MISSIONS.find((c) => c.id === activeChapterId);
   const storyCompleted: string[] = slot.storyCompleted ?? [];
 
   const addLog = (entry: BattleLogEntry) => {
@@ -331,7 +343,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   };
 
   const startGruntMission = (chId: string, gruntIndex: number) => {
-    const ch = STORY_CHAPTERS.find((c) => c.id === chId);
+    const ch = STORY_CHAPTERS.find((c) => c.id === chId) ?? PATROL_MISSIONS.find((c) => c.id === chId);
     if (!ch?.grunts) return;
     const gruntData = ch.grunts[gruntIndex];
     const e: Enemy = {
@@ -366,7 +378,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
 
   const advanceDialogue = () => {
     if (!chapter) return;
-    const lines = chapter.lines;
+    const lines = chapter.lines ?? [];
     if (lineIndex < lines.length - 1) {
       setLineIndex((i) => i + 1);
     } else {
@@ -462,7 +474,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
 
       // ── Standalone grunt mission completion ──────────────────────────────────
       if (standaloneGruntIdx !== null) {
-        const ch = STORY_CHAPTERS.find((c) => c.id === activeChapterId);
+        const ch = STORY_CHAPTERS.find((c) => c.id === activeChapterId) ?? PATROL_MISSIONS.find((c) => c.id === activeChapterId);
         const gruntData = ch?.grunts?.[standaloneGruntIdx];
         const xpGain = gruntData?.gruntReward?.xp ?? 80;
         const goldGain = gruntData?.gruntReward?.gold ?? 12;
@@ -1460,6 +1472,64 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
             </div>
           );
         })}
+
+        {/* ── Combat Missions (always available) ── */}
+        <div className="mt-2 mb-1">
+          <h2 className="font-black text-base uppercase tracking-widest px-1 mb-2" style={{ color: "#f39c12" }}>
+            ⚔ Combat Missions
+          </h2>
+          <p className="text-xs text-muted-foreground px-1 mb-3">Standalone fights. Always available — no story progress required.</p>
+          <div className="space-y-3">
+            {PATROL_MISSIONS.map((pm) => {
+              const levelOk = slot.level >= pm.levelReq;
+              return (
+                <div key={pm.id} className="card-base" style={{ borderColor: levelOk ? "#f39c1244" : "#33333388", opacity: levelOk ? 1 : 0.5 }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <h3 className="font-black text-sm text-foreground">{pm.title}</h3>
+                      <p className="text-xs text-muted-foreground">Lv.{pm.levelReq} required</p>
+                    </div>
+                    {!levelOk && <span className="text-xs text-muted-foreground font-semibold">Lv.{pm.levelReq}</span>}
+                  </div>
+                  {pm.grunts && pm.grunts.map((grunt, gi) => {
+                    const gruntKey = `${pm.id}_grunt_${gi}`;
+                    const gruntDone = storyCompleted.includes(gruntKey);
+                    return (
+                      <div key={gruntKey} className="flex items-center gap-3 py-2 border-t border-border/30">
+                        <div style={{ flexShrink: 0 }}>
+                          <EnemySprite
+                            type={grunt.spriteType as Enemy["type"]}
+                            size={44}
+                            skinTone={grunt.skinTone}
+                            hairTone={grunt.hairTone}
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-0.5">
+                            <p className="text-sm font-black text-foreground">{grunt.name}</p>
+                            {gruntDone && <span className="text-xs font-bold" style={{ color: "#27ae60" }}>✓</span>}
+                          </div>
+                          <p className="text-xs text-muted-foreground">HP {grunt.hp} · ATK {grunt.atk}</p>
+                          <p className="text-xs" style={{ color: "#f39c12" }}>+{grunt.gruntReward?.xp ?? 0} XP · +{grunt.gruntReward?.gold ?? 0}g</p>
+                        </div>
+                        {levelOk && (
+                          <button
+                            onClick={() => startGruntMission(pm.id, gi)}
+                            className={gruntDone ? "btn-secondary text-xs px-3 py-2" : "btn-primary text-xs px-3 py-2"}
+                            style={{ flexShrink: 0 }}
+                          >
+                            {gruntDone ? "Replay" : "Fight"}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
       </div>
     </div>
   );
