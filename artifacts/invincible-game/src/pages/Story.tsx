@@ -255,6 +255,11 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [allyDown, setAllyDown] = useState(false);
   const [battlePhase, setBattlePhase] = useState<"player_turn" | "enemy_turn" | "father_turn" | "allies_turn" | "finisher">("player_turn");
 
+  // Grunt (pre-boss filler) state
+  const [isGruntFight, setIsGruntFight] = useState(false);
+  const [gruntIndex, setGruntIndex] = useState(0);
+  const gruntIndexRef = useRef(0);
+
   // Wave state
   const [waveIndex, setWaveIndex] = useState(0);
   const waveIndexRef = useRef(0);
@@ -316,10 +321,35 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setLineIndex(0);
     setWaveIndex(0);
     waveIndexRef.current = 0;
+    setGruntIndex(0);
+    gruntIndexRef.current = 0;
+    setIsGruntFight(false);
     setMultiAllyHps([]);
     setMultiAllyMaxHps([]);
     setMultiAllyDowns([]);
     setPhase("dialogue");
+  };
+
+  const startGruntFight = (index: number, restoreHp: boolean) => {
+    if (!chapter?.grunts) return;
+    const gruntData = chapter.grunts[index];
+    const e = scaleWaveEnemy(gruntData, slot);
+    gruntIndexRef.current = index;
+    setGruntIndex(index);
+    setIsGruntFight(true);
+    setEnemy(e);
+    if (restoreHp) setPlayerHp(getPlayerHp(slot));
+    setLog([]);
+    setFinisherUsed(false);
+    setShowChop(false);
+    setWasChopped(false);
+    setChopRollMade(false);
+    setChopAvailable(false);
+    setBattlePhase("player_turn");
+    setPhase("battle");
+    setTimeout(() => {
+      addLog({ actor: "player", text: `${e.name} blocks your path!`, type: "info" });
+    }, 300);
   };
 
   const advanceDialogue = () => {
@@ -328,7 +358,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     if (lineIndex < lines.length - 1) {
       setLineIndex((i) => i + 1);
     } else {
-      if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
+      if (chapter.grunts && chapter.grunts.length > 0) {
+        startGruntFight(0, true);
+      } else if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
         setLineIndex(0);
         setPhase("preBattle");
       } else if (chapter.boss || (chapter.waves && chapter.waves.length > 0)) {
@@ -418,6 +450,35 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     (deadEnemy: Enemy) => {
       if (!chapter) return;
 
+      // ── Grunt fight advancement ───────────────────────────────────────────────
+      if (isGruntFight) {
+        const currentGruntIdx = gruntIndexRef.current;
+        const nextGrunt = currentGruntIdx + 1;
+        addLog({ actor: "player", text: `${deadEnemy.name} defeated!`, type: "finisher" });
+
+        if (chapter.grunts && nextGrunt < chapter.grunts.length) {
+          gruntIndexRef.current = nextGrunt;
+          setGruntIndex(nextGrunt);
+          setFinisherUsed(false);
+          setShowChop(false);
+          setWasChopped(false);
+          setChopRollMade(false);
+          setChopAvailable(false);
+          setTimeout(() => startGruntFight(nextGrunt, false), 1000);
+        } else {
+          setIsGruntFight(false);
+          setTimeout(() => {
+            if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
+              setLineIndex(0);
+              setPhase("preBattle");
+            } else {
+              beginBattle();
+            }
+          }, 900);
+        }
+        return;
+      }
+
       // ── Wave chapter advancement ─────────────────────────────────────────────
       if (chapter.waves && chapter.waves.length > 0) {
         const currentWaveIdx = waveIndexRef.current;
@@ -466,7 +527,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       addLog({ actor: "player", text: `${deadEnemy.name} defeated! Chapter complete!`, type: "info" });
       setTimeout(() => setPhase("victory"), 600);
     },
-    [chapter, slot, storyCompleted, onSlotUpdate, waveIndex]
+    [chapter, slot, storyCompleted, onSlotUpdate, waveIndex, isGruntFight, gruntIndex]
   );
 
   const handleSkill = useCallback(
@@ -475,7 +536,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       const skillData = SKILLS.find((s) => s.id === skillId);
       if (!skillData) return;
 
-      let { damage, crit } = calcPlayerDamage(slot, skillData, enemy);
+      let { damage, crit } = calcPlayerDamage(slot, skillData, enemy, playerHp / maxPlayerHp);
       if (chapter?.boss?.name === "Conquest" && skillId === "backbreaker") {
         damage = Math.max(1, Math.floor(damage * 0.4));
       }

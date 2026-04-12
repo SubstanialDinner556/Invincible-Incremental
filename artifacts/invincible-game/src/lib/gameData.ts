@@ -57,8 +57,8 @@ export const TRAITS: TraitData[] = [
   {
     id: "Invincible",
     name: "Invincible",
-    description: "A fortress in battle — strength and fortitude beyond measure.",
-    bonuses: { strength: 0.20, defense: 0.22 },
+    description: "Unbreakable. Unstoppable. Born to fight until the last breath.",
+    bonuses: { strength: 0.38, defense: 0.35 },
     rarity: "Legendary",
     rarityColor: "#f39c12",
     weight: 5,
@@ -84,6 +84,12 @@ export const STYLES: StyleData[] = [
     name: "Balanced",
     description: "A measured approach with small advantages all around.",
     bonuses: { strength: 0.05, speed: 0.08 },
+  },
+  {
+    id: "WayOfHero",
+    name: "Way of Hero",
+    description: "The more punishment you take, the harder you hit back. Near-death unlocks hidden power.",
+    bonuses: { strength: 0.10 },
   },
 ];
 
@@ -257,7 +263,7 @@ export const ENEMIES: EnemyTemplate[] = [
     type: "Rognarr",
     spriteColor: "#e67e22",
     minLevel: 20,
-    maxLevel: 30,
+    maxLevel: 27,
     baseHp: 950,
     hpPerLevel: 80,
     baseAtk: 95,
@@ -266,6 +272,22 @@ export const ENEMIES: EnemyTemplate[] = [
     defPerLevel: 9,
     xpReward: 480,
     goldReward: 90,
+  },
+  {
+    id: "viltrumite_warlord",
+    name: "Viltrumite Warlord",
+    type: "Battle-Hardened Viltrumite",
+    spriteColor: "#4a0080",
+    minLevel: 25,
+    maxLevel: 32,
+    baseHp: 1400,
+    hpPerLevel: 130,
+    baseAtk: 145,
+    atkPerLevel: 20,
+    baseDef: 90,
+    defPerLevel: 12,
+    xpReward: 800,
+    goldReward: 160,
   },
   {
     id: "supreme_viltrumite",
@@ -325,13 +347,40 @@ export const LOOT_ITEMS: LootItem[] = [
     dropSource: ["battle_hardened"],
     dropChance: 0.12,
   },
+  {
+    id: "warlord_cape",
+    name: "Warlord's Command Cape",
+    description: "A tattered cape taken from a Viltrumite Warlord. Its weight carries authority and raw power.",
+    statBonus: { strength: 14, defense: 6 },
+    equipSlot: "armor",
+    dropSource: ["viltrumite_warlord"],
+    dropChance: 0.15,
+  },
+  {
+    id: "warlord_gauntlet",
+    name: "Warlord's Gauntlet",
+    description: "Reinforced combat gloves from a Viltrumite commanding officer. Hits land harder.",
+    statBonus: { strength: 16 },
+    equipSlot: "shoulders",
+    dropSource: ["viltrumite_warlord"],
+    dropChance: 0.14,
+  },
+  {
+    id: "supreme_chestplate",
+    name: "Supreme Chestplate",
+    description: "Forged in Deep Space. Worn by only the highest rank Viltrumites. Impenetrable.",
+    statBonus: { defense: 22, strength: 8 },
+    equipSlot: "armor",
+    dropSource: ["supreme_viltrumite"],
+    dropChance: 0.08,
+  },
 ];
 
 // ─── PLANET → ENEMY POOL ───────────────────────────────────────────────────────
 
 export const PLANET_ENEMIES: Record<Planet, string[]> = {
   Earth:  ["skrawler", "critter"],
-  Viltrum: ["rogue_viltrumite", "battle_hardened"],
+  Viltrum: ["rogue_viltrumite", "battle_hardened", "viltrumite_warlord"],
   Thraxa:  ["rognarr"],
   Space:   ["supreme_viltrumite"],
 };
@@ -356,6 +405,10 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "NOLAN", text: "You're Viltrumite. Or close enough. This is how we train. This is how we grow." },
       { speaker: "YOU", text: "Fine. Don't hold back." },
       { speaker: "NOLAN", text: "I never do." },
+    ],
+    grunts: [
+      { name: "Viltrumite Recruit", spriteType: "Nolan's Elite", hp: 60, atk: 14, def: 6, skinTone: "#f5cba7", hairTone: "#1a1a2e" },
+      { name: "Viltrumite Guard", spriteType: "Nolan's Elite", hp: 100, atk: 20, def: 10, skinTone: "#c8a882", hairTone: "#2c1810" },
     ],
     preBattleLines: [
       { speaker: "NOLAN", text: "Show me everything you've got. Don't disappoint me." },
@@ -383,6 +436,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "LUCAN", text: "The point being — you're a disgrace. Both of you." },
       { speaker: "YOU", text: "Then let's see you back that up." },
       { speaker: "NOLAN", text: "Stay sharp. I'll cover your back." },
+    ],
+    grunts: [
+      { name: "Lucan's Vanguard", spriteType: "Nolan's Elite", hp: 240, atk: 42, def: 18, skinTone: "#8B5E3C", hairTone: "#1a1a2e" },
     ],
     preBattleLines: [
       { speaker: "LUCAN", text: "Two against one? Fine. I've crushed entire planets alone." },
@@ -414,6 +470,9 @@ export const STORY_CHAPTERS: StoryChapter[] = [
       { speaker: "CONQUEST", text: "Good. Fear makes them dull. I've been waiting a very long time for a fight worth having." },
       { speaker: "YOU", text: "Then stop talking." },
       { speaker: "CONQUEST", text: "Ha. There it is." },
+    ],
+    grunts: [
+      { name: "Conquest's Herald", spriteType: "Nolan's Elite", hp: 450, atk: 68, def: 28, skinTone: "#d4a574", hairTone: "#c0392b" },
     ],
     preBattleLines: [
       { speaker: "CONQUEST", text: "I've broken planets. Crushed generals. You will be nothing but another name I forget." },

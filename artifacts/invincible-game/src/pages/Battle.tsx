@@ -81,7 +81,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     const skillData = SKILLS.find((s) => s.id === skillId);
     if (!skillData) return;
 
-    const { damage, crit } = calcPlayerDamage(slot, skillData, enemy);
+    const { damage, crit } = calcPlayerDamage(slot, skillData, enemy, playerHp / maxPlayerHp);
     const newEnemyHp = Math.max(0, enemy.hp - damage);
     let newEnemy = { ...enemy, hp: newEnemyHp };
 

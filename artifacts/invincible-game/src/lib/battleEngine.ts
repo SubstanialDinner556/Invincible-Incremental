@@ -21,7 +21,7 @@ export function getEffectiveStats(slot: SaveSlot): Stats {
   const rebirths = slot.rebirths ?? 0;
 
   const levelScale = 1 + (slot.level - 1) * 0.04;
-  const rebirthMult = 1 + rebirths * 0.05;
+  const rebirthMult = 1 + rebirths * 0.12;
 
   function applyMult(raw: number, stat: "strength" | "defense" | "speed"): number {
     const totalMult =
@@ -106,9 +106,14 @@ export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
   };
 }
 
-export function calcPlayerDamage(slot: SaveSlot, skill: SkillData, enemy: Enemy): { damage: number; crit: boolean } {
+export function calcPlayerDamage(slot: SaveSlot, skill: SkillData, enemy: Enemy, playerHpPercent = 1.0): { damage: number; crit: boolean } {
   const stats = getEffectiveStats(slot);
-  const raw = Math.floor(stats.strength * skill.damage * (1 + slot.level * 0.02));
+  let strMult = 1.0;
+  if (slot.style === "WayOfHero") {
+    // The lower your HP, the more strength you get (min +10% at full HP, up to +85% near death)
+    strMult = 1.0 + 0.10 + (1 - Math.max(0, Math.min(1, playerHpPercent))) * 0.75;
+  }
+  const raw = Math.floor(stats.strength * strMult * skill.damage * (1 + slot.level * 0.02));
   const reduced = Math.max(1, raw - Math.max(0, enemy.def - enemy.weakened));
   const crit = Math.random() < 0.12;
   const variance = 0.85 + Math.random() * 0.3;

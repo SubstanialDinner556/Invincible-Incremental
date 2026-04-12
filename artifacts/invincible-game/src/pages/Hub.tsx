@@ -237,8 +237,8 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                   </span>
                 </div>
                 <div className="text-xs text-muted-foreground space-y-1 mb-3">
-                  <p>• +10% XP gain per rebirth (currently {(slot.rebirths ?? 0) * 10}% bonus)</p>
-                  <p>• +5% all stats per rebirth (currently {(slot.rebirths ?? 0) * 5}% bonus)</p>
+                  <p>• +20% XP gain per rebirth (currently {(slot.rebirths ?? 0) * 20}% bonus)</p>
+                  <p>• +12% all stats per rebirth (currently {(slot.rebirths ?? 0) * 12}% bonus)</p>
                   <p>• Keeps race, trait, style, appearance, and name</p>
                   <p className="text-destructive">• Resets level, stats, gold, skills to level 1</p>
                 </div>

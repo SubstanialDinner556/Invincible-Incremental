@@ -201,6 +201,7 @@ export interface StoryChapter {
   title: string;
   levelReq: number;
   lines: { speaker: string; text: string }[];
+  grunts?: WaveConfig[];
   preBattleLines?: { speaker: string; text: string }[];
   boss?: StoryBoss;
   waves?: WaveConfig[];
