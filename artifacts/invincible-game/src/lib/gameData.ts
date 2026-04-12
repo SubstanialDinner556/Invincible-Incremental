@@ -191,9 +191,9 @@ export const ENEMIES: EnemyTemplate[] = [
     goldReward: 75,
   },
   {
-    id: "nolans_elite",
-    name: "Nolan's Elite",
-    type: "Nolan's Elite",
+    id: "viltrum_elite",
+    name: "Viltrum Empire Elite",
+    type: "Viltrum Empire Elite",
     spriteColor: "#2c3e50",
     minLevel: 20,
     maxLevel: 999,

@@ -329,7 +329,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
         setLineIndex(0);
         setPhase("preBattle");
-      } else if (chapter.boss) {
+      } else if (chapter.boss || (chapter.waves && chapter.waves.length > 0)) {
         beginBattle();
       } else {
         completeChapter();
@@ -467,6 +467,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       let { damage, crit } = calcPlayerDamage(slot, skillData, enemy);
       if (chapter?.boss?.name === "Conquest" && skillId === "backbreaker") {
         damage = Math.max(1, Math.floor(damage * 0.4));
+      }
+      if (chapter?.boss?.name === "Thragg") {
+        damage = Math.max(1, Math.floor(damage * 0.55));
       }
       const newHp = Math.max(0, enemy.hp - damage);
       const newEnemy = { ...enemy, hp: newHp };
@@ -1023,7 +1026,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     const lines = phase === "dialogue" ? chapter.lines : (chapter.preBattleLines ?? []);
     const line = lines[lineIndex];
     const isLast = lineIndex >= lines.length - 1;
-    const hasBoss = !!chapter.boss;
+    const hasBoss = !!chapter.boss || (!!chapter.waves && chapter.waves.length > 0);
 
     return (
       <div className="min-h-screen flex flex-col bg-background">

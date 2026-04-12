@@ -401,40 +401,42 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     );
   }
 
-  // ── Allen: massive orange alien warrior ─────────────────────────────────────
+  // ── Allen: massive orange alien warrior with single cyclops eye ──────────────
   if (type === "Allen") {
-    const cSkin = skinTone ?? "#d4641e";
+    const cSkin  = skinTone ?? "#d4641e";
     const SKIN_D = "#b85014";
-    const GREEN  = "#27ae60";
+    const GREEN   = "#27ae60";
     const GREEN_D = "#1e8449";
-    const PANTS  = "#8d9ba8";
+    const PANTS   = "#8d9ba8";
     const PANTS_D = "#6d7b88";
-    const BELT   = "#3a2a1a";
+    const BELT    = "#3a2a1a";
     const BOOTS_C = "#5d3a1a";
-    const BADGE  = "#c8d0d4";
+    const BADGE   = "#c8d0d4";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
           {/* Round alien head */}
           <rect x="10" y="2"  width="12" height="9"  fill={cSkin}/>
-          <rect x="9"  y="5"  width="1"  height="6"  fill={cSkin}/>
-          <rect x="22" y="5"  width="1"  height="6"  fill={cSkin}/>
-          {/* Brow ridges */}
-          <rect x="12" y="4"  width="2"  height="1"  fill={SKIN_D}/>
-          <rect x="18" y="4"  width="2"  height="1"  fill={SKIN_D}/>
-          {/* Small alien eyes */}
-          <rect x="12" y="5"  width="2"  height="1"  fill="#1a0a00"/>
-          <rect x="18" y="5"  width="2"  height="1"  fill="#1a0a00"/>
-          {/* Wide jaw */}
-          <rect x="10" y="10" width="12" height="2"  fill={SKIN_D}/>
+          <rect x="9"  y="5"  width="1"  height="5"  fill={cSkin}/>
+          <rect x="22" y="5"  width="1"  height="5"  fill={cSkin}/>
+          {/* Single big cyclops eye centered */}
+          <rect x="12" y="5"  width="8"  height="4"  fill="#f0f0f0"/>
+          <rect x="13" y="4"  width="6"  height="1"  fill={SKIN_D}/>
+          <rect x="15" y="5"  width="2"  height="3"  fill="#1a0a00"/>
+          <rect x="15" y="5"  width="1"  height="1"  fill="#ffffff"/>
+          {/* Wide grinning mouth */}
+          <rect x="11" y="9"  width="10" height="1"  fill="#1a0a00"/>
+          <rect x="10" y="9"  width="1"  height="2"  fill="#1a0a00"/>
+          <rect x="21" y="9"  width="1"  height="2"  fill="#1a0a00"/>
+          <rect x="12" y="10" width="8"  height="1"  fill="#fff"/>
           {/* Thick neck */}
-          <rect x="13" y="12" width="6"  height="2"  fill={cSkin}/>
+          <rect x="13" y="11" width="6"  height="2"  fill={cSkin}/>
         </>}
-        {/* Massive orange shoulder muscles */}
-        <rect x="3"  y="13" width="6"  height="8"  fill={cSkin}/>
-        <rect x="23" y="13" width="6"  height="8"  fill={cSkin}/>
-        <rect x="3"  y="13" width="2"  height="8"  fill={SKIN_D}/>
-        <rect x="27" y="13" width="2"  height="8"  fill={SKIN_D}/>
+        {/* Shorter orange shoulder muscles */}
+        <rect x="5"  y="13" width="5"  height="8"  fill={cSkin}/>
+        <rect x="22" y="13" width="5"  height="8"  fill={cSkin}/>
+        <rect x="5"  y="13" width="2"  height="8"  fill={SKIN_D}/>
+        <rect x="25" y="13" width="2"  height="8"  fill={SKIN_D}/>
         {/* Green shirt/chest */}
         <rect x="9"  y="13" width="14" height="9"  fill={GREEN}/>
         <rect x="9"  y="13" width="14" height="1"  fill={GREEN_D}/>
@@ -448,14 +450,14 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         {/* Belt */}
         <rect x="9"  y="22" width="14" height="2"  fill={BELT}/>
         <rect x="14" y="22" width="4"  height="2"  fill="#5a4a3a"/>
-        {/* Green upper arm sleeve */}
-        <rect x="4"  y="21" width="4"  height="6"  fill={GREEN}/>
-        <rect x="24" y="21" width="4"  height="6"  fill={GREEN}/>
-        {/* Orange forearms/hands */}
-        <rect x="3"  y="27" width="5"  height="4"  fill={cSkin}/>
-        <rect x="24" y="27" width="5"  height="4"  fill={cSkin}/>
-        <rect x="3"  y="27" width="1"  height="4"  fill={SKIN_D}/>
-        <rect x="28" y="27" width="1"  height="4"  fill={SKIN_D}/>
+        {/* Green upper arm sleeve — shorter reach */}
+        <rect x="6"  y="21" width="3"  height="5"  fill={GREEN}/>
+        <rect x="23" y="21" width="3"  height="5"  fill={GREEN}/>
+        {/* Orange forearms/hands — pulled in */}
+        <rect x="5"  y="26" width="4"  height="4"  fill={cSkin}/>
+        <rect x="23" y="26" width="4"  height="4"  fill={cSkin}/>
+        <rect x="5"  y="26" width="1"  height="4"  fill={SKIN_D}/>
+        <rect x="26" y="26" width="1"  height="4"  fill={SKIN_D}/>
         {/* Gray pants */}
         <rect x="9"  y="24" width="5"  height="7"  fill={PANTS}/>
         <rect x="18" y="24" width="5"  height="7"  fill={PANTS}/>
@@ -473,91 +475,93 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     );
   }
 
-  // ── Tech Jacket: lean sci-fi exo-suit ────────────────────────────────────────
+  // ── Tech Jacket: lean exo-suit with human inside ─────────────────────────────
   if (type === "TechJacket") {
     const ARMOR   = "#c8e6f0";
     const ARMOR_D = "#9ab8cc";
     const NAVY    = "#1a2c4a";
     const TEAL    = "#00cec9";
-    const BLUE    = "#74b9ff";
     const GRAY    = "#8fa4b4";
+    const SKIN_H  = "#f0c8a0";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
-          {/* Dome helmet top */}
-          <rect x="12" y="1"  width="8"  height="2"  fill={ARMOR}/>
-          <rect x="10" y="3"  width="12" height="6"  fill={ARMOR}/>
-          <rect x="9"  y="5"  width="2"  height="5"  fill={ARMOR}/>
-          <rect x="21" y="5"  width="2"  height="5"  fill={ARMOR}/>
-          <rect x="10" y="3"  width="12" height="1"  fill="#f0f8ff"/>
+          {/* Dome helmet top — narrower */}
+          <rect x="13" y="1"  width="6"  height="2"  fill={ARMOR}/>
+          <rect x="11" y="3"  width="10" height="5"  fill={ARMOR}/>
+          <rect x="10" y="4"  width="1"  height="5"  fill={ARMOR}/>
+          <rect x="21" y="4"  width="1"  height="5"  fill={ARMOR}/>
+          <rect x="11" y="3"  width="10" height="1"  fill="#f0f8ff"/>
           {/* Dark visor band */}
-          <rect x="10" y="6"  width="12" height="4"  fill={NAVY}/>
-          {/* Teal main eye/lens */}
-          <rect x="12" y="7"  width="6"  height="2"  fill={TEAL}/>
-          {/* Blue accent eye left */}
-          <rect x="11" y="7"  width="2"  height="2"  fill={BLUE}/>
+          <rect x="11" y="6"  width="10" height="4"  fill={NAVY}/>
+          {/* Human face inside visor */}
+          <rect x="13" y="7"  width="6"  height="3"  fill={SKIN_H}/>
+          <rect x="13" y="7"  width="2"  height="1"  fill="#1a1a2e"/>
+          <rect x="17" y="7"  width="2"  height="1"  fill="#1a1a2e"/>
+          <rect x="13" y="8"  width="2"  height="1"  fill="#f8f8f8"/>
+          <rect x="17" y="8"  width="2"  height="1"  fill="#f8f8f8"/>
+          <rect x="14" y="8"  width="1"  height="1"  fill="#74b9ff"/>
+          <rect x="18" y="8"  width="1"  height="1"  fill="#74b9ff"/>
+          <rect x="14" y="9"  width="4"  height="1"  fill="#b05050"/>
+          {/* Visor teal glint strip */}
+          <rect x="11" y="6"  width="10" height="1"  fill={TEAL}/>
           {/* Helmet chin */}
-          <rect x="11" y="10" width="10" height="1"  fill={ARMOR_D}/>
+          <rect x="12" y="10" width="8"  height="1"  fill={ARMOR_D}/>
         </>}
         {/* Neck collar (dark) */}
         <rect x="14" y="11" width="4"  height="2"  fill={NAVY}/>
-        {/* Round shoulder pads */}
-        <rect x="5"  y="13" width="6"  height="5"  fill={ARMOR}/>
-        <rect x="21" y="13" width="6"  height="5"  fill={ARMOR}/>
-        <rect x="5"  y="13" width="6"  height="1"  fill="#f0f8ff"/>
-        <rect x="21" y="13" width="6"  height="1"  fill="#f0f8ff"/>
-        <rect x="4"  y="14" width="2"  height="4"  fill={ARMOR}/>
-        <rect x="26" y="14" width="2"  height="4"  fill={ARMOR}/>
+        {/* Narrow shoulder pads */}
+        <rect x="7"  y="13" width="4"  height="5"  fill={ARMOR}/>
+        <rect x="21" y="13" width="4"  height="5"  fill={ARMOR}/>
+        <rect x="7"  y="13" width="4"  height="1"  fill="#f0f8ff"/>
+        <rect x="21" y="13" width="4"  height="1"  fill="#f0f8ff"/>
         {/* Light armor flanks */}
-        <rect x="8"  y="18" width="2"  height="7"  fill={ARMOR}/>
-        <rect x="22" y="18" width="2"  height="7"  fill={ARMOR}/>
-        {/* Dark navy chest (hexagonal pattern) */}
-        <rect x="10" y="18" width="12" height="7"  fill={NAVY}/>
-        <rect x="10" y="19" width="12" height="1"  fill="#2a4060"/>
-        <rect x="10" y="21" width="12" height="1"  fill="#2a4060"/>
-        <rect x="10" y="23" width="12" height="1"  fill="#2a4060"/>
+        <rect x="9"  y="18" width="2"  height="7"  fill={ARMOR}/>
+        <rect x="21" y="18" width="2"  height="7"  fill={ARMOR}/>
+        {/* Dark navy chest — narrower */}
+        <rect x="11" y="18" width="10" height="7"  fill={NAVY}/>
+        <rect x="11" y="19" width="10" height="1"  fill="#2a4060"/>
+        <rect x="11" y="21" width="10" height="1"  fill="#2a4060"/>
+        <rect x="11" y="23" width="10" height="1"  fill="#2a4060"/>
         <rect x="14" y="18" width="1"  height="7"  fill="#2a4060"/>
-        <rect x="18" y="18" width="1"  height="7"  fill="#2a4060"/>
-        <rect x="10" y="18" width="12" height="1"  fill={TEAL}/>
-        {/* Left arm */}
-        <rect x="6"  y="18" width="4"  height="6"  fill={ARMOR}/>
-        <rect x="5"  y="21" width="2"  height="3"  fill={ARMOR}/>
-        <rect x="6"  y="24" width="3"  height="5"  fill={NAVY}/>
-        {/* Right arm */}
-        <rect x="22" y="18" width="4"  height="6"  fill={ARMOR}/>
-        <rect x="25" y="21" width="2"  height="3"  fill={ARMOR}/>
-        <rect x="23" y="24" width="3"  height="5"  fill={NAVY}/>
+        <rect x="17" y="18" width="1"  height="7"  fill="#2a4060"/>
+        <rect x="11" y="18" width="10" height="1"  fill={TEAL}/>
+        {/* Left arm — slimmer */}
+        <rect x="7"  y="18" width="3"  height="5"  fill={ARMOR}/>
+        <rect x="8"  y="23" width="2"  height="5"  fill={NAVY}/>
+        {/* Right arm — slimmer */}
+        <rect x="22" y="18" width="3"  height="5"  fill={ARMOR}/>
+        <rect x="22" y="23" width="2"  height="5"  fill={NAVY}/>
         {/* Waist connector */}
-        <rect x="10" y="25" width="12" height="2"  fill={GRAY}/>
-        {/* Thigh armor */}
-        <rect x="11" y="27" width="4"  height="3"  fill={ARMOR}/>
-        <rect x="17" y="27" width="4"  height="3"  fill={ARMOR}/>
+        <rect x="11" y="25" width="10" height="2"  fill={GRAY}/>
+        {/* Thigh armor — narrower */}
+        <rect x="12" y="27" width="3"  height="3"  fill={ARMOR}/>
+        <rect x="17" y="27" width="3"  height="3"  fill={ARMOR}/>
         {/* Knee pads */}
-        <rect x="11" y="28" width="4"  height="2"  fill={ARMOR_D}/>
-        <rect x="17" y="28" width="4"  height="2"  fill={ARMOR_D}/>
+        <rect x="12" y="28" width="3"  height="2"  fill={ARMOR_D}/>
+        <rect x="17" y="28" width="3"  height="2"  fill={ARMOR_D}/>
         {/* Lower legs */}
         <rect x="12" y="30" width="3"  height="2"  fill={ARMOR}/>
         <rect x="17" y="30" width="3"  height="2"  fill={ARMOR}/>
         {/* Flat foot plates */}
         <rect x="11" y="31" width="5"  height="1"  fill={ARMOR_D}/>
-        <rect x="17" y="31" width="5"  height="1"  fill={ARMOR_D}/>
+        <rect x="16" y="31" width="5"  height="1"  fill={ARMOR_D}/>
         {damaged && <ViltruDamageMarks/>}
       </svg>
     );
   }
 
-  // ── Thragg: imposing Viltrumite overlord ─────────────────────────────────────
+  // ── Thragg: supreme Viltrumite overlord ──────────────────────────────────────
   if (type === "Thragg") {
-    const cSkin  = skinTone ?? "#d4c4a0";
-    const RED_S  = "#c0392b";
-    const RED_D  = "#922b21";
-    const RED_L  = "#e74c3c";
-    const CLOTH  = "#c0c0c8";
-    const CLOTH_D = "#a0a0b0";
+    const cSkin   = skinTone ?? "#d4c4a0";
+    const RED_S   = "#c0392b";
+    const RED_D   = "#922b21";
     const BOOTS_C = "#7b241c";
-    const HAIR   = hairTone ?? "#1a1a1a";
-    const LOGO   = "#8b0000";
-    const LOGO_D = "#5a0000";
+    const HAIR    = hairTone ?? "#1a1a1a";
+    const GRAY_T  = "#909090";
+    const GRAY_TD = "#707070";
+    const LOGO    = "#909090";
+    const LOGO_D  = "#707070";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
@@ -591,34 +595,37 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         </>}
         {/* Red Viltrumite suit body */}
         <rect x="10" y="15" width="12" height="9"  fill={RED_S}/>
-        <rect x="10" y="15" width="12" height="1"  fill={RED_L}/>
+        {/* Gray accent lines across top of suit */}
+        <rect x="10" y="15" width="12" height="1"  fill={GRAY_T}/>
+        <rect x="10" y="17" width="12" height="1"  fill={GRAY_TD}/>
+        {/* Center seam — red-dark */}
         <rect x="15" y="15" width="2"  height="9"  fill={RED_D}/>
-        {/* Viltrumite 3-bar pillar logo */}
+        {/* Viltrumite 3-bar pillar logo — GRAY */}
         <rect x="11" y="18" width="2"  height="4"  fill={LOGO}/>
         <rect x="14" y="16" width="2"  height="6"  fill={LOGO_D}/>
         <rect x="17" y="18" width="2"  height="4"  fill={LOGO}/>
         <rect x="11" y="22" width="9"  height="1"  fill={LOGO}/>
         {/* Red pauldrons */}
-        <rect x="7"  y="14" width="4"  height="6"  fill={RED_S}/>
-        <rect x="21" y="14" width="4"  height="6"  fill={RED_S}/>
-        <rect x="7"  y="14" width="4"  height="1"  fill={RED_L}/>
-        <rect x="21" y="14" width="4"  height="1"  fill={RED_L}/>
-        {/* Arms */}
-        <rect x="7"  y="20" width="3"  height="8"  fill={RED_S}/>
-        <rect x="22" y="20" width="3"  height="8"  fill={RED_S}/>
+        <rect x="8"  y="14" width="3"  height="6"  fill={RED_S}/>
+        <rect x="21" y="14" width="3"  height="6"  fill={RED_S}/>
+        <rect x="8"  y="14" width="3"  height="1"  fill={GRAY_T}/>
+        <rect x="21" y="14" width="3"  height="1"  fill={GRAY_T}/>
+        {/* Arms — shorter / pulled in */}
+        <rect x="8"  y="20" width="2"  height="7"  fill={RED_S}/>
+        <rect x="22" y="20" width="2"  height="7"  fill={RED_S}/>
         {/* Hands */}
-        <rect x="7"  y="27" width="3"  height="3"  fill={cSkin}/>
-        <rect x="22" y="27" width="3"  height="3"  fill={cSkin}/>
+        <rect x="8"  y="27" width="2"  height="3"  fill={cSkin}/>
+        <rect x="22" y="27" width="2"  height="3"  fill={cSkin}/>
         {/* Dark red belt */}
         <rect x="10" y="24" width="12" height="2"  fill={RED_D}/>
-        {/* Gray cloth apron */}
-        <rect x="11" y="26" width="10" height="4"  fill={CLOTH}/>
-        <rect x="15" y="26" width="2"  height="3"  fill={CLOTH_D}/>
-        <rect x="10" y="26" width="2"  height="3"  fill={CLOTH_D}/>
-        <rect x="20" y="26" width="2"  height="3"  fill={CLOTH_D}/>
-        {/* Red suit legs */}
-        <rect x="10" y="26" width="4"  height="2"  fill={RED_S}/>
-        <rect x="18" y="26" width="4"  height="2"  fill={RED_S}/>
+        {/* Gray Viltrumite waist cloth */}
+        <rect x="12" y="26" width="8"  height="4"  fill={GRAY_T}/>
+        <rect x="15" y="26" width="2"  height="3"  fill={GRAY_TD}/>
+        <rect x="11" y="25" width="3"  height="2"  fill={GRAY_TD}/>
+        <rect x="18" y="25" width="3"  height="2"  fill={GRAY_TD}/>
+        {/* Red suit legs (visible beside cloth) */}
+        <rect x="10" y="26" width="2"  height="3"  fill={RED_S}/>
+        <rect x="20" y="26" width="2"  height="3"  fill={RED_S}/>
         {/* Dark red boots */}
         <rect x="10" y="29" width="4"  height="3"  fill={BOOTS_C}/>
         <rect x="18" y="29" width="4"  height="3"  fill={BOOTS_C}/>

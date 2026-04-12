@@ -95,7 +95,7 @@ export type MissionTier = "skrawlers" | "rogue_viltrumites" | "battle_hardened" 
 export interface EnemyTemplate {
   id: string;
   name: string;
-  type: "Skrawler" | "Critter" | "Rogue Viltrumite" | "Battle-Hardened Viltrumite" | "Nolan's Elite";
+  type: "Skrawler" | "Critter" | "Rogue Viltrumite" | "Battle-Hardened Viltrumite" | "Nolan's Elite" | "Lucan" | "Conquest" | "Allen" | "TechJacket" | "Thragg" | "Viltrum Empire Elite";
   spriteColor: string;
   minLevel: number;
   maxLevel: number;
