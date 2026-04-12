@@ -70,6 +70,7 @@ export function loadAllSlots(): (SaveSlot | null)[] {
       }
       if (slot && slot.winStreak === undefined) slot.winStreak = 0;
       if (slot && !slot.storyCompleted) slot.storyCompleted = [];
+      // fatherName is intentionally left undefined here — Story.tsx assigns it on first visit
       return slot;
     });
   } catch {

@@ -85,6 +85,7 @@ export interface SaveSlot {
   autoTrainPending: { strength: number; defense: number; speed: number };
   winStreak: number;
   storyCompleted: string[];
+  fatherName?: string;
   createdAt: string;
   lastSaved: string;
 }

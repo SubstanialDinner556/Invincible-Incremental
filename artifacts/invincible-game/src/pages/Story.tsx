@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { STORY_CHAPTERS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
 import {
@@ -33,8 +33,30 @@ const VILTRUMITE_NAMES = [
   "Rekt", "Kreig", "Voss", "Katan", "Valen", "Droth",
 ];
 
-function pickFatherName(): string {
-  return VILTRUMITE_NAMES[Math.floor(Math.random() * VILTRUMITE_NAMES.length)];
+function nameSimilarity(a: string, b: string): number {
+  const na = a.toLowerCase();
+  const nb = b.toLowerCase();
+  const setA = new Set(na.split(""));
+  const setB = new Set(nb.split(""));
+  let shared = 0;
+  setA.forEach((ch) => { if (setB.has(ch)) shared++; });
+  const firstBonus = na[0] === nb[0] ? 3 : 0;
+  const lengthPenalty = Math.abs(na.length - nb.length) * 0.5;
+  return shared * 2 + firstBonus - lengthPenalty;
+}
+
+function pickFatherNameFor(playerName: string): string {
+  const candidates = VILTRUMITE_NAMES.filter(
+    (n) => n.toLowerCase() !== playerName.toLowerCase()
+  );
+  if (candidates.length === 0) return VILTRUMITE_NAMES[0];
+  let best = candidates[0];
+  let bestScore = nameSimilarity(playerName, best);
+  for (let i = 1; i < candidates.length; i++) {
+    const score = nameSimilarity(playerName, candidates[i]);
+    if (score > bestScore) { best = candidates[i]; bestScore = score; }
+  }
+  return best;
 }
 
 function scaleStoryBoss(boss: StoryBoss, slot: SaveSlot, displayName: string): Enemy {
@@ -156,7 +178,17 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [phase, setPhase] = useState<StoryPhase>("list");
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [lineIndex, setLineIndex] = useState(0);
-  const [fatherName] = useState(() => pickFatherName());
+  const [fatherName] = useState<string>(() =>
+    slot.fatherName ?? pickFatherNameFor(slot.name)
+  );
+
+  // Persist the generated name on first visit (only runs once after mount)
+  useEffect(() => {
+    if (!slot.fatherName) {
+      onSlotUpdate({ ...slot, fatherName });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Battle state
   const [enemy, setEnemy] = useState<Enemy | null>(null);
