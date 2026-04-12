@@ -108,7 +108,7 @@ export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
 
 export function calcPlayerDamage(slot: SaveSlot, skill: SkillData, enemy: Enemy): { damage: number; crit: boolean } {
   const stats = getEffectiveStats(slot);
-  const raw = Math.floor(stats.strength * skill.damage * (1 + slot.level * 0.05));
+  const raw = Math.floor(stats.strength * skill.damage * (1 + slot.level * 0.02));
   const reduced = Math.max(1, raw - Math.max(0, enemy.def - enemy.weakened));
   const crit = Math.random() < 0.12;
   const variance = 0.85 + Math.random() * 0.3;
