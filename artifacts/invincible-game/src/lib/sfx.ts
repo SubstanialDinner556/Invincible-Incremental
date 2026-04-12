@@ -193,6 +193,18 @@ export function playConquestVoiceLine() {
   } catch (_) {}
 }
 
+let thraggTauntAudio: HTMLAudioElement | null = null;
+export function playThraggTauntSfx() {
+  try {
+    if (!thraggTauntAudio) {
+      thraggTauntAudio = new Audio(import.meta.env.BASE_URL + "thragg-taunt.mp3");
+      thraggTauntAudio.volume = 0.95;
+    }
+    thraggTauntAudio.currentTime = 0;
+    thraggTauntAudio.play().catch(() => {});
+  } catch (_) {}
+}
+
 export function playDialogueSfx(sfxId: string): Promise<void> {
   return new Promise((resolve) => {
     try {

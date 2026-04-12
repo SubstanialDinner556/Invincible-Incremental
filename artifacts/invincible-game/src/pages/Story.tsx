@@ -10,7 +10,7 @@ import {
   getEffectiveStats,
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
-import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine, playFatherDefianceSfx, playCritSfx, playPlayerHurtSfx, playDialogueSfx } from "@/lib/sfx";
+import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine, playFatherDefianceSfx, playCritSfx, playPlayerHurtSfx, playDialogueSfx, playThraggTauntSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId, StoryBoss, WaveConfig, StoryAlly } from "@/types/game";
@@ -260,6 +260,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
   const [strBoostTurns, setStrBoostTurns] = useState(0);
   const [critFlash, setCritFlash] = useState(false);
+  const [thraggTaunted, setThraggTaunted] = useState(false);
+  const [thraggBulge, setThraggBulge] = useState(false);
+  const [playerBattered, setPlayerBattered] = useState(false);
   const [allyDmgFloat, setAllyDmgFloat] = useState<{ val: number } | null>(null);
   const [allyHp, setAllyHp] = useState(0);
   const [allyMaxHp, setAllyMaxHp] = useState(0);
@@ -399,6 +402,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       setWasChopped(false);
       setChopRollMade(false);
       setChopAvailable(false);
+      setThraggTaunted(false);
+      setThraggBulge(false);
+      setPlayerBattered(false);
       setBattlePhase("player_turn");
       setPhase("battle");
       if (currentWave === 0) {
@@ -428,6 +434,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setWasChopped(false);
     setChopRollMade(false);
     setChopAvailable(false);
+    setThraggTaunted(false);
+    setThraggBulge(false);
+    setPlayerBattered(false);
     setAllyDown(false);
     setBattlePhase("player_turn");
     setPhase("battle");
@@ -459,6 +468,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
           setWasChopped(false);
           setChopRollMade(false);
           setChopAvailable(false);
+          setThraggTaunted(false);
+          setThraggBulge(false);
+          setPlayerBattered(false);
           setTimeout(() => {
             const waveData = chapter.waves![nextWave];
             const e = scaleWaveEnemy(waveData, slot);
@@ -724,6 +736,16 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       playPlayerHurtSfx();
       showPlayerDmgFloat(dmg, enemyCrit);
       setPlayerHp(newHp);
+      if (!thraggTaunted && chapter?.boss?.name === "Thragg" && newHp > 0 && newHp <= maxPlayerHp * 0.5 && currentPlayerHp > maxPlayerHp * 0.5) {
+        setThraggTaunted(true);
+        setPlayerBattered(true);
+        playThraggTauntSfx();
+        addLog({ actor: "enemy", text: `Thragg: "YOU'RE FUCKING HOPELESS!"`, type: "finisher" });
+        setThraggBulge(true);
+        setTimeout(() => setThraggBulge(false), 600);
+        setTimeout(() => setBattlePhase("player_turn"), 1200);
+        return;
+      }
       if (newHp <= 0) {
         addLog({ actor: "enemy", text: `${slot.name} has been defeated!`, type: "death" });
         setTimeout(() => setPhase("defeat"), 600);
@@ -874,6 +896,18 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                     damaged={playerHp < maxPlayerHp * 0.5}
                     chopped={showPlayerChop}
                   />
+                  {playerBattered && (
+                    <svg width={boss?.allyName || hasMultiAlly ? 84 : 100} height={boss?.allyName || hasMultiAlly ? 84 : 100} viewBox="0 0 32 32" style={{ position: "absolute", top: 0, left: 0, imageRendering: "pixelated", pointerEvents: "none" }}>
+                      <rect x="8" y="9" width="3" height="5" fill="#8b0000" opacity="0.55" />
+                      <rect x="20" y="7" width="2" height="4" fill="#c0392b" opacity="0.6" />
+                      <rect x="11" y="17" width="4" height="2" fill="#8b0000" opacity="0.45" />
+                      <rect x="18" y="20" width="3" height="3" fill="#c0392b" opacity="0.4" />
+                      <rect x="13" y="5" width="6" height="1" fill="#8b0000" opacity="0.5" />
+                      <rect x="9" y="13" width="2" height="2" fill="#555" opacity="0.5" />
+                      <rect x="21" y="15" width="2" height="2" fill="#555" opacity="0.4" />
+                      <rect x="15" y="9" width="1" height="3" fill="#c0392b" opacity="0.5" />
+                    </svg>
+                  )}
                   {showPlayerChop && (
                     <ChopOverlay
                       skinColor={slot.appearance?.skinColor ?? "#e8d5b7"}
@@ -898,7 +932,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                   -{dmgFloat.val}{dmgFloat.crit ? " CRIT!" : ""}
                 </div>
               )}
-              <div style={{ position: "relative", filter: "drop-shadow(0 0 12px #c0392b88)" }}>
+              <div style={{ position: "relative", filter: "drop-shadow(0 0 12px #c0392b88)", transition: "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)", transform: thraggBulge ? "scale(1.35)" : "scale(1)" }}>
                 {critFlash && (
                   <div style={{ position: "absolute", inset: -8, borderRadius: 8, backgroundColor: "#fff", opacity: 0.7, zIndex: 20, pointerEvents: "none", animation: "critFlashAnim 350ms ease-out forwards" }} />
                 )}

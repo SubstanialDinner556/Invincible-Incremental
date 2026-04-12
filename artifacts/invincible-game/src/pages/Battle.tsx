@@ -13,7 +13,7 @@ import {
 } from "@/lib/battleEngine";
 import { SKILLS, LOOT_ITEMS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
-import { playSkillSfx, playChopFinisherSfx, playCritSfx, playPlayerHurtSfx } from "@/lib/sfx";
+import { playSkillSfx, playChopFinisherSfx, playCritSfx, playPlayerHurtSfx, playThraggTauntSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId } from "@/types/game";
@@ -46,6 +46,9 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const [skillCooldowns, setSkillCooldowns] = useState<Record<string, number>>({});
   const [strBoostTurns, setStrBoostTurns] = useState(0);
   const [critFlash, setCritFlash] = useState(false);
+  const [thraggTaunted, setThraggTaunted] = useState(false);
+  const [thraggBulge, setThraggBulge] = useState(false);
+  const [playerBattered, setPlayerBattered] = useState(false);
 
   const addLog = (entry: BattleLogEntry) => {
     setLog((prev) => [entry, ...prev].slice(0, 12));
@@ -171,6 +174,16 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     playPlayerHurtSfx();
     showPlayerDmgFloat(dmg, enemyCrit);
     setPlayerHp(newHp);
+    if (!thraggTaunted && currentEnemy.type === "Thragg" && newHp > 0 && newHp <= maxPlayerHp * 0.5 && currentPlayerHp > maxPlayerHp * 0.5) {
+      setThraggTaunted(true);
+      setPlayerBattered(true);
+      playThraggTauntSfx();
+      addLog({ actor: "enemy", text: `Thragg: "YOU'RE FUCKING HOPELESS!"`, type: "finisher" });
+      setThraggBulge(true);
+      setTimeout(() => setThraggBulge(false), 600);
+      setTimeout(() => setPhase("player_turn"), 1200);
+      return;
+    }
     if (newHp <= 0) {
       const defeatedSlot: SaveSlot = { ...slot, winStreak: 0 };
       saveSlot(defeatedSlot);
@@ -225,6 +238,9 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     setChopAvailable(false);
     setShowChop(false);
     setWasChopped(false);
+    setThraggTaunted(false);
+    setThraggBulge(false);
+    setPlayerBattered(false);
     setPhase("intro");
     addLog({ actor: "player", text: `A wild ${newEnemy.name} appears!`, type: "info" });
     setTimeout(() => setPhase("player_turn"), 400);
@@ -263,6 +279,18 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 chopped={showPlayerChop}
                 equippedItems={slot.equippedItems}
               />
+              {playerBattered && (
+                <svg width={100} height={100} viewBox="0 0 32 32" style={{ position: "absolute", top: 0, left: 0, imageRendering: "pixelated", pointerEvents: "none" }}>
+                  <rect x="8" y="9" width="3" height="5" fill="#8b0000" opacity="0.55" />
+                  <rect x="20" y="7" width="2" height="4" fill="#c0392b" opacity="0.6" />
+                  <rect x="11" y="17" width="4" height="2" fill="#8b0000" opacity="0.45" />
+                  <rect x="18" y="20" width="3" height="3" fill="#c0392b" opacity="0.4" />
+                  <rect x="13" y="5" width="6" height="1" fill="#8b0000" opacity="0.5" />
+                  <rect x="9" y="13" width="2" height="2" fill="#555" opacity="0.5" />
+                  <rect x="21" y="15" width="2" height="2" fill="#555" opacity="0.4" />
+                  <rect x="15" y="9" width="1" height="3" fill="#c0392b" opacity="0.5" />
+                </svg>
+              )}
               {showPlayerChop && (
                 <ChopOverlay
                   skinColor={slot.appearance?.skinColor ?? "#e8d5b7"}
@@ -288,7 +316,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 -{dmgFloat.val}{dmgFloat.crit ? " CRIT!" : ""}
               </div>
             )}
-            <div style={{ position: "relative" }}>
+            <div style={{ position: "relative", transition: "transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)", transform: thraggBulge ? "scale(1.35)" : "scale(1)" }}>
               {critFlash && (
                 <div style={{ position: "absolute", inset: -8, borderRadius: 8, backgroundColor: "#fff", opacity: 0.7, zIndex: 20, pointerEvents: "none", animation: "critFlashAnim 350ms ease-out forwards" }} />
               )}
