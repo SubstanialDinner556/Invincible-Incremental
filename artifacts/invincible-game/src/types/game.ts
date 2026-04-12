@@ -149,6 +149,22 @@ export interface StoryBoss {
   allyDamagePerRound?: number;
 }
 
+export interface StoryAlly {
+  name: string;
+  spriteType: "Nolan" | "Allen" | "TechJacket";
+  damagePerRound: number;
+}
+
+export interface WaveConfig {
+  name: string;
+  spriteType: string;
+  hp: number;
+  atk: number;
+  def: number;
+  skinTone?: string;
+  hairTone?: string;
+}
+
 export interface StoryChapter {
   id: string;
   title: string;
@@ -156,6 +172,8 @@ export interface StoryChapter {
   lines: { speaker: string; text: string }[];
   preBattleLines?: { speaker: string; text: string }[];
   boss?: StoryBoss;
+  waves?: WaveConfig[];
+  allies?: StoryAlly[];
   reward?: { xp?: number; gold?: number; sp?: number };
   completed?: boolean;
 }

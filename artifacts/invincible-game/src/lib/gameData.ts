@@ -293,6 +293,67 @@ export const STORY_CHAPTERS: StoryChapter[] = [
     },
     reward: { xp: 1500, sp: 5, gold: 400 },
   },
+  {
+    id: "ch4",
+    title: "Chapter 4 — Thragg's Forces",
+    levelReq: 20,
+    lines: [
+      { speaker: "NOLAN", text: "They're here. Thragg's forces. Every last one." },
+      { speaker: "YOU", text: "There are too many of them..." },
+      { speaker: "ALLEN", text: "Relax. You've got backup this time." },
+      { speaker: "TJ", text: "Systems online. All weapons hot." },
+      { speaker: "NOLAN", text: "Stay tight. Don't give them a single opening." },
+      { speaker: "YOU", text: "Seven of them. We take them one at a time." },
+      { speaker: "ALLEN", text: "Been waiting years for a fight like this. Let's go." },
+    ],
+    preBattleLines: [
+      { speaker: "ALLEN", text: "First wave incoming — stay on your feet." },
+      { speaker: "YOU", text: "We hold this line. No matter what." },
+    ],
+    allies: [
+      { name: "Allen", spriteType: "Allen", damagePerRound: 26 },
+      { name: "Tech Jacket", spriteType: "TechJacket", damagePerRound: 20 },
+      { name: "Nolan", spriteType: "Nolan", damagePerRound: 22 },
+    ],
+    waves: [
+      { name: "Thragg's Vanguard",   spriteType: "Nolan's Elite", hp: 130, atk: 30, def: 14, skinTone: "#e8d5c0", hairTone: "#1a1a1a" },
+      { name: "Thragg's Soldier",    spriteType: "Nolan's Elite", hp: 150, atk: 34, def: 16, skinTone: "#c8a882", hairTone: "#2c1810" },
+      { name: "Thragg's Enforcer",   spriteType: "Nolan's Elite", hp: 170, atk: 38, def: 18, skinTone: "#d4a574", hairTone: "#1a1a2e" },
+      { name: "Thragg's Guard",      spriteType: "Nolan's Elite", hp: 190, atk: 42, def: 20, skinTone: "#e0c8a0", hairTone: "#4a3728" },
+      { name: "Thragg's Champion",   spriteType: "Nolan's Elite", hp: 220, atk: 46, def: 22, skinTone: "#c09070", hairTone: "#1a1a2e" },
+      { name: "Thragg's Elite",      spriteType: "Nolan's Elite", hp: 260, atk: 52, def: 25, skinTone: "#b07850", hairTone: "#2c1810" },
+      { name: "Thragg's Warlord",    spriteType: "Nolan's Elite", hp: 300, atk: 60, def: 30, skinTone: "#d4c4b0", hairTone: "#c0392b" },
+    ],
+    reward: { xp: 2500, sp: 8, gold: 600 },
+  },
+  {
+    id: "ch5",
+    title: "Chapter 5 — Thragg",
+    levelReq: 25,
+    lines: [
+      { speaker: "THRAGG", text: "Invincible. I expected more from Nolan's blood." },
+      { speaker: "YOU", text: "Thragg." },
+      { speaker: "THRAGG", text: "Conquest fell. Lucan fell. Even your father — once my finest warrior — abandoned us." },
+      { speaker: "YOU", text: "He didn't abandon you. He outgrew you." },
+      { speaker: "THRAGG", text: "He betrayed the Empire. And you will share his fate." },
+      { speaker: "YOU", text: "You'll have to kill me first." },
+      { speaker: "THRAGG", text: "That was always the intention." },
+    ],
+    preBattleLines: [
+      { speaker: "THRAGG", text: "You carry his pride. His defiance. Today, both end." },
+      { speaker: "YOU", text: "This is over, Thragg. For everyone." },
+    ],
+    boss: {
+      name: "Thragg",
+      spriteType: "Thragg",
+      hp: 900,
+      atk: 68,
+      def: 45,
+      skinTone: "#d4c4a0",
+      hairTone: "#1a1a1a",
+    },
+    reward: { xp: 4000, sp: 12, gold: 1000 },
+  },
 ];
 
 export function rollTrait(): TraitData {
