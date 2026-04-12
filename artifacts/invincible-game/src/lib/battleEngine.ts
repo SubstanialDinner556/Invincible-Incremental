@@ -1,16 +1,11 @@
-import type { SaveSlot, Enemy, EnemyTemplate, Stats, SkillData } from "@/types/game";
-import { ENEMIES, RACES, TRAITS, STYLES, SKILLS } from "./gameData";
+import type { SaveSlot, Enemy, EnemyTemplate, Stats, SkillData, Planet } from "@/types/game";
+import { ENEMIES, RACES, TRAITS, STYLES, SKILLS, LOOT_ITEMS, PLANET_ENEMIES } from "./gameData";
 
 const VILTRUM_SKINS = ["#f5cba7", "#e8beac", "#d4a574", "#c8956c", "#a0522d", "#f0d5b9", "#c4a882"];
 const VILTRUM_HAIR = ["#1a1a2e", "#2c1810", "#6b3a2a", "#d4a017", "#c0392b", "#ecf0f1", "#4a3728"];
 
 function randFrom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
-}
-
-// Max auto-train PENDING points per stat before the player must collect
-export function getAutoTrainCap(level: number): number {
-  return level * 5;
 }
 
 export function getEffectiveStats(slot: SaveSlot): Stats {
@@ -25,15 +20,12 @@ export function getEffectiveStats(slot: SaveSlot): Stats {
   const styleBon = style?.bonuses ?? {};
   const rebirths = slot.rebirths ?? 0;
 
-  // Multiplier scales with level: at level 1 → 1x base, each 5 levels adds another multiplier stack
-  const levelScale = 1 + (slot.level - 1) * 0.04; // +4% per level
-  // Each rebirth adds +5% all-stat multiplier
+  const levelScale = 1 + (slot.level - 1) * 0.04;
   const rebirthMult = 1 + rebirths * 0.05;
 
   function applyMult(raw: number, stat: "strength" | "defense" | "speed"): number {
     const totalMult =
       (raceBon[stat] ?? 0) + (traitBon[stat] ?? 0) + (styleBon[stat] ?? 0);
-    // Negative mult (e.g. Berserker defense penalty) applied separately
     const bonus = Math.floor(raw * totalMult * levelScale);
     return raw + bonus;
   }
@@ -42,10 +34,22 @@ export function getEffectiveStats(slot: SaveSlot): Stats {
   const def = applyMult(base.defense + trained.defense, "defense");
   const spd = applyMult(base.speed + trained.speed, "speed");
 
+  // Equipment bonus (flat stat additions)
+  const equipped = slot.equippedItems ?? {};
+  let equipStr = 0, equipDef = 0, equipSpd = 0;
+  for (const itemId of Object.values(equipped)) {
+    if (!itemId) continue;
+    const item = LOOT_ITEMS.find((i) => i.id === itemId);
+    if (!item) continue;
+    equipStr += item.statBonus.strength ?? 0;
+    equipDef += item.statBonus.defense ?? 0;
+    equipSpd += item.statBonus.speed ?? 0;
+  }
+
   return {
-    strength: Math.max(1, Math.floor(str * rebirthMult)),
-    defense:  Math.max(1, Math.floor(def * rebirthMult)),
-    speed:    Math.max(1, Math.floor(spd * rebirthMult)),
+    strength: Math.max(1, Math.floor(str * rebirthMult) + equipStr),
+    defense:  Math.max(1, Math.floor(def * rebirthMult) + equipDef),
+    speed:    Math.max(1, Math.floor(spd * rebirthMult) + equipSpd),
   };
 }
 
@@ -56,16 +60,22 @@ export function getPlayerHp(slot: SaveSlot): number {
 
 const SCALED_IDS = ["rogue_viltrumite", "battle_hardened", "rognarr", "supreme_viltrumite"];
 
-export function spawnEnemy(playerLevel: number): Enemy {
+export function spawnEnemy(playerLevel: number, planet?: Planet): Enemy {
   let pool = ENEMIES.filter((e) => playerLevel >= e.minLevel);
 
-  // Tiered progression — higher tiers replace lower enemies
-  if (playerLevel >= 30) {
-    pool = pool.filter((e) => e.id === "supreme_viltrumite");
-  } else if (playerLevel >= 20) {
-    pool = pool.filter((e) => e.id === "rognarr");
-  } else if (playerLevel >= 10) {
-    pool = pool.filter((e) => !["skrawler", "critter"].includes(e.id));
+  if (planet) {
+    const planetIds = PLANET_ENEMIES[planet] ?? [];
+    const planetPool = pool.filter((e) => planetIds.includes(e.id));
+    if (planetPool.length > 0) pool = planetPool;
+  } else {
+    // Fallback: level-tiered progression
+    if (playerLevel >= 30) {
+      pool = pool.filter((e) => e.id === "supreme_viltrumite");
+    } else if (playerLevel >= 20) {
+      pool = pool.filter((e) => e.id === "rognarr");
+    } else if (playerLevel >= 10) {
+      pool = pool.filter((e) => !["skrawler", "critter"].includes(e.id));
+    }
   }
 
   if (pool.length === 0) pool = [ENEMIES[0]];
@@ -75,7 +85,6 @@ export function spawnEnemy(playerLevel: number): Enemy {
 
 export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
   const isScaled = SCALED_IDS.includes(template.id);
-  // Scaled enemies scale freely with player level — no max cap
   const effectiveLevel = isScaled
     ? Math.max(template.minLevel, level)
     : Math.max(template.minLevel, Math.min(level, template.maxLevel));
@@ -148,4 +157,15 @@ export function getAvailableSkills(slot: SaveSlot): SkillData[] {
 
 export function getMoveSlotCount(level: number): number {
   return Math.min(6, level);
+}
+
+export function rollLootDrops(enemyId: string, slot: SaveSlot): string[] {
+  const drops: string[] = [];
+  for (const item of LOOT_ITEMS) {
+    if (!item.dropSource.includes(enemyId)) continue;
+    if (item.raceReq && item.raceReq !== slot.race) continue;
+    if ((slot.inventory ?? []).includes(item.id)) continue;
+    if (Math.random() < item.dropChance) drops.push(item.id);
+  }
+  return drops;
 }

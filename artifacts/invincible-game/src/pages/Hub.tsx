@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { saveSlot, rebirth } from "@/lib/storage";
 import { getEffectiveStats, getPlayerHp, getMoveSlotCount } from "@/lib/battleEngine";
-import { RACES, TRAITS, STYLES, SKILLS, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
+import { RACES, TRAITS, STYLES, SKILLS, LOOT_ITEMS, PLANET_INFO, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
 import { PlayerAvatar } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
-import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance, SkillId } from "@/types/game";
+import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance, SkillId, Planet, EquipSlot } from "@/types/game";
 
 const HAIR_TOPS: { id: HairStyle; label: string }[] = [
   { id: "mark",      label: "Mark" },
@@ -81,7 +81,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
   const [showTraitRoll, setShowTraitRoll] = useState(false);
   const [showStyleRoll, setShowStyleRoll] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
-  const [activeTab, setActiveTab] = useState<"overview" | "character" | "moves" | "world">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "character" | "moves" | "world" | "gear">("overview");
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
   const [showRebirthConfirm, setShowRebirthConfirm] = useState(false);
 
@@ -124,6 +124,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 skinColor={slot.appearance?.skinColor}
                 beard={slot.hasBeard}
                 isEmperor={slot.isEmperor}
+                equippedItems={slot.equippedItems}
               />
             </div>
             <div>
@@ -148,14 +149,20 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
         </div>
       </header>
 
-      <div className="flex border-b border-border">
-        {(["overview", "character", "moves", "world"] as const).map((tab) => (
-          <button key={tab} onClick={() => setActiveTab(tab)}
-            className={`flex-1 py-2.5 text-xs font-semibold capitalize transition-colors ${
-              activeTab === tab ? "border-b-2 border-primary text-primary" : "text-muted-foreground hover:text-foreground"
+      <div className="flex border-b border-border overflow-x-auto">
+        {([
+          { key: "overview", label: "Home" },
+          { key: "character", label: "Stats" },
+          { key: "moves", label: "Moves" },
+          { key: "world", label: "World" },
+          { key: "gear", label: "Gear" + ((slot.inventory?.length ?? 0) > 0 ? ` (${slot.inventory.length})` : "") },
+        ] as const).map((tab) => (
+          <button key={tab.key} onClick={() => setActiveTab(tab.key as typeof activeTab)}
+            className={`flex-1 py-2.5 text-xs font-semibold whitespace-nowrap px-2 transition-colors ${
+              activeTab === tab.key ? "border-b-2 border-primary text-primary" : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -173,9 +180,14 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
             </div>
 
             <div className="card-base">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: missionColor[slot.currentMission] ?? "#888" }} />
-                <h3 className="font-bold text-foreground text-sm">Active Mission</h3>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: missionColor[slot.currentMission] ?? "#888" }} />
+                  <h3 className="font-bold text-foreground text-sm">Current Location</h3>
+                </div>
+                <span className="text-xs font-bold" style={{ color: PLANET_INFO[slot.currentPlanet ?? "Earth"].color }}>
+                  {PLANET_INFO[slot.currentPlanet ?? "Earth"].emoji} {PLANET_INFO[slot.currentPlanet ?? "Earth"].label}
+                </span>
               </div>
               <p className="font-semibold text-base" style={{ color: missionColor[slot.currentMission] }}>{missionLabel[slot.currentMission] ?? slot.currentMission}</p>
               <p className="text-xs text-muted-foreground mt-1">
@@ -274,6 +286,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                   skinColor={slot.appearance?.skinColor}
                   beard={slot.hasBeard}
                   isEmperor={slot.isEmperor}
+                  equippedItems={slot.equippedItems}
                 />
               </div>
               <div className="flex-1">
@@ -509,27 +522,217 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
           );
         })()}
 
-        {activeTab === "world" && (
-          <div className="card-base space-y-3">
-            <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground mb-2">Mission Zones</h3>
-            {[
-              { label: "Skrawlers & Critters", range: "Lv. 1–5",   color: "#e67e22", desc: "Small but relentless creatures. Good for warming up." },
-              { label: "Rogue Viltrumites",   range: "Lv. 5–10",  color: "#c0392b", desc: "Deserters from the Empire. Dangerous and proud." },
-              { label: "Battle-Hardened Viltrumites", range: "Lv. 10–20", color: "#8e44ad", desc: "Veterans who've survived a hundred wars." },
-              { label: "Rognarrs",            range: "Lv. 20–30", color: "#d35400", desc: "Massive orange predators from the outer rim. Feral and ferocious." },
-              { label: "Supreme Viltrumites", range: "Lv. 30+",   color: "#d4af37", desc: "The emperor's hand-picked champions. Nearly unstoppable." },
-            ].map((zone) => (
-              <div key={zone.label} className="p-3 rounded-lg border"
-                style={{ borderColor: zone.color + "44", background: zone.color + "08" }}>
-                <div className="flex items-center justify-between mb-1">
-                  <p className="font-bold text-sm" style={{ color: zone.color }}>{zone.label}</p>
-                  <span className="text-xs text-muted-foreground">{zone.range}</span>
+        {activeTab === "world" && (() => {
+          const allPlanets: Planet[] = ["Earth", "Viltrum", "Thraxa", "Space"];
+          const travelTo = (planet: Planet) => {
+            const updated = { ...slot, currentPlanet: planet };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+          };
+          const currentInfo = PLANET_INFO[slot.currentPlanet ?? "Earth"];
+          return (
+            <div className="space-y-4">
+              <div className="card-base" style={{ borderColor: currentInfo.color + "55", background: currentInfo.color + "0a" }}>
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="text-3xl">{currentInfo.emoji}</span>
+                  <div>
+                    <p className="text-xs uppercase tracking-widest text-muted-foreground">Current Location</p>
+                    <p className="text-xl font-black" style={{ color: currentInfo.color }}>{currentInfo.label}</p>
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground">{zone.desc}</p>
+                <p className="text-xs text-muted-foreground">{currentInfo.desc}</p>
               </div>
-            ))}
-          </div>
-        )}
+
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Travel To</p>
+                {allPlanets.filter((p) => p !== (slot.currentPlanet ?? "Earth")).map((planet) => {
+                  const info = PLANET_INFO[planet];
+                  const minLevelReq: Record<Planet, number> = { Earth: 1, Viltrum: 5, Thraxa: 20, Space: 30 };
+                  const req = minLevelReq[planet];
+                  const canTravel = slot.level >= req;
+                  return (
+                    <div key={planet} className="p-3 rounded-lg border flex items-center gap-3"
+                      style={{ borderColor: info.color + "44", background: info.color + "08", opacity: canTravel ? 1 : 0.5 }}>
+                      <span className="text-2xl">{info.emoji}</span>
+                      <div className="flex-1">
+                        <p className="font-bold text-sm" style={{ color: info.color }}>{info.label}</p>
+                        <p className="text-xs text-muted-foreground">{info.desc}</p>
+                        {!canTravel && (
+                          <p className="text-xs text-muted-foreground mt-0.5">Requires Lv.{req}</p>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => travelTo(planet)}
+                        disabled={!canTravel}
+                        className="text-xs font-bold px-3 py-1.5 rounded border transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{ borderColor: info.color + "66", color: info.color, background: info.color + "15" }}
+                      >
+                        Travel
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="card-base space-y-2">
+                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1">All Mission Zones</p>
+                {[
+                  { label: "Skrawlers & Critters", planet: "Earth", color: "#e67e22", range: "Lv. 1–5" },
+                  { label: "Rogue Viltrumites",    planet: "Viltrum", color: "#c0392b", range: "Lv. 5–10" },
+                  { label: "Battle-Hardened Viltrumites", planet: "Viltrum", color: "#8e44ad", range: "Lv. 10–20" },
+                  { label: "Rognarrs",             planet: "Thraxa", color: "#d35400", range: "Lv. 20–30" },
+                  { label: "Supreme Viltrumites",  planet: "Space",  color: "#d4af37", range: "Lv. 30+" },
+                ].map((z) => (
+                  <div key={z.label} className="flex items-center justify-between py-1.5 border-b border-border last:border-0">
+                    <div>
+                      <p className="text-sm font-semibold" style={{ color: z.color }}>{z.label}</p>
+                      <p className="text-xs text-muted-foreground">{PLANET_INFO[z.planet as Planet].emoji} {z.planet} · {z.range}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
+        {activeTab === "gear" && (() => {
+          const inventory = slot.inventory ?? [];
+          const equipped = slot.equippedItems ?? {};
+
+          const equipItem = (itemId: string, slot_key: EquipSlot) => {
+            const newEquipped = { ...equipped, [slot_key]: itemId };
+            const updated = { ...slot, equippedItems: newEquipped };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+          };
+
+          const unequipItem = (slot_key: EquipSlot) => {
+            const newEquipped = { ...equipped };
+            delete newEquipped[slot_key];
+            const updated = { ...slot, equippedItems: newEquipped };
+            saveSlot(updated);
+            onSlotUpdate(updated);
+          };
+
+          const SLOT_LABELS: Record<EquipSlot, string> = {
+            armor: "Armor",
+            shoulders: "Shoulders",
+          };
+
+          return (
+            <div className="space-y-4">
+              <div className="card-base space-y-3">
+                <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground">Equipped</h3>
+                {(["armor", "shoulders"] as EquipSlot[]).map((slotKey) => {
+                  const equippedId = equipped[slotKey];
+                  const item = equippedId ? LOOT_ITEMS.find((i) => i.id === equippedId) : null;
+                  return (
+                    <div key={slotKey} className={`p-3 rounded-lg border ${item ? "border-yellow-400/40 bg-yellow-400/5" : "border-dashed border-border"}`}>
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-xs uppercase tracking-widest text-muted-foreground">{SLOT_LABELS[slotKey]}</p>
+                          {item ? (
+                            <>
+                              <p className="font-bold text-sm text-yellow-200 mt-0.5">{item.name}</p>
+                              <div className="flex gap-3 mt-1">
+                                {Object.entries(item.statBonus).map(([stat, val]) => (
+                                  <span key={stat} className="text-xs text-accent font-bold capitalize">+{val} {stat}</span>
+                                ))}
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-xs text-muted-foreground mt-0.5">Empty slot</p>
+                          )}
+                        </div>
+                        {item && (
+                          <button
+                            onClick={() => unequipItem(slotKey)}
+                            className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded ml-2"
+                          >
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="card-base space-y-2">
+                <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground">Inventory ({inventory.length})</h3>
+                {inventory.length === 0 ? (
+                  <div className="py-4 text-center">
+                    <p className="text-muted-foreground text-sm">No items yet.</p>
+                    <p className="text-xs text-muted-foreground mt-1">Defeat enemies to find gear.</p>
+                  </div>
+                ) : (
+                  inventory.map((itemId) => {
+                    const item = LOOT_ITEMS.find((i) => i.id === itemId);
+                    if (!item) return null;
+                    const isEquipped = equipped[item.equipSlot] === itemId;
+                    const raceLocked = item.raceReq && item.raceReq !== slot.race;
+                    return (
+                      <div key={itemId} className={`p-3 rounded-lg border ${isEquipped ? "border-yellow-400/50 bg-yellow-400/8" : "border-border"}`}>
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2">
+                              <p className="font-bold text-sm text-foreground">{item.name}</p>
+                              {isEquipped && <span className="text-[10px] font-bold text-yellow-300 border border-yellow-400/40 px-1.5 py-0.5 rounded">EQUIPPED</span>}
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-0.5">{item.description}</p>
+                            <div className="flex gap-2 mt-1.5">
+                              {Object.entries(item.statBonus).map(([stat, val]) => (
+                                <span key={stat} className="text-xs text-accent font-bold capitalize">+{val} {stat}</span>
+                              ))}
+                              {item.raceReq && (
+                                <span className={`text-xs font-semibold ${raceLocked ? "text-destructive" : "text-muted-foreground"}`}>
+                                  {item.raceReq} only
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {!isEquipped && !raceLocked && (
+                            <button
+                              onClick={() => equipItem(itemId, item.equipSlot)}
+                              className="text-xs font-bold px-2 py-1 rounded border border-accent/40 text-accent bg-accent/10 hover:bg-accent/20 transition-colors flex-shrink-0"
+                            >
+                              Equip
+                            </button>
+                          )}
+                          {isEquipped && (
+                            <button
+                              onClick={() => unequipItem(item.equipSlot)}
+                              className="text-xs text-muted-foreground hover:text-foreground border border-border px-2 py-1 rounded flex-shrink-0"
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="card-base space-y-2">
+                <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground">Loot Sources</h3>
+                {LOOT_ITEMS.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between py-1.5 border-b border-border last:border-0">
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{item.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Drops from: {item.dropSource.join(", ").replace(/_/g, " ")} · {Math.round(item.dropChance * 100)}% chance
+                      </p>
+                    </div>
+                    {inventory.includes(item.id) && (
+                      <span className="text-xs text-accent font-bold border border-accent/40 px-1.5 py-0.5 rounded ml-2">Owned</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {showRaceSpin && (

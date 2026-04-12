@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { saveSlot, addXp } from "@/lib/storage";
-import { getAutoTrainCap } from "@/lib/battleEngine";
 import type { SaveSlot, StatKey } from "@/types/game";
 
 interface TrainingProps {
@@ -39,7 +38,6 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
     if (!arenaRef.current || !selectedStat) return;
     const { width, height } = arenaRef.current.getBoundingClientRect();
     const margin = 36;
-    // Bigger dots = easier clicking
     const size = 38 + Math.random() * 22;
     const colors = DOT_COLORS[selectedStat];
     const color = colors[Math.floor(Math.random() * colors.length)];
@@ -51,7 +49,6 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
       color,
     };
     setDots((prev) => [...prev, newDot].slice(-12));
-    // Dots live longer = easier
     setTimeout(() => {
       setDots((prev) => prev.filter((d) => d.id !== newDot.id));
     }, 1800 + Math.random() * 600);
@@ -68,7 +65,6 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
 
   useEffect(() => {
     if (phase !== "active") return;
-    // Spawn every 280ms (faster than before = more dots on screen)
     const spawnInterval = setInterval(spawnDot, 280);
     const timer = setInterval(() => {
       setTimeLeft((t) => {
@@ -100,24 +96,10 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
         [selectedStat]: slot.trainedStats[selectedStat] + score,
       },
     };
-    // Award XP: 10 XP per stat point trained
     updated = addXp(updated, score * 10);
     saveSlot(updated);
     onSlotUpdate(updated);
     onExit();
-  };
-
-  const collectAutoPoints = (stat: StatKey) => {
-    const pts = slot.autoTrainPending[stat];
-    if (pts === 0) return;
-    let updated: SaveSlot = {
-      ...slot,
-      trainedStats: { ...slot.trainedStats, [stat]: slot.trainedStats[stat] + pts },
-      autoTrainPending: { ...slot.autoTrainPending, [stat]: 0 },
-    };
-    updated = addXp(updated, pts * 10);
-    saveSlot(updated);
-    onSlotUpdate(updated);
   };
 
   const toggleAutoTrain = () => {
@@ -159,10 +141,7 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
           <div className="w-full space-y-2">
             {(["strength", "defense", "speed"] as StatKey[]).map((stat) => {
               const c = statConfig[stat];
-              const autoTrainCap = getAutoTrainCap(slot.level);
               const trained = slot.trainedStats[stat];
-              const pending = slot.autoTrainPending[stat];
-              const queueFull = canAutoTrain && pending >= autoTrainCap;
               return (
                 <div key={stat} className="card-base" style={{ borderColor: c.color + "33" }}>
                   <div className="flex items-center gap-3">
@@ -174,26 +153,17 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                     <div className="text-right text-xs">
                       <p className="font-bold text-foreground text-base">{slot.baseStats[stat] + trained}</p>
                       <p className="text-muted-foreground">{trained} trained</p>
-                      {canAutoTrain && pending > 0 && (
-                        <p className={`font-bold text-[10px] ${queueFull ? "text-yellow-400" : "text-accent"}`}>
-                          {pending}/{autoTrainCap} queued
-                        </p>
+                      {canAutoTrain && slot.autoTrain && (
+                        <p className="font-bold text-[10px] text-accent">+1 / 2s auto</p>
                       )}
                     </div>
                   </div>
-                  <div className="flex gap-2 mt-2">
+                  <div className="mt-2">
                     <button onClick={() => startTraining(stat)}
-                      className="flex-1 py-1.5 rounded text-xs font-bold transition-all"
+                      className="w-full py-1.5 rounded text-xs font-bold transition-all"
                       style={{ background: c.color + "22", color: c.color, border: `1px solid ${c.color}44` }}>
                       Manual Train
                     </button>
-                    {canAutoTrain && pending > 0 && (
-                      <button onClick={() => collectAutoPoints(stat)}
-                        className={`flex-1 py-1.5 rounded text-xs font-bold border transition-all ${queueFull ? "bg-yellow-400/20 text-yellow-300 border-yellow-400/40 animate-pulse" : "bg-accent/20 text-accent border-accent/40"}`}>
-                        {queueFull ? "Queue Full! +" : "Collect +"}
-                        {pending}
-                      </button>
-                    )}
                   </div>
                 </div>
               );
@@ -206,7 +176,9 @@ export function Training({ slot, onSlotUpdate, onExit }: TrainingProps) {
                 <div>
                   <p className="font-bold text-sm text-foreground">Auto-Training</p>
                   <p className="text-xs text-muted-foreground">
-                    +1/stat per 2s · queue holds up to {getAutoTrainCap(slot.level)} pts (Lv.{slot.level})
+                    {slot.autoTrain
+                      ? "+1 to all stats every 2s — applied automatically"
+                      : "Passively trains +1/stat every 2s while playing (Lv.10+)"}
                   </p>
                 </div>
                 <button

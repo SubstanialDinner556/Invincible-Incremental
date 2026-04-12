@@ -126,6 +126,12 @@ export function CharacterCreate({ slotId, onCreated, onBack }: CharacterCreatePr
     slot.trait = trait.id;
     slot.style = style.id;
     slot.appearance = { hairStyle, hairSides, hairColor, eyeColor, bodyType, skinColor };
+    const RACE_PLANET: Record<string, import("@/types/game").Planet> = {
+      Viltrumite: "Viltrum",
+      Thraxan: "Thraxa",
+      "Half-Viltrumite": "Earth",
+    };
+    slot.currentPlanet = RACE_PLANET[rolledRace.name] ?? "Earth";
     saveSlot(slot);
     onCreated(slot);
   };

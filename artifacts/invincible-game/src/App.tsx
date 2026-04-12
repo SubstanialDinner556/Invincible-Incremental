@@ -30,23 +30,19 @@ function App() {
     saveSlot(updated);
   };
 
-  // Global auto-train interval — keeps running on any screen
+  // Global auto-train interval — directly applies stats every 2s
   useEffect(() => {
     const interval = setInterval(() => {
       const s = slotRef.current;
       if (!s || !s.autoTrain || s.level < 10) return;
-      const cap = s.level * 5; // pending queue cap per stat
-      const addFor = (stat: "strength" | "defense" | "speed") =>
-        s.autoTrainPending[stat] < cap
-          ? s.autoTrainPending[stat] + 1
-          : s.autoTrainPending[stat];
       const updated: SaveSlot = {
         ...s,
-        autoTrainPending: {
-          strength: addFor("strength"),
-          defense:  addFor("defense"),
-          speed:    addFor("speed"),
+        trainedStats: {
+          strength: s.trainedStats.strength + 1,
+          defense:  s.trainedStats.defense + 1,
+          speed:    s.trainedStats.speed + 1,
         },
+        autoTrainPending: { strength: 0, defense: 0, speed: 0 },
       };
       slotRef.current = updated;
       setSlot({ ...updated });

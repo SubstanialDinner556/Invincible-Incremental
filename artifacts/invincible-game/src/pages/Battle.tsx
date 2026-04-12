@@ -9,8 +9,9 @@ import {
   getAvailableSkills,
   getPlayerHp,
   getEffectiveStats,
+  rollLootDrops,
 } from "@/lib/battleEngine";
-import { SKILLS } from "@/lib/gameData";
+import { SKILLS, LOOT_ITEMS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
 import { playSkillSfx, playChopFinisherSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
@@ -26,7 +27,8 @@ interface BattleProps {
 }
 
 export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
-  const [enemy, setEnemy] = useState<Enemy>(() => spawnEnemy(slot.level));
+  const [enemy, setEnemy] = useState<Enemy>(() => spawnEnemy(slot.level, slot.currentPlanet));
+  const [lootDrops, setLootDrops] = useState<string[]>([]);
   const [playerHp, setPlayerHp] = useState(() => getPlayerHp(slot));
   const [maxPlayerHp] = useState(() => getPlayerHp(slot));
   const [phase, setPhase] = useState<Phase>("intro");
@@ -150,21 +152,33 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
 
   const handleVictory = (deadEnemy: Enemy) => {
     const newStreak = (slot.winStreak ?? 0) + 1;
-    const streakBonus = Math.min(newStreak, 10) * 0.05; // +5% XP per streak, max +50%
+    const streakBonus = Math.min(newStreak, 10) * 0.05;
     const baseXp = getEnemyXpReward(deadEnemy.id, slot.level);
     const xp = Math.floor(baseXp * (1 + streakBonus));
     const gold = getEnemyGoldReward(deadEnemy.id, slot.level);
+    const drops = rollLootDrops(deadEnemy.id, slot);
     let updated = addXp(slot, xp);
-    updated = { ...updated, gold: updated.gold + gold, kills: updated.kills + 1, winStreak: newStreak };
+    updated = {
+      ...updated,
+      gold: updated.gold + gold,
+      kills: updated.kills + 1,
+      winStreak: newStreak,
+      inventory: [...(updated.inventory ?? []), ...drops],
+    };
     saveSlot(updated);
     onSlotUpdate(updated);
+    setLootDrops(drops);
     const streakText = newStreak > 1 ? ` 🔥×${newStreak}` : "";
     addLog({ actor: "player", text: `Victory!${streakText} +${xp} XP, +${gold}g`, type: "info" });
+    if (drops.length > 0) {
+      const itemNames = drops.map((id) => LOOT_ITEMS.find((i) => i.id === id)?.name ?? id).join(", ");
+      addLog({ actor: "player", text: `Loot dropped: ${itemNames}!`, type: "info" });
+    }
     setPhase("victory");
   };
 
   const handleFight = () => {
-    const newEnemy = spawnEnemy(slot.level);
+    const newEnemy = spawnEnemy(slot.level, slot.currentPlanet);
     setEnemy(newEnemy);
     setPlayerHp(maxPlayerHp);
     setLog([]);
@@ -207,6 +221,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 skinColor={slot.appearance?.skinColor}
                 damaged={playerHp < maxPlayerHp * 0.5}
                 chopped={showPlayerChop}
+                equippedItems={slot.equippedItems}
               />
               {showPlayerChop && (
                 <ChopOverlay
@@ -294,6 +309,21 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
           {phase === "victory" && (
             <div className="space-y-2">
               <p className="text-center text-lg font-black text-accent">Victory!</p>
+              {lootDrops.length > 0 && (
+                <div className="bg-yellow-500/10 border border-yellow-400/40 rounded-lg px-3 py-2">
+                  <p className="text-xs font-bold text-yellow-300 text-center mb-1">Item Dropped!</p>
+                  {lootDrops.map((id) => {
+                    const item = LOOT_ITEMS.find((i) => i.id === id);
+                    if (!item) return null;
+                    return (
+                      <div key={id} className="text-center">
+                        <p className="text-sm font-black text-yellow-200">{item.name}</p>
+                        <p className="text-xs text-muted-foreground">{item.description}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-2">
                 <button onClick={handleFight} className="btn-primary py-2.5 font-black text-sm">Fight Again</button>
                 <button onClick={onExit} className="btn-secondary py-2.5 text-sm">Return</button>

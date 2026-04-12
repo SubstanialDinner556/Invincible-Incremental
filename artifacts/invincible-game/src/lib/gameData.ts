@@ -1,4 +1,4 @@
-import type { RaceData, TraitData, StyleData, SkillData, EnemyTemplate, StoryChapter } from "@/types/game";
+import type { RaceData, TraitData, StyleData, SkillData, EnemyTemplate, StoryChapter, LootItem, Planet } from "@/types/game";
 
 // bonuses here are MULTIPLIERS (e.g. 0.12 = 12% bonus, scales with level)
 export const RACES: RaceData[] = [
@@ -228,8 +228,8 @@ export const ENEMIES: EnemyTemplate[] = [
     maxLevel: 10,
     baseHp: 110,
     hpPerLevel: 28,
-    baseAtk: 20,
-    atkPerLevel: 4.5,
+    baseAtk: 42,
+    atkPerLevel: 9,
     baseDef: 18,
     defPerLevel: 5,
     xpReward: 140,
@@ -244,8 +244,8 @@ export const ENEMIES: EnemyTemplate[] = [
     maxLevel: 20,
     baseHp: 400,
     hpPerLevel: 60,
-    baseAtk: 55,
-    atkPerLevel: 10,
+    baseAtk: 92,
+    atkPerLevel: 18,
     baseDef: 55,
     defPerLevel: 12,
     xpReward: 380,
@@ -284,6 +284,64 @@ export const ENEMIES: EnemyTemplate[] = [
     goldReward: 250,
   },
 ];
+
+// ─── LOOT ITEMS ────────────────────────────────────────────────────────────────
+
+export const LOOT_ITEMS: LootItem[] = [
+  {
+    id: "rognarr_hide",
+    name: "Rognarr Hide",
+    description: "Tanned Rognarr scales with bony protrusions. Boosts your speed significantly.",
+    statBonus: { speed: 8 },
+    equipSlot: "shoulders",
+    dropSource: ["rognarr"],
+    dropChance: 0.18,
+  },
+  {
+    id: "hero_suit",
+    name: "Hero Suit",
+    description: "A reinforced suit earned defending Earth from alien threats. Only wearable by Half-Viltrumites.",
+    statBonus: { defense: 12 },
+    equipSlot: "armor",
+    raceReq: "Half-Viltrumite",
+    dropSource: ["skrawler", "critter"],
+    dropChance: 0.10,
+  },
+  {
+    id: "viltrum_pauldron",
+    name: "Viltrum War Pauldron",
+    description: "Heavy shoulder armor stripped from a Viltrumite soldier. Adds solid defense.",
+    statBonus: { defense: 7 },
+    equipSlot: "shoulders",
+    dropSource: ["rogue_viltrumite"],
+    dropChance: 0.14,
+  },
+  {
+    id: "battle_bracer",
+    name: "Battle-Hardened Bracer",
+    description: "Gauntlet from a Viltrumite veteran hardened by a thousand battles. Boosts striking power.",
+    statBonus: { strength: 9 },
+    equipSlot: "shoulders",
+    dropSource: ["battle_hardened"],
+    dropChance: 0.12,
+  },
+];
+
+// ─── PLANET → ENEMY POOL ───────────────────────────────────────────────────────
+
+export const PLANET_ENEMIES: Record<Planet, string[]> = {
+  Earth:  ["skrawler", "critter"],
+  Viltrum: ["rogue_viltrumite", "battle_hardened"],
+  Thraxa:  ["rognarr"],
+  Space:   ["supreme_viltrumite"],
+};
+
+export const PLANET_INFO: Record<Planet, { label: string; color: string; emoji: string; desc: string }> = {
+  Earth:   { label: "Earth",   color: "#2980b9", emoji: "🌍", desc: "Home planet. Skrawlers and Critters roam here." },
+  Viltrum: { label: "Viltrum", color: "#c0392b", emoji: "🔴", desc: "Viltrum Empire homeworld. Rogue soldiers patrol the ruins." },
+  Thraxa:  { label: "Thraxa",  color: "#8e44ad", emoji: "🟣", desc: "Dense jungle world. Rognarrs hunt in packs." },
+  Space:   { label: "Deep Space", color: "#d4af37", emoji: "⭐", desc: "The void between stars. Supreme Viltrumites lurk here." },
+};
 
 export const STORY_CHAPTERS: StoryChapter[] = [
   {

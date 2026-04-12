@@ -1,4 +1,4 @@
-import type { SaveSlot } from "@/types/game";
+import type { SaveSlot, Planet } from "@/types/game";
 import { xpToNextLevel } from "./gameData";
 
 const STORAGE_KEY = "invincible_saves";
@@ -11,6 +11,12 @@ export const DEFAULT_APPEARANCE = {
   eyeColor: "#74b9ff",
   bodyType: "standard" as const,
   skinColor: "#e8d5b7",
+};
+
+const RACE_PLANET: Record<string, Planet> = {
+  Viltrumite: "Viltrum",
+  Thraxan: "Thraxa",
+  "Half-Viltrumite": "Earth",
 };
 
 export function getDefaultSlot(id: number): SaveSlot {
@@ -29,6 +35,7 @@ export function getDefaultSlot(id: number): SaveSlot {
     unlockedSkills: ["basic_strike"],
     equippedMoves: ["basic_strike"],
     currentMission: "skrawlers",
+    currentPlanet: "Earth",
     gold: 0,
     kills: 0,
     raceUnlocked: false,
@@ -37,6 +44,8 @@ export function getDefaultSlot(id: number): SaveSlot {
     autoTrainPending: { strength: 0, defense: 0, speed: 0 },
     winStreak: 0,
     storyCompleted: [],
+    inventory: [],
+    equippedItems: {},
     rebirths: 0,
     createdAt: new Date().toISOString(),
     lastSaved: new Date().toISOString(),
@@ -72,11 +81,17 @@ export function loadAllSlots(): (SaveSlot | null)[] {
       if (slot && slot.winStreak === undefined) slot.winStreak = 0;
       if (slot && !slot.storyCompleted) slot.storyCompleted = [];
       if (slot && slot.rebirths === undefined) slot.rebirths = 0;
+      // Migrate planet
+      if (slot && !slot.currentPlanet) {
+        slot.currentPlanet = slot.race ? (RACE_PLANET[slot.race] ?? "Earth") : "Earth";
+      }
+      // Migrate inventory / equipment
+      if (slot && !slot.inventory) slot.inventory = [];
+      if (slot && !slot.equippedItems) slot.equippedItems = {};
       // Migrate old nolans_elite mission tier
       if (slot && (slot.currentMission as string) === "nolans_elite") {
         slot.currentMission = "rognarrs";
       }
-      // fatherName is intentionally left undefined here — Story.tsx assigns it on first visit
       return slot;
     });
   } catch {
@@ -113,7 +128,6 @@ export function deleteSlot(id: number): void {
 }
 
 export function addXp(slot: SaveSlot, amount: number): SaveSlot {
-  // Each rebirth gives +10% more XP per battle
   const multiplied = Math.floor(amount * (1 + (slot.rebirths ?? 0) * 0.1));
   let updated = { ...slot, xp: slot.xp + multiplied };
   while (updated.xp >= updated.xpToNext) {
@@ -134,13 +148,15 @@ export function rebirth(slot: SaveSlot): SaveSlot {
   const rebirths = (slot.rebirths ?? 0) + 1;
   const reborn: SaveSlot = {
     ...getDefaultSlot(slot.id),
-    // Kept between rebirths
     name: slot.name,
     race: slot.race,
     trait: slot.trait,
     style: slot.style,
     raceUnlocked: slot.raceUnlocked,
     appearance: slot.appearance,
+    currentPlanet: slot.currentPlanet,
+    inventory: slot.inventory ?? [],
+    equippedItems: slot.equippedItems ?? {},
     fatherName: slot.fatherName,
     hasBeard: slot.hasBeard,
     isEmperor: slot.isEmperor,

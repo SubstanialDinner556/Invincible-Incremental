@@ -13,6 +13,8 @@ export type SkillId =
   | "supernova"
   | "war_cry";
 export type StatKey = "strength" | "defense" | "speed";
+export type Planet = "Earth" | "Viltrum" | "Thraxa" | "Space";
+export type EquipSlot = "armor" | "shoulders";
 
 // Primary hair shapes (top of head)
 export type HairStyle = "mark" | "slickback" | "buzz" | "spiky" | "swept" | "wavy" | "curly" | "mohawk" | "bald";
@@ -72,6 +74,17 @@ export interface CharacterAppearance {
   skinColor: string;
 }
 
+export interface LootItem {
+  id: string;
+  name: string;
+  description: string;
+  statBonus: Partial<Stats>;
+  equipSlot: EquipSlot;
+  raceReq?: Race;
+  dropSource: string[];
+  dropChance: number;
+}
+
 export interface SaveSlot {
   id: number;
   name: string;
@@ -87,6 +100,7 @@ export interface SaveSlot {
   unlockedSkills: SkillId[];
   equippedMoves: SkillId[];
   currentMission: MissionTier;
+  currentPlanet: Planet;
   gold: number;
   kills: number;
   raceUnlocked: boolean;
@@ -95,6 +109,8 @@ export interface SaveSlot {
   autoTrainPending: { strength: number; defense: number; speed: number };
   winStreak: number;
   storyCompleted: string[];
+  inventory: string[];
+  equippedItems: Partial<Record<EquipSlot, string>>;
   fatherName?: string;
   hasBeard?: boolean;
   isEmperor?: boolean;
