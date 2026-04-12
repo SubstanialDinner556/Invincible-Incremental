@@ -10,6 +10,7 @@ import {
   getEffectiveStats,
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
+import { playSkillSfx, playChopFinisherSfx, playConquestVoiceLine } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId, StoryBoss, WaveConfig, StoryAlly } from "@/types/game";
@@ -339,6 +340,12 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     }
   };
 
+  useEffect(() => {
+    if (phase === "dialogue" && chapter?.id === "ch3" && lineIndex === 0) {
+      playConquestVoiceLine();
+    }
+  }, [phase, chapter?.id, lineIndex]);
+
   const advancePreBattle = () => {
     if (!chapter?.preBattleLines) return;
     if (lineIndex < chapter.preBattleLines.length - 1) {
@@ -484,6 +491,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       }
 
       triggerShake();
+      playSkillSfx(skillId);
       showDmgFloat(damage, crit ? "#f1c40f" : "#f39c12", crit);
       setEnemy(newEnemy);
 
@@ -508,6 +516,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const handleFinisher = useCallback(() => {
     if (battlePhase !== "player_turn" || !enemy || !isFinishable(enemy)) return;
     setFinisherUsed(true);
+    playChopFinisherSfx();
     setShowChop(true);
     setWasChopped(true);
     setTimeout(() => {
@@ -867,6 +876,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                   <ChopOverlay
                     skinColor={boss?.skinTone ?? enemy.skinTone ?? "#e8d5b7"}
                     hairColor={boss?.hairTone ?? enemy.hairTone ?? "#1a1a2e"}
+                    enemyType={enemy.type}
                   />
                 )}
               </div>

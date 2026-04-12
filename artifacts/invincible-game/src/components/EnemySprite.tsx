@@ -329,15 +329,20 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         <rect x="9"  y="15" width="14" height="1"  fill={WD}/>
         <rect x="15" y="15" width="2"  height="10" fill={WD}/>
 
-        {/* ── Viltrumite logo — three vertical pillar bars ── */}
-        {/* Left bar (shorter) */}
-        <rect x="11" y="19" width="2"  height="4"  fill={LOGO}/>
-        {/* Center bar (tallest) */}
-        <rect x="14" y="16" width="2"  height="7"  fill={LOGO_D}/>
-        {/* Right bar (shorter) */}
-        <rect x="17" y="19" width="2"  height="4"  fill={LOGO}/>
-        {/* Base line connecting all three */}
-        <rect x="11" y="23" width="9"  height="1"  fill={LOGO}/>
+        {/* ── Viltrumite logo — gray circle with cuts ── */}
+        <rect x="14" y="17" width="4"  height="1"  fill={LOGO}/>
+        <rect x="13" y="18" width="6"  height="1"  fill={LOGO}/>
+        <rect x="12" y="19" width="8"  height="1"  fill={LOGO}/>
+        <rect x="12" y="20" width="8"  height="1"  fill={LOGO_D}/>
+        <rect x="12" y="21" width="8"  height="1"  fill={LOGO}/>
+        <rect x="13" y="22" width="6"  height="1"  fill={LOGO}/>
+        <rect x="14" y="23" width="4"  height="1"  fill={LOGO}/>
+        {/* Center vertical cut */}
+        <rect x="15" y="17" width="2"  height="7"  fill={W}/>
+        {/* Left side tiny notch */}
+        <rect x="12" y="19" width="1"  height="2"  fill={W}/>
+        {/* Right bottom cut (from bottom, half deep) */}
+        <rect x="18" y="21" width="2"  height="3"  fill={W}/>
 
         {/* ── Dark belt ── */}
         <rect x="9"  y="25" width="14" height="2"  fill={BELT}/>
@@ -602,11 +607,20 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         <rect x="9"  y="17" width="14" height="1"  fill={GRAY_TD}/>
         {/* Center seam — red-dark */}
         <rect x="15" y="15" width="2"  height="9"  fill={RED_D}/>
-        {/* Viltrumite 3-bar pillar logo — GRAY */}
-        <rect x="11" y="18" width="2"  height="4"  fill={LOGO}/>
-        <rect x="14" y="16" width="2"  height="6"  fill={LOGO_D}/>
-        <rect x="17" y="18" width="2"  height="4"  fill={LOGO}/>
-        <rect x="11" y="22" width="9"  height="1"  fill={LOGO}/>
+        {/* Viltrumite logo — gray circle with cuts */}
+        <rect x="14" y="16" width="4"  height="1"  fill={LOGO}/>
+        <rect x="13" y="17" width="6"  height="1"  fill={LOGO}/>
+        <rect x="12" y="18" width="8"  height="1"  fill={LOGO}/>
+        <rect x="12" y="19" width="8"  height="1"  fill={LOGO_D}/>
+        <rect x="12" y="20" width="8"  height="1"  fill={LOGO}/>
+        <rect x="13" y="21" width="6"  height="1"  fill={LOGO}/>
+        <rect x="14" y="22" width="4"  height="1"  fill={LOGO}/>
+        {/* Center vertical cut */}
+        <rect x="15" y="16" width="2"  height="7"  fill={RED_S}/>
+        {/* Left side notch */}
+        <rect x="12" y="18" width="1"  height="2"  fill={RED_S}/>
+        {/* Right bottom cut */}
+        <rect x="18" y="20" width="2"  height="3"  fill={RED_S}/>
         {/* Red pauldrons — wider */}
         <rect x="7"  y="14" width="4"  height="6"  fill={RED_S}/>
         <rect x="21" y="14" width="4"  height="6"  fill={RED_S}/>
@@ -651,29 +665,44 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
-          {/* Head */}
-          <rect x="10" y="2"  width="12" height="8"  fill={SKIN_R}/>
-          {/* Brow ridge */}
-          <rect x="10" y="5"  width="4"  height="1"  fill={BACK_R}/>
-          <rect x="18" y="5"  width="4"  height="1"  fill={BACK_R}/>
-          {/* Eyes — yellow */}
-          <rect x="11" y="5"  width="3"  height="3"  fill="#fff"/>
-          <rect x="11" y="5"  width="3"  height="3"  fill={EYE_R} opacity="0.85"/>
-          <rect x="12" y="6"  width="1"  height="1"  fill="#333"/>
-          <rect x="19" y="5"  width="3"  height="3"  fill="#fff"/>
-          <rect x="19" y="5"  width="3"  height="3"  fill={EYE_R} opacity="0.85"/>
-          <rect x="20" y="6"  width="1"  height="1"  fill="#333"/>
-          {/* Back ridge on head */}
-          <rect x="12" y="2"  width="8"  height="1"  fill={BACK_R}/>
-          {/* Snout */}
-          <rect x="11" y="9"  width="10" height="3"  fill={SKIN_R}/>
-          {/* Teeth */}
-          <rect x="12" y="11" width="1"  height="2"  fill={TOOTH_R}/>
-          <rect x="14" y="11" width="1"  height="2"  fill={TOOTH_R}/>
-          <rect x="17" y="11" width="1"  height="2"  fill={TOOTH_R}/>
-          <rect x="19" y="11" width="1"  height="2"  fill={TOOTH_R}/>
-          {/* Neck */}
-          <rect x="13" y="12" width="6"  height="2"  fill={SKIN_R}/>
+          {/* Dorsal spine crests */}
+          <rect x="15" y="1"  width="2"  height="2"  fill={BACK_R}/>
+          <rect x="12" y="2"  width="2"  height="3"  fill={BACK_R}/>
+          <rect x="18" y="2"  width="2"  height="3"  fill={BACK_R}/>
+          {/* Wide dinosaur skull */}
+          <rect x="9"  y="3"  width="14" height="5"  fill={SKIN_R}/>
+          <rect x="8"  y="4"  width="2"  height="4"  fill={SKIN_R}/>
+          <rect x="22" y="4"  width="2"  height="4"  fill={SKIN_R}/>
+          {/* Top skull ridge */}
+          <rect x="10" y="3"  width="12" height="1"  fill={BACK_R}/>
+          {/* Heavy brow ridges overhanging eyes */}
+          <rect x="8"  y="5"  width="6"  height="1"  fill={BACK_R}/>
+          <rect x="18" y="5"  width="6"  height="1"  fill={BACK_R}/>
+          {/* Left eye — large round yellow */}
+          <rect x="9"  y="5"  width="4"  height="3"  fill="#fff9d0"/>
+          <rect x="9"  y="5"  width="4"  height="3"  fill={EYE_R} opacity="0.85"/>
+          <rect x="10" y="6"  width="2"  height="2"  fill="#111"/>
+          <rect x="10" y="6"  width="1"  height="1"  fill="#444"/>
+          {/* Right eye — large round yellow */}
+          <rect x="19" y="5"  width="4"  height="3"  fill="#fff9d0"/>
+          <rect x="19" y="5"  width="4"  height="3"  fill={EYE_R} opacity="0.85"/>
+          <rect x="21" y="6"  width="2"  height="2"  fill="#111"/>
+          <rect x="21" y="6"  width="1"  height="1"  fill="#444"/>
+          {/* Upper jaw / snout (long, prominent) */}
+          <rect x="11" y="8"  width="10" height="4"  fill={SKIN_R}/>
+          <rect x="11" y="8"  width="10" height="1"  fill={SKIN_D}/>
+          {/* Nostrils */}
+          <rect x="13" y="9"  width="2"  height="1"  fill={SKIN_D}/>
+          <rect x="17" y="9"  width="2"  height="1"  fill={SKIN_D}/>
+          {/* Lower jaw */}
+          <rect x="11" y="11" width="10" height="3"  fill={SKIN_D}/>
+          {/* Upper teeth protruding down (rendered over lower jaw) */}
+          <rect x="12" y="11" width="2"  height="3"  fill={TOOTH_R}/>
+          <rect x="16" y="11" width="2"  height="2"  fill={TOOTH_R}/>
+          <rect x="19" y="11" width="2"  height="3"  fill={TOOTH_R}/>
+          {/* Lower teeth (between upper teeth gaps) */}
+          <rect x="14" y="12" width="2"  height="2"  fill={TOOTH_R}/>
+          <rect x="18" y="12" width="1"  height="1"  fill={TOOTH_R}/>
         </>}
         {/* Body */}
         <rect x="8"  y="14" width="16" height="9"  fill={SKIN_R}/>
@@ -760,12 +789,20 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         <rect x="9"  y="16" width="14" height="1"  fill={GOLD}/>
         {/* Center gold seam */}
         <rect x="15" y="16" width="2"  height="9"  fill={GOLDD}/>
-        {/* Gold Viltrumite circle emblem */}
-        <rect x="12" y="19" width="8"  height="5"  fill={SUIT2}/>
-        <rect x="13" y="19" width="6"  height="1"  fill={GOLD}/>
-        <rect x="13" y="23" width="6"  height="1"  fill={GOLD}/>
-        <rect x="12" y="20" width="1"  height="3"  fill={GOLD}/>
-        <rect x="19" y="20" width="1"  height="3"  fill={GOLD}/>
+        {/* Gold Viltrumite circle emblem with cuts */}
+        <rect x="14" y="17" width="4"  height="1"  fill={GOLD}/>
+        <rect x="13" y="18" width="6"  height="1"  fill={GOLD}/>
+        <rect x="12" y="19" width="8"  height="1"  fill={GOLD}/>
+        <rect x="12" y="20" width="8"  height="1"  fill={GOLDD}/>
+        <rect x="12" y="21" width="8"  height="1"  fill={GOLD}/>
+        <rect x="13" y="22" width="6"  height="1"  fill={GOLD}/>
+        <rect x="14" y="23" width="4"  height="1"  fill={GOLD}/>
+        {/* Center vertical cut */}
+        <rect x="15" y="17" width="2"  height="7"  fill={SUIT}/>
+        {/* Left side notch */}
+        <rect x="12" y="19" width="1"  height="2"  fill={SUIT}/>
+        {/* Right bottom cut */}
+        <rect x="18" y="21" width="2"  height="3"  fill={SUIT}/>
         {/* Heavy pauldrons — dark with gold trim */}
         <rect x="5"  y="14" width="5"  height="7"  fill={SUIT}/>
         <rect x="22" y="14" width="5"  height="7"  fill={SUIT}/>
@@ -860,12 +897,15 @@ export function ChopOverlay({
   skinColor = "#e8d5b7",
   hairColor = "#1a1a2e",
   flipped = false,
+  enemyType,
 }: {
   skinColor?: string;
   hairColor?: string;
   flipped?: boolean;
+  enemyType?: string;
 }) {
   const headCls = flipped ? "chop-head-fly-left" : "chop-head-fly";
+  const isRognarr = enemyType === "Rognarr";
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 20, overflow: "visible" }}>
       {/* Flying head — exactly same size/position as the original sprite head */}
@@ -875,28 +915,55 @@ export function ChopOverlay({
         viewBox="0 0 32 32"
         style={{ imageRendering: "pixelated", position: "absolute", top: 0, left: 0 }}
       >
-        {/* Hair */}
-        <rect x="13" y="3" width="6" height="2" fill={hairColor}/>
-        <rect x="11" y="5" width="10" height="2" fill={hairColor}/>
-        <rect x="10" y="7" width="12" height="1" fill={hairColor}/>
-        <rect x="10" y="7" width="1" height="4" fill={hairColor}/>
-        <rect x="21" y="7" width="1" height="4" fill={hairColor}/>
-        {/* Face */}
-        <rect x="10" y="7" width="12" height="8" fill={skinColor}/>
-        <rect x="9"  y="11" width="1" height="1" fill={skinColor}/>
-        <rect x="22" y="11" width="1" height="1" fill={skinColor}/>
-        {/* Eyes */}
-        <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
-        <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
-        <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
-        <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
-        <rect x="12" y="11" width="1" height="1" fill="#c0392b"/>
-        <rect x="19" y="11" width="1" height="1" fill="#c0392b"/>
-        {/* Mouth */}
-        <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
-        {/* Severed neck — blood at bottom */}
-        <rect x="11" y="15" width="10" height="2" fill="#c0392b"/>
-        <rect x="12" y="17" width="8"  height="1" fill="#8b0000"/>
+        {isRognarr ? <>
+          {/* Rognarr dinosaur head */}
+          <rect x="12" y="2"  width="2"  height="2"  fill="#a84300"/>
+          <rect x="18" y="2"  width="2"  height="2"  fill="#a84300"/>
+          <rect x="9"  y="3"  width="14" height="5"  fill="#e67e22"/>
+          <rect x="8"  y="4"  width="2"  height="3"  fill="#e67e22"/>
+          <rect x="22" y="4"  width="2"  height="3"  fill="#e67e22"/>
+          <rect x="10" y="3"  width="12" height="1"  fill="#a84300"/>
+          <rect x="8"  y="5"  width="5"  height="1"  fill="#a84300"/>
+          <rect x="19" y="5"  width="5"  height="1"  fill="#a84300"/>
+          <rect x="9"  y="5"  width="4"  height="3"  fill="#fff9d0"/>
+          <rect x="9"  y="5"  width="4"  height="3"  fill="#f1c40f" opacity="0.85"/>
+          <rect x="10" y="6"  width="2"  height="2"  fill="#333"/>
+          <rect x="19" y="5"  width="4"  height="3"  fill="#fff9d0"/>
+          <rect x="19" y="5"  width="4"  height="3"  fill="#f1c40f" opacity="0.85"/>
+          <rect x="21" y="6"  width="2"  height="2"  fill="#333"/>
+          <rect x="11" y="8"  width="10" height="3"  fill="#e67e22"/>
+          <rect x="11" y="8"  width="10" height="1"  fill="#c05b1a"/>
+          <rect x="11" y="10" width="10" height="2"  fill="#c05b1a"/>
+          <rect x="12" y="10" width="2"  height="3"  fill="#f5f5f5"/>
+          <rect x="16" y="10" width="2"  height="2"  fill="#f5f5f5"/>
+          <rect x="19" y="10" width="2"  height="3"  fill="#f5f5f5"/>
+          {/* Severed neck — blood */}
+          <rect x="11" y="13" width="10" height="2"  fill="#c0392b"/>
+          <rect x="12" y="15" width="8"  height="1"  fill="#8b0000"/>
+        </> : <>
+          {/* Human head */}
+          <rect x="13" y="3" width="6" height="2" fill={hairColor}/>
+          <rect x="11" y="5" width="10" height="2" fill={hairColor}/>
+          <rect x="10" y="7" width="12" height="1" fill={hairColor}/>
+          <rect x="10" y="7" width="1" height="4" fill={hairColor}/>
+          <rect x="21" y="7" width="1" height="4" fill={hairColor}/>
+          {/* Face */}
+          <rect x="10" y="7" width="12" height="8" fill={skinColor}/>
+          <rect x="9"  y="11" width="1" height="1" fill={skinColor}/>
+          <rect x="22" y="11" width="1" height="1" fill={skinColor}/>
+          {/* Eyes */}
+          <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+          <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+          <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+          <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+          <rect x="12" y="11" width="1" height="1" fill="#c0392b"/>
+          <rect x="19" y="11" width="1" height="1" fill="#c0392b"/>
+          {/* Mouth */}
+          <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+          {/* Severed neck — blood at bottom */}
+          <rect x="11" y="15" width="10" height="2" fill="#c0392b"/>
+          <rect x="12" y="17" width="8"  height="1" fill="#8b0000"/>
+        </>}
       </svg>
       {/* Animated blood drops — constant spray from neck */}
       <svg
@@ -1181,20 +1248,21 @@ export function PlayerAvatar({
         {/* Fists */}
         <rect x={ebx - 2} y="23" width="2" height="2" fill={skin}/>
         <rect x={ebx + ebw} y="23" width="2" height="2" fill={skin}/>
-        {/* Emperor logo — pixel-art circle with 2 vertical cut-outs */}
+        {/* Emperor logo — gray circle with cuts */}
         {isEmperor && <>
-          {/* Filled circle (gray) rows */}
           <rect x="14" y="17" width="4" height="1" fill={LG}/>
           <rect x="13" y="18" width="6" height="1" fill={LG}/>
           <rect x="12" y="19" width="8" height="1" fill={LG}/>
-          <rect x="12" y="20" width="8" height="1" fill={LG}/>
-          <rect x="13" y="21" width="6" height="1" fill={LG}/>
-          <rect x="14" y="22" width="4" height="1" fill={LG}/>
-          {/* 2 white vertical cut-out lines = 3 gray arcs */}
-          <rect x="14" y="18" width="1" height="4" fill={W}/>
-          <rect x="17" y="18" width="1" height="4" fill={W}/>
-          {/* Center bar stays darker */}
-          <rect x="15" y="17" width="2" height="6" fill={LGD}/>
+          <rect x="12" y="20" width="8" height="1" fill={LGD}/>
+          <rect x="12" y="21" width="8" height="1" fill={LG}/>
+          <rect x="13" y="22" width="6" height="1" fill={LG}/>
+          <rect x="14" y="23" width="4" height="1" fill={LG}/>
+          {/* Center vertical cut */}
+          <rect x="15" y="17" width="2" height="7" fill={W}/>
+          {/* Left side notch */}
+          <rect x="12" y="19" width="1" height="2" fill={W}/>
+          {/* Right bottom cut */}
+          <rect x="18" y="21" width="2" height="3" fill={W}/>
         </>}
         {/* Legs */}
         <rect x={ebx + 1}              y={legsY} width={Math.floor(ebw/2) - 1} height="4" fill={W}/>

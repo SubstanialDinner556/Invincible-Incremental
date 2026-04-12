@@ -1,0 +1,163 @@
+let ctx: AudioContext | null = null;
+
+function getCtx(): AudioContext {
+  if (!ctx) ctx = new AudioContext();
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+
+function osc(
+  ac: AudioContext,
+  type: OscillatorType,
+  freq: number,
+  gain: number,
+  start: number,
+  end: number,
+  freqEnd?: number
+) {
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, start);
+  if (freqEnd !== undefined) o.frequency.exponentialRampToValueAtTime(freqEnd, end);
+  g.gain.setValueAtTime(gain, start);
+  g.gain.exponentialRampToValueAtTime(0.001, end);
+  o.connect(g);
+  g.connect(ac.destination);
+  o.start(start);
+  o.stop(end);
+}
+
+function noise(ac: AudioContext, gain: number, start: number, duration: number, lowFreq = 200, highFreq = 2000) {
+  const bufSize = ac.sampleRate * duration;
+  const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1);
+  const src = ac.createBufferSource();
+  src.buffer = buf;
+  const filter = ac.createBiquadFilter();
+  filter.type = "bandpass";
+  filter.frequency.value = (lowFreq + highFreq) / 2;
+  filter.Q.value = 0.5;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(gain, start);
+  g.gain.exponentialRampToValueAtTime(0.001, start + duration);
+  src.connect(filter);
+  filter.connect(g);
+  g.connect(ac.destination);
+  src.start(start);
+  src.stop(start + duration);
+}
+
+export function playPunch() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  osc(ac, "sine", 180, 0.6, t, t + 0.08, 60);
+  noise(ac, 0.4, t, 0.12, 80, 400);
+  osc(ac, "square", 90, 0.3, t + 0.04, t + 0.14, 40);
+}
+
+export function playHeavyPunch() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  osc(ac, "sine", 140, 0.8, t, t + 0.12, 50);
+  noise(ac, 0.6, t, 0.18, 60, 300);
+  osc(ac, "square", 70, 0.4, t + 0.05, t + 0.2, 30);
+}
+
+export function playCrunch() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  osc(ac, "sawtooth", 300, 0.5, t, t + 0.05, 80);
+  noise(ac, 0.8, t, 0.15, 200, 3000);
+  osc(ac, "sine", 100, 0.6, t + 0.02, t + 0.18, 30);
+}
+
+export function playWhoosh() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  noise(ac, 0.5, t, 0.25, 800, 4000);
+  osc(ac, "sine", 600, 0.3, t, t + 0.15, 200);
+}
+
+export function playRoar() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  osc(ac, "sawtooth", 120, 0.7, t, t + 0.35, 60);
+  osc(ac, "square", 80, 0.5, t, t + 0.4, 40);
+  noise(ac, 0.3, t + 0.05, 0.35, 100, 600);
+}
+
+export function playBoom() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  osc(ac, "sine", 80, 1.0, t, t + 0.5, 20);
+  noise(ac, 0.9, t, 0.3, 40, 400);
+  osc(ac, "square", 60, 0.5, t, t + 0.4, 15);
+}
+
+export function playExplosion() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  noise(ac, 1.0, t, 0.6, 30, 2000);
+  osc(ac, "sine", 60, 0.9, t, t + 0.7, 10);
+  osc(ac, "sawtooth", 120, 0.7, t, t + 0.5, 20);
+  osc(ac, "square", 40, 0.5, t + 0.1, t + 0.8, 10);
+}
+
+export function playChopSwish() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  noise(ac, 0.6, t, 0.15, 1000, 8000);
+  osc(ac, "sine", 300, 0.4, t, t + 0.08, 80);
+  noise(ac, 0.8, t + 0.12, 0.2, 50, 300);
+}
+
+export function playGroundPound() {
+  const ac = getCtx();
+  const t = ac.currentTime;
+  osc(ac, "sine", 50, 1.0, t, t + 0.6, 15);
+  noise(ac, 0.8, t, 0.4, 30, 500);
+  osc(ac, "square", 35, 0.6, t, t + 0.5, 10);
+}
+
+const SKILL_SFX: Record<string, () => void> = {
+  basic_strike: playPunch,
+  chop: playChopSwish,
+  iron_fist: playHeavyPunch,
+  war_cry: playRoar,
+  viltrumite_strike: playHeavyPunch,
+  sonic_boom: playWhoosh,
+  power_surge: playCrunch,
+  backbreaker: playCrunch,
+  ground_pound: playGroundPound,
+  supernova: playExplosion,
+};
+
+export function playSkillSfx(skillId: string) {
+  try {
+    const fn = SKILL_SFX[skillId];
+    if (fn) fn();
+  } catch (_) {}
+}
+
+export function playChopFinisherSfx() {
+  try { playChopSwish(); } catch (_) {}
+}
+
+export function playEnemyHitSfx() {
+  try { playPunch(); } catch (_) {}
+}
+
+let conquestAudio: HTMLAudioElement | null = null;
+
+export function playConquestVoiceLine() {
+  try {
+    if (!conquestAudio) {
+      conquestAudio = new Audio(import.meta.env.BASE_URL + "conquest-stand-ready.mp3");
+      conquestAudio.volume = 0.85;
+    }
+    conquestAudio.currentTime = 0;
+    conquestAudio.play().catch(() => {});
+  } catch (_) {}
+}

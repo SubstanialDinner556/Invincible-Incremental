@@ -12,6 +12,7 @@ import {
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
+import { playSkillSfx, playChopFinisherSfx } from "@/lib/sfx";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId } from "@/types/game";
@@ -88,12 +89,14 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     }
 
     triggerShake();
+    playSkillSfx(skillId);
     showDmgFloat(damage, crit ? "#f1c40f" : "#f39c12", crit);
     setEnemy(newEnemy);
 
+    const chopBlocked = ["Skrawler", "Critter"].includes(enemy.type);
     if (newEnemyHp <= 0) {
       handleVictory(newEnemy);
-    } else if (isFinishable(newEnemy) && !finisherUsed) {
+    } else if (isFinishable(newEnemy) && !finisherUsed && !chopBlocked) {
       setPhase("player_turn");
       addLog({ actor: "player", text: `${enemy.name} is on its last legs — go for the CHOP!`, type: "info" });
     } else {
@@ -105,6 +108,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const handleFinisher = useCallback(() => {
     if (phase !== "player_turn" || !isFinishable(enemy)) return;
     setFinisherUsed(true);
+    playChopFinisherSfx();
     setShowChop(true);
     setWasChopped(true);
     setTimeout(() => {
@@ -173,7 +177,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   };
 
   const availableSkills = getAvailableSkills(slot);
-  const canFinish = isFinishable(enemy) && !finisherUsed && phase === "player_turn" && enemy.hp > 0;
+  const canFinish = isFinishable(enemy) && !finisherUsed && phase === "player_turn" && enemy.hp > 0 && !["Skrawler", "Critter"].includes(enemy.type);
   const stats = getEffectiveStats(slot);
   const race = slot.race;
 
@@ -238,6 +242,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                 <ChopOverlay
                   skinColor={enemy.skinTone ?? "#e8d5b7"}
                   hairColor={enemy.hairTone ?? "#1a1a2e"}
+                  enemyType={enemy.type}
                 />
               )}
             </div>
