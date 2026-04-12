@@ -260,63 +260,140 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     );
   }
 
-  // ── Conquest: massive armored war machine ─────────────────────────────────
+  // ── Conquest: canon-accurate bulky Viltrumite general ────────────────────
   if (type === "Conquest") {
-    const cSkin = skinTone ?? "#c9a882";
-    const cHair = hairTone ?? "#ecf0f1";
-    const CONQ  = "#1a0a0a";
-    const CONQ_R = "#8b0000";
-    const CONQ_RB = "#c0392b";
+    const cSkin = skinTone ?? "#d0b89a";
+    const HAIR  = hairTone ?? "#9e9ea8";   // gray hair/mustache
+    const W     = "#f0f0f0";               // white suit
+    const WD    = "#c8c8d4";               // suit shadow/seam
+    const BELT  = "#4a4a5a";              // dark belt
+    const CLOTH = "#c8c8d4";              // gray apron
+    const CLOTH_D = "#a0a0b0";
+    const BOOT  = "#8a8a98";              // gray boots
+    const BOOT_D = "#5a5a6a";
+    const LOGO  = "#7a7a88";              // Viltrumite logo ring
+    const LOGO_D = "#3a3a48";
+    const GOLD  = "#c8a442";              // golden gauntlet
+    const GOLD_D = "#8b6914";
+    const GOLD_L = "#e8c870";
+    const BLUE  = "#2980b9";              // blue gem
+    const BLUE_L = "#74b9ff";
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
-          {/* White swept war-veteran hair */}
-          <rect x="11" y="2" width="10" height="2" fill={cHair}/>
-          <rect x="9"  y="4" width="14" height="3" fill={cHair}/>
-          <rect x="8"  y="7" width="3" height="6" fill={cHair}/>
-          <rect x="10" y="7" width="12" height="1" fill={cHair}/>
-          {/* Massive face */}
-          <rect x="9" y="7" width="14" height="8" fill={cSkin}/>
-          <rect x="8" y="11" width="1" height="2" fill={cSkin}/>
-          <rect x="23" y="11" width="1" height="2" fill={cSkin}/>
-          {/* Battle-worn eyes — narrow and cold */}
-          <rect x="11" y="9"  width="4" height="1" fill="#1a1a2e"/>
-          <rect x="17" y="9"  width="4" height="1" fill="#1a1a2e"/>
-          <rect x="11" y="10" width="4" height="1" fill="#f8f8f8"/>
-          <rect x="17" y="10" width="4" height="1" fill="#f8f8f8"/>
-          <rect x="12" y="10" width="1" height="1" fill={CONQ_RB}/>
-          <rect x="19" y="10" width="1" height="1" fill={CONQ_RB}/>
-          {/* Battle scars */}
-          <rect x="15" y="8"  width="1" height="4" fill="#7b0000" opacity="0.8"/>
-          <rect x="20" y="9"  width="1" height="3" fill="#7b0000" opacity="0.6"/>
-          {/* Wide jaw */}
-          <rect x="10" y="14" width="12" height="1" fill={CONQ_R}/>
-          {/* Neck */}
+          {/* Gray hair — sides only (short/receding on top, visible on sides) */}
+          <rect x="6"  y="6" width="3" height="7" fill={HAIR}/>
+          <rect x="23" y="6" width="3" height="7" fill={HAIR}/>
+          <rect x="8"  y="5" width="2" height="2" fill={HAIR}/>
+          <rect x="22" y="5" width="2" height="2" fill={HAIR}/>
+
+          {/* Wide bulky face */}
+          <rect x="8"  y="4"  width="16" height="11" fill={cSkin}/>
+          <rect x="7"  y="7"  width="1"  height="7"  fill={cSkin}/>
+          <rect x="24" y="7"  width="1"  height="7"  fill={cSkin}/>
+
+          {/* Forehead scar — vertical */}
+          <rect x="15" y="4"  width="1" height="3" fill="#8b0000" opacity="0.75"/>
+
+          {/* Heavy brow ridge */}
+          <rect x="10" y="8"  width="4" height="1" fill="#4a3020"/>
+          <rect x="18" y="8"  width="4" height="1" fill="#4a3020"/>
+
+          {/* Left eye (viewer left = HIS RIGHT = blank white — damaged) */}
+          <rect x="10" y="9"  width="3" height="2" fill="#e8e8e8"/>
+          {/* No pupil — blank */}
+
+          {/* Right eye (viewer right = HIS LEFT = normal glaring) */}
+          <rect x="19" y="9"  width="3" height="2" fill="#e8e8e8"/>
+          <rect x="20" y="9"  width="2" height="1" fill="#1a1a2e"/>
+
+          {/* Nose shadow */}
+          <rect x="15" y="11" width="2" height="1" fill="#b09070"/>
+
+          {/* Gray mustache — wide drooping walrus style */}
+          <rect x="11" y="12" width="10" height="1" fill={HAIR}/>
+          <rect x="10" y="12" width="1"  height="1" fill={HAIR}/>
+          <rect x="10" y="13" width="2"  height="1" fill={HAIR}/>
+          <rect x="20" y="13" width="2"  height="1" fill={HAIR}/>
+
+          {/* Jaw/chin line */}
+          <rect x="9"  y="14" width="14" height="1" fill="#b09070"/>
+
+          {/* Neck — wide */}
           <rect x="13" y="15" width="6" height="2" fill={cSkin}/>
         </>}
-        {/* Massive dark plate armor */}
-        <rect x="8" y="17" width="16" height="6" fill={CONQ}/>
-        <rect x="8" y="17" width="16" height="1" fill={CONQ_RB}/>
-        <rect x="15" y="17" width="2" height="6" fill={CONQ_RB}/>
-        <ViltrumiteCloth/>
-        {/* Enormous pauldrons */}
-        <rect x="2"  y="13" width="6" height="9" fill={CONQ}/>
-        <rect x="24" y="13" width="6" height="9" fill={CONQ}/>
-        <rect x="2"  y="13" width="6" height="1" fill={CONQ_RB}/>
-        <rect x="24" y="13" width="6" height="1" fill={CONQ_RB}/>
-        <rect x="1"  y="14" width="3" height="6" fill={CONQ_R}/>
-        <rect x="28" y="14" width="3" height="6" fill={CONQ_R}/>
-        {/* Thick arms */}
-        <rect x="6"  y="22" width="3" height="6" fill={cSkin}/>
-        <rect x="23" y="22" width="3" height="6" fill={cSkin}/>
-        {/* Bracers */}
-        <rect x="3"  y="22" width="3" height="6" fill={CONQ}/>
-        <rect x="26" y="22" width="3" height="6" fill={CONQ}/>
-        {/* Legs — wide armored */}
-        <rect x="9"  y="29" width="5" height="3" fill={CONQ}/>
-        <rect x="18" y="29" width="5" height="3" fill={CONQ}/>
-        <rect x="9"  y="29" width="5" height="1" fill={CONQ_RB}/>
-        <rect x="18" y="29" width="5" height="1" fill={CONQ_RB}/>
+
+        {/* ── Wide white Viltrumite suit body ── */}
+        <rect x="6"  y="17" width="20" height="8" fill={W}/>
+        <rect x="6"  y="17" width="20" height="1" fill={WD}/>
+        <rect x="15" y="17" width="2"  height="8" fill={WD}/>
+
+        {/* ── Viltrumite chest logo — circular badge center-chest ── */}
+        {/* Outer ring */}
+        <rect x="13" y="18" width="6"  height="1" fill={LOGO}/>
+        <rect x="13" y="23" width="6"  height="1" fill={LOGO}/>
+        <rect x="13" y="18" width="1"  height="5" fill={LOGO}/>
+        <rect x="18" y="18" width="1"  height="5" fill={LOGO}/>
+        {/* Inner fill */}
+        <rect x="14" y="19" width="4"  height="4" fill={WD}/>
+        {/* Symbol (ψ-like Viltrumite mark) */}
+        <rect x="15" y="19" width="2"  height="4" fill={LOGO_D}/>
+        <rect x="14" y="19" width="4"  height="1" fill={LOGO_D}/>
+        <rect x="14" y="21" width="1"  height="1" fill={LOGO_D}/>
+        <rect x="17" y="21" width="1"  height="1" fill={LOGO_D}/>
+
+        {/* ── Dark belt ── */}
+        <rect x="6"  y="25" width="20" height="2" fill={BELT}/>
+        <rect x="8"  y="25" width="1"  height="2" fill="#6a6a7a"/>
+        <rect x="23" y="25" width="1"  height="2" fill="#6a6a7a"/>
+        <rect x="15" y="25" width="2"  height="2" fill="#7a7a8a"/>
+
+        {/* ── Long gray apron cloth ── */}
+        <rect x="10" y="27" width="12" height="4" fill={CLOTH}/>
+        <rect x="15" y="27" width="2"  height="3" fill={CLOTH_D}/>
+        <rect x="9"  y="26" width="2"  height="3" fill={CLOTH_D}/>
+        <rect x="21" y="26" width="2"  height="3" fill={CLOTH_D}/>
+
+        {/* ── Gray boots ── */}
+        <rect x="8"  y="29" width="5"  height="3" fill={BOOT}/>
+        <rect x="19" y="29" width="5"  height="3" fill={BOOT}/>
+        <rect x="8"  y="29" width="5"  height="1" fill={BOOT_D}/>
+        <rect x="19" y="29" width="5"  height="1" fill={BOOT_D}/>
+        <rect x="7"  y="31" width="7"  height="1" fill={BOOT_D}/>
+        <rect x="18" y="31" width="7"  height="1" fill={BOOT_D}/>
+
+        {/* ── RIGHT arm — normal white suit (viewer's right = x=26..) ── */}
+        <rect x="26" y="17" width="4" height="8" fill={W}/>
+        <rect x="26" y="21" width="4" height="1" fill={WD}/>
+        <rect x="26" y="25" width="3" height="3" fill={cSkin}/>
+        <rect x="26" y="27" width="1" height="1" fill={cSkin}/>
+        <rect x="27" y="27" width="1" height="1" fill={cSkin}/>
+        <rect x="28" y="27" width="1" height="1" fill={cSkin}/>
+
+        {/* ── LEFT arm — golden mechanical gauntlet (viewer's left = x=0..5) ── */}
+        {/* Upper shoulder/pauldron piece — large rounded gold piece */}
+        <rect x="2"  y="14" width="6" height="5" fill={GOLD_L}/>
+        <rect x="1"  y="15" width="2" height="4" fill={GOLD}/>
+        <rect x="2"  y="14" width="6" height="1" fill={GOLD_L}/>
+        <rect x="7"  y="14" width="1" height="4" fill={GOLD_D}/>
+        {/* Blue gem on shoulder */}
+        <rect x="3"  y="16" width="2" height="2" fill={BLUE}/>
+        <rect x="3"  y="16" width="1" height="1" fill={BLUE_L}/>
+        {/* Forearm — segmented gold plates */}
+        <rect x="1"  y="19" width="6" height="7" fill={GOLD}/>
+        <rect x="0"  y="20" width="2" height="5" fill={GOLD_D}/>
+        <rect x="1"  y="20" width="6" height="1" fill={GOLD_D}/>
+        <rect x="1"  y="22" width="6" height="1" fill={GOLD_D}/>
+        <rect x="1"  y="24" width="6" height="1" fill={GOLD_D}/>
+        <rect x="6"  y="19" width="1" height="7" fill={GOLD_L}/>
+        {/* Mechanical hand / fingers */}
+        <rect x="1"  y="26" width="6" height="3" fill={GOLD}/>
+        <rect x="1"  y="26" width="1" height="3" fill={GOLD_D}/>
+        <rect x="3"  y="26" width="1" height="3" fill={GOLD_D}/>
+        <rect x="5"  y="26" width="1" height="3" fill={GOLD_D}/>
+        <rect x="2"  y="28" width="1" height="1" fill={GOLD_L}/>
+        <rect x="4"  y="28" width="1" height="1" fill={GOLD_L}/>
+
         {damaged && <ViltruDamageMarks/>}
       </svg>
     );
