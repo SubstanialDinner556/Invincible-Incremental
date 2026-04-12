@@ -1,5 +1,5 @@
 import type { HairStyle, HairSides, EquipSlot } from "@/types/game";
-import thraggSpriteUrl from "@assets/Grand_Regent_Pixel_1776035065887.png";
+import thraggSpriteUrl from "@assets/Untitled(2)_1776035547797.png";
 
 // ─── ENEMY SPRITES ────────────────────────────────────────────────────────────
 
@@ -120,7 +120,7 @@ export function PlayerAvatar({
     </>
   );
 
-  // ── VILTRUMITE ──────────────────────────────────────────────────────────────
+  // ── VILTRUMITE ─────────────────────────────────────────────────────────────
   if (race === "Viltrumite") {
     const W   = "#f0f0f0";
     const WL  = "#8ea8b2";
@@ -166,7 +166,7 @@ export function PlayerAvatar({
     );
   }
 
-  // ── THRAGG ──────────────────────────────────────────────────────────────────
+  // ── THRAGG ────────────────────────────────────────────────────────────────
   if (type === "Thragg") {
     return (
       <img
