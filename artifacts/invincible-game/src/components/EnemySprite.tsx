@@ -215,6 +215,123 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     );
   }
 
+  // ── Lucan: blonde Viltrumite general ──────────────────────────────────────
+  if (type === "Lucan") {
+    const lSkin = skinTone ?? "#e0c9a6";
+    const lHair = hairTone ?? "#d4a017";
+    const GOLD = "#d4a017";
+    const GOLD_D = "#b8860b";
+    return (
+      <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
+        {!chopped && <>
+          {/* Swept golden hair */}
+          <rect x="14" y="3" width="8" height="2" fill={lHair}/>
+          <rect x="11" y="5" width="11" height="2" fill={lHair}/>
+          <rect x="10" y="7" width="12" height="1" fill={lHair}/>
+          <rect x="21" y="7" width="1" height="4" fill={lHair}/>
+          {/* Face */}
+          <rect x="10" y="7" width="12" height="8" fill={lSkin}/>
+          <rect x="9"  y="11" width="1" height="1" fill={lSkin}/>
+          <rect x="22" y="11" width="1" height="1" fill={lSkin}/>
+          {/* Stern eyes */}
+          <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+          <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+          <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+          <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+          <rect x="12" y="11" width="1" height="1" fill="#e74c3c"/>
+          <rect x="19" y="11" width="1" height="1" fill="#e74c3c"/>
+          {/* Scar across face */}
+          <rect x="13" y="9" width="1" height="3" fill="#c0392b" opacity="0.7"/>
+          {/* Sneer */}
+          <rect x="14" y="14" width="5" height="1" fill="#922b21"/>
+          {/* Neck */}
+          <rect x="14" y="15" width="4" height="2" fill={lSkin}/>
+        </>}
+        {/* White suit + gold trim */}
+        <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
+        <rect x="10" y="17" width="12" height="1" fill={GOLD}/>
+        <rect x="15" y="18" width="2" height="4" fill={GOLD_D}/>
+        <ViltrumiteCloth/>
+        {/* Gold pauldrons */}
+        <rect x="7"  y="16" width="3" height="5" fill={GOLD}/>
+        <rect x="22" y="16" width="3" height="5" fill={GOLD}/>
+        <rect x="5"  y="15" width="3" height="3" fill={GOLD_D}/>
+        <rect x="24" y="15" width="3" height="3" fill={GOLD_D}/>
+        {/* Arms */}
+        <rect x="8" y="21" width="2" height="5" fill={lSkin}/>
+        <rect x="22" y="21" width="2" height="5" fill={lSkin}/>
+        <rect x="7"  y="22" width="2" height="4" fill={GOLD}/>
+        <rect x="23" y="22" width="2" height="4" fill={GOLD}/>
+        {/* Legs */}
+        <rect x="10" y="29" width="4" height="3" fill={WHITE}/>
+        <rect x="18" y="29" width="4" height="3" fill={WHITE}/>
+        {damaged && <ViltruDamageMarks/>}
+      </svg>
+    );
+  }
+
+  // ── Conquest: massive armored war machine ─────────────────────────────────
+  if (type === "Conquest") {
+    const cSkin = skinTone ?? "#c9a882";
+    const cHair = hairTone ?? "#ecf0f1";
+    const CONQ  = "#1a0a0a";
+    const CONQ_R = "#8b0000";
+    const CONQ_RB = "#c0392b";
+    return (
+      <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
+        {!chopped && <>
+          {/* White swept war-veteran hair */}
+          <rect x="11" y="2" width="10" height="2" fill={cHair}/>
+          <rect x="9"  y="4" width="14" height="3" fill={cHair}/>
+          <rect x="8"  y="7" width="3" height="6" fill={cHair}/>
+          <rect x="10" y="7" width="12" height="1" fill={cHair}/>
+          {/* Massive face */}
+          <rect x="9" y="7" width="14" height="8" fill={cSkin}/>
+          <rect x="8" y="11" width="1" height="2" fill={cSkin}/>
+          <rect x="23" y="11" width="1" height="2" fill={cSkin}/>
+          {/* Battle-worn eyes — narrow and cold */}
+          <rect x="11" y="9"  width="4" height="1" fill="#1a1a2e"/>
+          <rect x="17" y="9"  width="4" height="1" fill="#1a1a2e"/>
+          <rect x="11" y="10" width="4" height="1" fill="#f8f8f8"/>
+          <rect x="17" y="10" width="4" height="1" fill="#f8f8f8"/>
+          <rect x="12" y="10" width="1" height="1" fill={CONQ_RB}/>
+          <rect x="19" y="10" width="1" height="1" fill={CONQ_RB}/>
+          {/* Battle scars */}
+          <rect x="15" y="8"  width="1" height="4" fill="#7b0000" opacity="0.8"/>
+          <rect x="20" y="9"  width="1" height="3" fill="#7b0000" opacity="0.6"/>
+          {/* Wide jaw */}
+          <rect x="10" y="14" width="12" height="1" fill={CONQ_R}/>
+          {/* Neck */}
+          <rect x="13" y="15" width="6" height="2" fill={cSkin}/>
+        </>}
+        {/* Massive dark plate armor */}
+        <rect x="8" y="17" width="16" height="6" fill={CONQ}/>
+        <rect x="8" y="17" width="16" height="1" fill={CONQ_RB}/>
+        <rect x="15" y="17" width="2" height="6" fill={CONQ_RB}/>
+        <ViltrumiteCloth/>
+        {/* Enormous pauldrons */}
+        <rect x="2"  y="13" width="6" height="9" fill={CONQ}/>
+        <rect x="24" y="13" width="6" height="9" fill={CONQ}/>
+        <rect x="2"  y="13" width="6" height="1" fill={CONQ_RB}/>
+        <rect x="24" y="13" width="6" height="1" fill={CONQ_RB}/>
+        <rect x="1"  y="14" width="3" height="6" fill={CONQ_R}/>
+        <rect x="28" y="14" width="3" height="6" fill={CONQ_R}/>
+        {/* Thick arms */}
+        <rect x="6"  y="22" width="3" height="6" fill={cSkin}/>
+        <rect x="23" y="22" width="3" height="6" fill={cSkin}/>
+        {/* Bracers */}
+        <rect x="3"  y="22" width="3" height="6" fill={CONQ}/>
+        <rect x="26" y="22" width="3" height="6" fill={CONQ}/>
+        {/* Legs — wide armored */}
+        <rect x="9"  y="29" width="5" height="3" fill={CONQ}/>
+        <rect x="18" y="29" width="5" height="3" fill={CONQ}/>
+        <rect x="9"  y="29" width="5" height="1" fill={CONQ_RB}/>
+        <rect x="18" y="29" width="5" height="1" fill={CONQ_RB}/>
+        {damaged && <ViltruDamageMarks/>}
+      </svg>
+    );
+  }
+
   // Nolan's Elite
   const ELITE = "#1c2833";
   const RED   = "#c0392b";
@@ -483,6 +600,7 @@ export interface PlayerAvatarProps {
   skinColor?: string;
   damaged?: boolean;
   chopped?: boolean;
+  beard?: boolean;
 }
 
 const RACE_DEFAULT_SKIN: Record<string, string> = {
@@ -502,6 +620,7 @@ export function PlayerAvatar({
   skinColor,
   damaged = false,
   chopped = false,
+  beard = false,
 }: PlayerAvatarProps) {
   const s = size;
   const skin = skinColor ?? (race ? RACE_DEFAULT_SKIN[race] ?? "#e8d5b7" : "#e8d5b7");
@@ -539,6 +658,15 @@ export function PlayerAvatar({
       <rect x="13" y="14" width="6" height="1" fill="#c0392b"/>
       {/* Neck */}
       <rect x="14" y="15" width="4" height="2" fill={skin}/>
+      {/* Beard */}
+      {beard && (
+        <>
+          <rect x="11" y="14" width="10" height="1" fill={hairColor}/>
+          <rect x="10" y="15" width="12" height="2" fill={hairColor}/>
+          <rect x="11" y="17" width="10" height="1" fill={hairColor}/>
+          <rect x="12" y="18" width="8"  height="1" fill={hairColor}/>
+        </>
+      )}
       {damaged && (
         <>
           <rect x="17" y="11" width="2" height="3" fill="#8b0000" opacity="0.7"/>

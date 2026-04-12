@@ -1,8 +1,25 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { STORY_CHAPTERS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
-import type { SaveSlot } from "@/types/game";
-import { PlayerAvatar } from "@/components/EnemySprite";
+import {
+  calcPlayerDamage,
+  calcEnemyDamage,
+  isFinishable,
+  getAvailableSkills,
+  getPlayerHp,
+} from "@/lib/battleEngine";
+import { SKILLS } from "@/lib/gameData";
+import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
+import { StatBar } from "@/components/StatBar";
+import type { SaveSlot, Enemy, BattleLogEntry, SkillId, StoryBoss } from "@/types/game";
+
+type StoryPhase =
+  | "list"
+  | "dialogue"
+  | "preBattle"
+  | "battle"
+  | "victory"
+  | "defeat";
 
 interface StoryProps {
   slot: SaveSlot;
@@ -10,81 +27,631 @@ interface StoryProps {
   onExit: () => void;
 }
 
+function bosToEnemy(boss: StoryBoss): Enemy {
+  return {
+    id: boss.spriteType.toLowerCase(),
+    name: boss.name,
+    type: boss.spriteType as Enemy["type"],
+    spriteColor: "#c0392b",
+    skinTone: boss.skinTone,
+    hairTone: boss.hairTone,
+    maxHp: boss.hp,
+    hp: boss.hp,
+    atk: boss.atk,
+    def: boss.def,
+    weakened: 0,
+  };
+}
+
+function getSpeakerColor(speaker: string, slotName: string): string {
+  if (speaker === "NOLAN") return "#c0392b";
+  if (speaker === "LUCAN") return "#d4a017";
+  if (speaker === "CONQUEST") return "#8b0000";
+  if (speaker === "YOU" || speaker === slotName) return "#74b9ff";
+  return "#ecf0f1";
+}
+
+function DialogueLine({
+  speaker,
+  text,
+  slotName,
+  slot,
+  bossName,
+}: {
+  speaker: string;
+  text: string;
+  slotName: string;
+  slot: SaveSlot;
+  bossName?: string;
+}) {
+  const isPlayer = speaker === "YOU" || speaker === slotName;
+  const isNolan = speaker === "NOLAN";
+  const isLucan = speaker === "LUCAN";
+  const isConquest = speaker === "CONQUEST";
+  const color = getSpeakerColor(speaker, slotName);
+
+  const displayName = isPlayer
+    ? slotName
+    : isNolan
+    ? "NOLAN"
+    : isLucan
+    ? "LUCAN"
+    : isConquest
+    ? "CONQUEST"
+    : speaker;
+
+  return (
+    <div className={`flex items-end gap-3 ${isPlayer ? "flex-row-reverse" : ""}`}>
+      <div
+        style={{
+          filter: `drop-shadow(0 0 10px ${color}66)`,
+          flexShrink: 0,
+        }}
+      >
+        {isPlayer ? (
+          <PlayerAvatar
+            size={64}
+            race={slot.race ?? undefined}
+            hairStyle={slot.appearance?.hairStyle}
+            hairSides={slot.appearance?.hairSides}
+            hairColor={slot.appearance?.hairColor}
+            eyeColor={slot.appearance?.eyeColor}
+            bodyType={slot.appearance?.bodyType}
+            skinColor={slot.appearance?.skinColor}
+          />
+        ) : isNolan ? (
+          <PlayerAvatar
+            size={64}
+            race="Viltrumite"
+            hairStyle="slickback"
+            hairColor="#1a1a2e"
+            eyeColor="#c0392b"
+            beard
+          />
+        ) : isLucan ? (
+          <EnemySprite
+            type="Lucan"
+            size={64}
+            skinTone="#e0c9a6"
+            hairTone="#d4a017"
+          />
+        ) : isConquest ? (
+          <EnemySprite type="Conquest" size={64} />
+        ) : (
+          <PlayerAvatar size={64} race="Viltrumite" />
+        )}
+      </div>
+      <div
+        className="card-base flex-1 relative"
+        style={{ borderColor: `${color}44` }}
+      >
+        <div
+          className={`absolute ${isPlayer ? "right-0 translate-x-2" : "left-0 -translate-x-2"} top-1/2 -translate-y-1/2 w-3 h-3 bg-card border border-border rotate-45`}
+          style={isPlayer ? { borderLeft: "none", borderBottom: "none" } : { borderRight: "none", borderTop: "none" }}
+        />
+        <p className="text-xs font-black uppercase tracking-wide mb-1" style={{ color }}>
+          {displayName}
+        </p>
+        <p className="text-foreground text-sm leading-relaxed">"{text}"</p>
+      </div>
+    </div>
+  );
+}
+
 export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
-  const [activeChapter, setActiveChapter] = useState<string | null>(null);
+  const [phase, setPhase] = useState<StoryPhase>("list");
+  const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [lineIndex, setLineIndex] = useState(0);
-  const [completed, setCompleted] = useState<string[]>([]);
 
-  const chapter = STORY_CHAPTERS.find((c) => c.id === activeChapter);
+  // Battle state
+  const [enemy, setEnemy] = useState<Enemy | null>(null);
+  const [playerHp, setPlayerHp] = useState(0);
+  const [maxPlayerHp] = useState(() => getPlayerHp(slot));
+  const [log, setLog] = useState<BattleLogEntry[]>([]);
+  const [shake, setShake] = useState(false);
+  const [playerShake, setPlayerShake] = useState(false);
+  const [showChop, setShowChop] = useState(false);
+  const [wasChopped, setWasChopped] = useState(false);
+  const [showPlayerChop, setShowPlayerChop] = useState(false);
+  const [finisherUsed, setFinisherUsed] = useState(false);
+  const [dmgFloat, setDmgFloat] = useState<{ val: number; color: string; crit: boolean } | null>(null);
+  const [playerDmgFloat, setPlayerDmgFloat] = useState<{ val: number; crit: boolean } | null>(null);
+  const [allyDmgFloat, setAllyDmgFloat] = useState<{ val: number } | null>(null);
+  const [battlePhase, setBattlePhase] = useState<"player_turn" | "enemy_turn" | "finisher">("player_turn");
 
-  const handleComplete = () => {
-    if (!chapter) return;
-    let updated = { ...slot };
-    if (chapter.reward?.xp) updated = addXp(updated, chapter.reward.xp);
-    if (chapter.reward?.gold) updated = { ...updated, gold: updated.gold + chapter.reward.gold };
-    if (chapter.reward?.sp) updated = { ...updated, sp: updated.sp + chapter.reward.sp };
-    saveSlot(updated);
-    onSlotUpdate(updated);
-    setCompleted((prev) => [...prev, chapter.id]);
-    setActiveChapter(null);
-    setLineIndex(0);
+  const chapter = STORY_CHAPTERS.find((c) => c.id === activeChapterId);
+  const storyCompleted: string[] = slot.storyCompleted ?? [];
+
+  const addLog = (entry: BattleLogEntry) => {
+    setLog((prev) => [entry, ...prev].slice(0, 10));
   };
 
-  if (activeChapter && chapter) {
-    const line = chapter.lines[lineIndex];
-    const isLast = lineIndex >= chapter.lines.length - 1;
+  const triggerShake = () => {
+    setShake(true);
+    setTimeout(() => setShake(false), 400);
+  };
+
+  const triggerPlayerShake = () => {
+    setPlayerShake(true);
+    setTimeout(() => setPlayerShake(false), 400);
+  };
+
+  const showDmgFloat = (val: number, color: string, crit = false) => {
+    setDmgFloat({ val, color, crit });
+    setTimeout(() => setDmgFloat(null), 1000);
+  };
+
+  const showPlayerDmgFloat = (val: number, crit = false) => {
+    setPlayerDmgFloat({ val, crit });
+    setTimeout(() => setPlayerDmgFloat(null), 1000);
+  };
+
+  const showAllyFloat = (val: number) => {
+    setAllyDmgFloat({ val });
+    setTimeout(() => setAllyDmgFloat(null), 1000);
+  };
+
+  const startChapter = (chapterId: string) => {
+    setActiveChapterId(chapterId);
+    setLineIndex(0);
+    setPhase("dialogue");
+  };
+
+  const advanceDialogue = () => {
+    if (!chapter) return;
+    const lines = chapter.lines;
+    if (lineIndex < lines.length - 1) {
+      setLineIndex((i) => i + 1);
+    } else {
+      if (chapter.preBattleLines && chapter.preBattleLines.length > 0) {
+        setLineIndex(0);
+        setPhase("preBattle");
+      } else if (chapter.boss) {
+        beginBattle();
+      } else {
+        completeChapter();
+      }
+    }
+  };
+
+  const advancePreBattle = () => {
+    if (!chapter?.preBattleLines) return;
+    if (lineIndex < chapter.preBattleLines.length - 1) {
+      setLineIndex((i) => i + 1);
+    } else {
+      beginBattle();
+    }
+  };
+
+  const beginBattle = () => {
+    if (!chapter?.boss) return;
+    const e = bosToEnemy(chapter.boss);
+    setEnemy(e);
+    setPlayerHp(getPlayerHp(slot));
+    setLog([]);
+    setFinisherUsed(false);
+    setShowChop(false);
+    setWasChopped(false);
+    setBattlePhase("player_turn");
+    setPhase("battle");
+    setTimeout(() => {
+      addLog({ actor: "player", text: `${chapter.boss!.name} steps forward — the fight begins!`, type: "info" });
+    }, 300);
+  };
+
+  const handleVictory = useCallback(
+    (deadEnemy: Enemy) => {
+      if (!chapter) return;
+      let updated = addXp(slot, chapter.reward?.xp ?? 0);
+      if (chapter.reward?.gold) updated = { ...updated, gold: updated.gold + chapter.reward.gold };
+      if (chapter.reward?.sp) updated = { ...updated, sp: updated.sp + chapter.reward.sp };
+      const newCompleted = storyCompleted.includes(chapter.id)
+        ? storyCompleted
+        : [...storyCompleted, chapter.id];
+      updated = { ...updated, storyCompleted: newCompleted };
+      saveSlot(updated);
+      onSlotUpdate(updated);
+      addLog({ actor: "player", text: `${deadEnemy.name} defeated! Chapter complete!`, type: "info" });
+      setTimeout(() => setPhase("victory"), 600);
+    },
+    [chapter, slot, storyCompleted, onSlotUpdate]
+  );
+
+  const handleSkill = useCallback(
+    (skillId: SkillId) => {
+      if (battlePhase !== "player_turn" || !enemy || !chapter) return;
+      const skillData = SKILLS.find((s) => s.id === skillId);
+      if (!skillData) return;
+
+      const { damage, crit } = calcPlayerDamage(slot, skillData, enemy);
+      const newHp = Math.max(0, enemy.hp - damage);
+      const newEnemy = { ...enemy, hp: newHp };
+
+      if (skillData.effect === "weaken") {
+        newEnemy.weakened = Math.min(newEnemy.weakened + 3, newEnemy.atk - 1);
+        addLog({ actor: "player", text: `${slot.name} uses Chop! ${enemy.name}'s attack drops by 3.`, type: "effect" });
+      } else {
+        addLog({ actor: "player", text: `${slot.name} hits ${skillData.name} for ${damage}${crit ? " ★CRIT!" : ""}`, type: crit ? "finisher" : "attack" });
+      }
+
+      triggerShake();
+      showDmgFloat(damage, crit ? "#f1c40f" : "#f39c12", crit);
+      setEnemy(newEnemy);
+
+      if (newHp <= 0) {
+        handleVictory(newEnemy);
+      } else if (isFinishable(newEnemy) && !finisherUsed) {
+        setBattlePhase("player_turn");
+        addLog({ actor: "player", text: `${enemy.name} is staggering — go for the CHOP!`, type: "info" });
+      } else {
+        setBattlePhase("enemy_turn");
+        setTimeout(() => doEnemyTurn(newEnemy, playerHp), 800);
+      }
+    },
+    [battlePhase, enemy, chapter, slot, playerHp, finisherUsed, handleVictory]
+  );
+
+  const handleFinisher = useCallback(() => {
+    if (battlePhase !== "player_turn" || !enemy || !isFinishable(enemy)) return;
+    setFinisherUsed(true);
+    setShowChop(true);
+    setWasChopped(true);
+    setTimeout(() => {
+      setShowChop(false);
+      triggerShake();
+      const finalDmg = enemy.hp;
+      const deadEnemy = { ...enemy, hp: 0 };
+      setEnemy(deadEnemy);
+      addLog({ actor: "player", text: `CHOP! ${slot.name} delivers the finishing blow!`, type: "finisher" });
+      showDmgFloat(finalDmg, "#e74c3c");
+      setTimeout(() => handleVictory(deadEnemy), 500);
+    }, 800);
+  }, [battlePhase, enemy, slot, handleVictory]);
+
+  const doEnemyTurn = (currentEnemy: Enemy, currentPlayerHp: number) => {
+    if (!chapter?.boss) return;
+    const { damage: dmg, crit: enemyCrit } = calcEnemyDamage(currentEnemy, slot);
+    let newHp = Math.max(0, currentPlayerHp - dmg);
+    addLog({ actor: "enemy", text: `${currentEnemy.name} strikes for ${dmg}${enemyCrit ? " ★CRIT!" : ""}`, type: enemyCrit ? "finisher" : "attack" });
+    triggerPlayerShake();
+    showPlayerDmgFloat(dmg, enemyCrit);
+    setPlayerHp(newHp);
+
+    if (newHp <= 0) {
+      addLog({ actor: "enemy", text: `${slot.name} has been defeated!`, type: "death" });
+      setTimeout(() => setPhase("defeat"), 600);
+      return;
+    }
+
+    // Ally turn (e.g. Nolan helping in chapter 2)
+    if (chapter.boss.allyDamagePerRound && chapter.boss.allyDamagePerRound > 0) {
+      const allyDmg = chapter.boss.allyDamagePerRound + Math.floor(Math.random() * 8) - 4;
+      const finalAllyDmg = Math.max(1, allyDmg);
+      setTimeout(() => {
+        setEnemy((prev) => {
+          if (!prev) return prev;
+          const updatedHp = Math.max(0, prev.hp - finalAllyDmg);
+          const updated = { ...prev, hp: updatedHp };
+          addLog({ actor: "player", text: `${chapter.boss!.allyName} slams ${currentEnemy.name} for ${finalAllyDmg}!`, type: "effect" });
+          showAllyFloat(finalAllyDmg);
+          if (updatedHp <= 0) {
+            handleVictory(updated);
+          } else {
+            setBattlePhase("player_turn");
+          }
+          return updated;
+        });
+      }, 600);
+    } else {
+      setBattlePhase("player_turn");
+    }
+  };
+
+  const completeChapter = () => {
+    if (!chapter) return;
+    let updated = addXp(slot, chapter.reward?.xp ?? 0);
+    if (chapter.reward?.gold) updated = { ...updated, gold: updated.gold + chapter.reward.gold };
+    if (chapter.reward?.sp) updated = { ...updated, sp: updated.sp + chapter.reward.sp };
+    const newCompleted = storyCompleted.includes(chapter.id)
+      ? storyCompleted
+      : [...storyCompleted, chapter.id];
+    updated = { ...updated, storyCompleted: newCompleted };
+    saveSlot(updated);
+    onSlotUpdate(updated);
+    setPhase("victory");
+  };
+
+  const resetToList = () => {
+    setPhase("list");
+    setActiveChapterId(null);
+    setEnemy(null);
+    setLog([]);
+  };
+
+  // ── BATTLE SCREEN ─────────────────────────────────────────────────────────
+  if (phase === "battle" && enemy && chapter?.boss) {
+    const availableSkills = getAvailableSkills(slot);
+    const canFinish = isFinishable(enemy) && !finisherUsed && battlePhase === "player_turn" && enemy.hp > 0;
+    const boss = chapter.boss;
+
+    return (
+      <div className="min-h-screen flex flex-col">
+        <header className="bg-card border-b border-border px-4 py-2 flex items-center justify-between">
+          <p className="text-xs text-muted-foreground uppercase tracking-widest">{chapter.title}</p>
+          <p className="font-bold text-sm">{slot.name} · Lv.{slot.level}</p>
+        </header>
+
+        <div className="flex-1 overflow-hidden flex flex-col max-w-lg mx-auto w-full">
+          {/* Combatants */}
+          <div className="relative flex items-end justify-between px-6 py-4 gap-4" style={{ minHeight: 180 }}>
+            {/* Player side */}
+            <div className={`flex flex-col items-center gap-2 relative ${playerShake ? "battle-shake" : ""}`}>
+              {playerDmgFloat && (
+                <div className="damage-float" style={{ left: "30%", top: "10%", color: "#e74c3c", fontSize: playerDmgFloat.crit ? 22 : 16, fontWeight: 900 }}>
+                  -{playerDmgFloat.val}{playerDmgFloat.crit ? " CRIT!" : ""}
+                </div>
+              )}
+              <div style={{ position: "relative", filter: `drop-shadow(0 0 10px #2980b988)` }}>
+                <PlayerAvatar
+                  size={100}
+                  race={slot.race ?? undefined}
+                  hairStyle={slot.appearance?.hairStyle}
+                  hairSides={slot.appearance?.hairSides}
+                  hairColor={slot.appearance?.hairColor}
+                  eyeColor={slot.appearance?.eyeColor}
+                  bodyType={slot.appearance?.bodyType}
+                  skinColor={slot.appearance?.skinColor}
+                  damaged={playerHp < maxPlayerHp * 0.5}
+                  chopped={showPlayerChop}
+                />
+                {showPlayerChop && (
+                  <ChopOverlay
+                    skinColor={slot.appearance?.skinColor ?? "#e8d5b7"}
+                    hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
+                    flipped
+                  />
+                )}
+              </div>
+              {/* Ally tag (Nolan helping) */}
+              {boss.allyName && (
+                <div className="flex items-center gap-1 relative">
+                  {allyDmgFloat && (
+                    <div className="damage-float" style={{ left: "50%", top: "-10%", color: "#f39c12", fontSize: 14, fontWeight: 900 }}>
+                      -{allyDmgFloat.val}
+                    </div>
+                  )}
+                  <div style={{ filter: "drop-shadow(0 0 6px #c0392b88)" }}>
+                    <PlayerAvatar size={40} race="Viltrumite" hairStyle="slickback" hairColor="#1a1a2e" eyeColor="#c0392b" beard />
+                  </div>
+                  <span className="text-[10px] text-muted-foreground font-bold">{boss.allyName}</span>
+                </div>
+              )}
+              <div className="w-28">
+                <StatBar label={slot.name} current={playerHp} max={maxPlayerHp} color="hp" showNumbers={false} />
+                <p className="text-center text-xs text-muted-foreground mt-0.5">{playerHp}/{maxPlayerHp}</p>
+              </div>
+            </div>
+
+            <div className="text-muted-foreground text-xl font-black">VS</div>
+
+            {/* Boss side */}
+            <div className={`flex flex-col items-center gap-2 relative ${shake ? "battle-shake" : ""}`}>
+              {dmgFloat && (
+                <div className="damage-float" style={{ left: "30%", top: "10%", color: dmgFloat.color, fontSize: dmgFloat.crit ? 22 : 16, fontWeight: 900 }}>
+                  -{dmgFloat.val}{dmgFloat.crit ? " CRIT!" : ""}
+                </div>
+              )}
+              <div style={{ position: "relative", filter: "drop-shadow(0 0 12px #c0392b88)" }}>
+                {boss.isFather ? (
+                  <PlayerAvatar
+                    size={100}
+                    race="Viltrumite"
+                    hairStyle="slickback"
+                    hairColor="#1a1a2e"
+                    eyeColor="#c0392b"
+                    beard
+                    damaged={enemy.hp < enemy.maxHp * 0.5}
+                    chopped={showChop || wasChopped}
+                  />
+                ) : (
+                  <EnemySprite
+                    type={boss.spriteType}
+                    size={100}
+                    shake={shake}
+                    dead={enemy.hp <= 0}
+                    damaged={enemy.hp > 0 && enemy.hp < enemy.maxHp * 0.5}
+                    chopped={showChop || wasChopped}
+                    skinTone={boss.skinTone}
+                    hairTone={boss.hairTone}
+                  />
+                )}
+                {showChop && (
+                  <ChopOverlay
+                    skinColor={boss.skinTone ?? "#e8d5b7"}
+                    hairColor={boss.hairTone ?? "#1a1a2e"}
+                  />
+                )}
+              </div>
+              <div className="w-28">
+                <StatBar label={boss.name} current={enemy.hp} max={enemy.maxHp} color="enemy" showNumbers={false} />
+                <p className="text-center text-xs text-muted-foreground mt-0.5">{enemy.hp}/{enemy.maxHp}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="border-t border-border px-4 py-3 space-y-2 bg-card">
+            {battlePhase === "player_turn" && enemy.hp > 0 && (
+              <>
+                {canFinish && (
+                  <button
+                    onClick={handleFinisher}
+                    className="w-full py-3 rounded-lg font-black text-base tracking-wide border-2 transition-all"
+                    style={{ background: "linear-gradient(135deg, #c0392b, #e74c3c)", borderColor: "#922b21", color: "#fff", boxShadow: "0 0 20px rgba(231,76,60,0.5)" }}
+                  >
+                    ✦ CHOP FINISHER ✦
+                  </button>
+                )}
+                <div className="grid grid-cols-2 gap-2">
+                  {availableSkills.map((skill) => (
+                    <button
+                      key={skill.id}
+                      onClick={() => handleSkill(skill.id as SkillId)}
+                      className="btn-secondary py-2 text-sm font-semibold text-left px-3 flex flex-col"
+                    >
+                      <span className="font-bold text-foreground text-xs">{skill.name}</span>
+                      <span className="text-[10px] text-muted-foreground">{skill.description.slice(0, 32)}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {battlePhase === "enemy_turn" && (
+              <div className="text-center py-2">
+                <div className="inline-flex items-center gap-2 text-muted-foreground">
+                  <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                  <span className="text-sm">{boss.name} is acting...</span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Battle log */}
+          <div className="flex-1 overflow-y-auto px-4 py-2">
+            <div className="space-y-1">
+              {log.map((entry, i) => (
+                <p
+                  key={i}
+                  className={`text-xs leading-relaxed ${
+                    entry.type === "finisher" ? "text-destructive font-bold" :
+                    entry.type === "info" ? "text-accent font-semibold" :
+                    entry.type === "effect" ? "text-yellow-400" :
+                    entry.actor === "enemy" ? "text-red-400" :
+                    "text-foreground"
+                  }`}
+                >
+                  {entry.text}
+                </p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── VICTORY SCREEN ────────────────────────────────────────────────────────
+  if (phase === "victory" && chapter) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
+        <div
+          className="max-w-md w-full space-y-6"
+          style={{ background: "linear-gradient(180deg, hsl(220 20% 5%) 0%, hsl(220 25% 8%) 100%)" }}
+        >
+          <div className="card-base text-center space-y-4" style={{ borderColor: "#f39c1266" }}>
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">{chapter.title}</p>
+            <p className="text-2xl font-black text-accent">Chapter Complete!</p>
+            <div className="flex justify-center gap-6 text-sm">
+              {chapter.reward?.xp && (
+                <div className="text-center">
+                  <p className="font-black text-foreground text-lg">+{chapter.reward.xp}</p>
+                  <p className="text-xs text-muted-foreground">XP</p>
+                </div>
+              )}
+              {chapter.reward?.gold && (
+                <div className="text-center">
+                  <p className="font-black text-accent text-lg">+{chapter.reward.gold}g</p>
+                  <p className="text-xs text-muted-foreground">Gold</p>
+                </div>
+              )}
+              {chapter.reward?.sp && (
+                <div className="text-center">
+                  <p className="font-black text-chart-3 text-lg">+{chapter.reward.sp} SP</p>
+                  <p className="text-xs text-muted-foreground">Skill Points</p>
+                </div>
+              )}
+            </div>
+            <button onClick={resetToList} className="btn-primary w-full py-3 font-black">
+              Continue →
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── DEFEAT SCREEN ─────────────────────────────────────────────────────────
+  if (phase === "defeat" && chapter) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6">
+        <div className="max-w-md w-full card-base text-center space-y-4" style={{ borderColor: "#c0392b44" }}>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">{chapter.title}</p>
+          <p className="text-2xl font-black text-destructive">Defeated</p>
+          <p className="text-sm text-muted-foreground">You weren't strong enough. Train harder and try again.</p>
+          <div className="flex gap-3">
+            <button onClick={() => { setLineIndex(0); beginBattle(); }} className="btn-primary flex-1 py-3 font-black text-sm">
+              Try Again
+            </button>
+            <button onClick={resetToList} className="btn-secondary flex-1 py-3 text-sm">
+              Back to Chapters
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── DIALOGUE SCREENS ──────────────────────────────────────────────────────
+  if ((phase === "dialogue" || phase === "preBattle") && chapter) {
+    const lines = phase === "dialogue" ? chapter.lines : (chapter.preBattleLines ?? []);
+    const line = lines[lineIndex];
+    const isLast = lineIndex >= lines.length - 1;
+    const hasBoss = !!chapter.boss;
 
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <div
           className="flex-1 flex flex-col"
-          style={{
-            background: "linear-gradient(180deg, hsl(220 20% 5%) 0%, hsl(220 25% 8%) 100%)",
-          }}
+          style={{ background: "linear-gradient(180deg, hsl(220 20% 5%) 0%, hsl(220 25% 8%) 100%)" }}
         >
           <div className="flex-1 flex items-center justify-center p-6">
             <div className="max-w-md w-full space-y-8">
               <div className="text-center">
-                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">{chapter.title}</p>
-              </div>
-
-              <div className="flex items-end gap-4 justify-center">
-                {line.speaker === "NOLAN" ? (
-                  <div className="flex items-end gap-3">
-                    <div style={{ filter: "drop-shadow(0 0 12px #c0392b88)" }}>
-                      <PlayerAvatar size={80} race="Viltrumite" />
-                    </div>
-                    <div className="card-base flex-1 relative" style={{ borderColor: "#c0392b44" }}>
-                      <div className="absolute left-0 top-1/2 -translate-x-2 -translate-y-1/2 w-3 h-3 bg-card border-l border-b border-border rotate-45" />
-                      <p className="text-xs text-primary font-black uppercase tracking-wide mb-1">NOLAN</p>
-                      <p className="text-foreground text-base leading-relaxed">"{line.text}"</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-end gap-3 flex-row-reverse">
-                    <div style={{ filter: `drop-shadow(0 0 12px ${slot.race === "Viltrumite" ? "#c0392b" : "#2980b9"}88)` }}>
-                      <PlayerAvatar size={80} race={slot.race ?? undefined} />
-                    </div>
-                    <div className="card-base flex-1 relative" style={{ borderColor: "#2980b944" }}>
-                      <div className="absolute right-0 top-1/2 translate-x-2 -translate-y-1/2 w-3 h-3 bg-card border-r border-t border-border rotate-45" />
-                      <p className="text-xs text-chart-3 font-black uppercase tracking-wide mb-1">{slot.name}</p>
-                      <p className="text-foreground text-base leading-relaxed">"{line.text}"</p>
-                    </div>
-                  </div>
+                <p className="text-xs uppercase tracking-widest text-muted-foreground mb-1">{chapter.title}</p>
+                {phase === "preBattle" && (
+                  <p className="text-xs text-destructive font-bold uppercase tracking-wide animate-pulse">
+                    ⚔ Fight Approaching
+                  </p>
                 )}
               </div>
 
+              <DialogueLine
+                speaker={line.speaker}
+                text={line.text}
+                slotName={slot.name}
+                slot={slot}
+                bossName={chapter.boss?.name}
+              />
+
               <div className="flex justify-between items-center">
-                <p className="text-xs text-muted-foreground">{lineIndex + 1} / {chapter.lines.length}</p>
+                <p className="text-xs text-muted-foreground">{lineIndex + 1} / {lines.length}</p>
                 {!isLast ? (
-                  <button onClick={() => setLineIndex((i) => i + 1)} className="btn-primary px-6">
+                  <button
+                    onClick={phase === "dialogue" ? advanceDialogue : advancePreBattle}
+                    className="btn-primary px-6"
+                  >
                     Continue →
                   </button>
-                ) : (
+                ) : hasBoss ? (
                   <button
-                    onClick={handleComplete}
-                    className="btn-accent px-6 font-black"
+                    onClick={phase === "dialogue" ? advanceDialogue : advancePreBattle}
+                    className="px-6 py-2 rounded-lg font-black text-sm border-2 transition-all"
+                    style={{ background: "linear-gradient(135deg, #c0392b, #e74c3c)", borderColor: "#922b21", color: "#fff" }}
                   >
+                    ⚔ Begin Fight
+                  </button>
+                ) : (
+                  <button onClick={completeChapter} className="btn-accent px-6 font-black">
                     Finish Chapter ✦
                   </button>
                 )}
@@ -96,10 +663,13 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     );
   }
 
+  // ── CHAPTER LIST ──────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen flex flex-col">
       <header className="bg-card border-b border-border px-4 py-2 flex items-center justify-between">
-        <button onClick={onExit} className="text-sm text-muted-foreground hover:text-foreground">← Hub</button>
+        <button onClick={onExit} className="text-sm text-muted-foreground hover:text-foreground">
+          ← Hub
+        </button>
         <p className="font-bold">Story Mode</p>
         <div />
       </header>
@@ -107,13 +677,14 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
       <div className="flex-1 overflow-y-auto p-4 space-y-4 max-w-lg mx-auto w-full">
         <div className="card-base">
           <p className="text-sm text-muted-foreground">
-            Story unfolds as you grow stronger. Complete chapters to earn XP, gold, and skill points.
+            The Invincible story unfolds as you grow stronger. Complete chapters to earn XP, gold, and skill points.
           </p>
         </div>
 
         {STORY_CHAPTERS.map((ch) => {
           const locked = slot.level < ch.levelReq;
-          const done = completed.includes(ch.id);
+          const done = storyCompleted.includes(ch.id);
+          const hasBoss = !!ch.boss;
           return (
             <div
               key={ch.id}
@@ -123,14 +694,22 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-black text-foreground">{ch.title}</h3>
                 {done && <span className="badge-legendary">Completed</span>}
-                {locked && <span className="text-xs text-muted-foreground">Lv.{ch.levelReq} required</span>}
+                {locked && (
+                  <span className="text-xs text-muted-foreground">Lv.{ch.levelReq} required</span>
+                )}
               </div>
+              {hasBoss && (
+                <p className="text-xs text-destructive font-semibold mb-1">⚔ Boss Fight: {ch.boss!.name}</p>
+              )}
               <p className="text-xs text-muted-foreground mb-3">
-                {ch.lines.length} dialogue lines · {Object.entries(ch.reward ?? {}).map(([k, v]) => `+${v} ${k}`).join(", ")}
+                {ch.lines.length} dialogue lines
+                {ch.boss?.allyName && ` · ${ch.boss.allyName} assists`}
+                {" · "}
+                {Object.entries(ch.reward ?? {}).map(([k, v]) => `+${v} ${k}`).join(", ")}
               </p>
               {!locked && (
                 <button
-                  onClick={() => { setActiveChapter(ch.id); setLineIndex(0); }}
+                  onClick={() => startChapter(ch.id)}
                   className={done ? "btn-secondary w-full" : "btn-primary w-full"}
                 >
                   {done ? "Replay" : "Begin Chapter"}

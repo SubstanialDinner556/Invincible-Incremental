@@ -36,6 +36,7 @@ export function getDefaultSlot(id: number): SaveSlot {
     autoTrain: false,
     autoTrainPending: { strength: 0, defense: 0, speed: 0 },
     winStreak: 0,
+    storyCompleted: [],
     createdAt: new Date().toISOString(),
     lastSaved: new Date().toISOString(),
   };
@@ -68,6 +69,7 @@ export function loadAllSlots(): (SaveSlot | null)[] {
         slot.autoTrainPending = { strength: 0, defense: 0, speed: 0 };
       }
       if (slot && slot.winStreak === undefined) slot.winStreak = 0;
+      if (slot && !slot.storyCompleted) slot.storyCompleted = [];
       return slot;
     });
   } catch {

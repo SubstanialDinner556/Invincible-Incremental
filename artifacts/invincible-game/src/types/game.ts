@@ -1,5 +1,5 @@
 export type Race = "Viltrumite" | "Thraxan" | "Half-Viltrumite";
-export type TraitId = "Agile" | "Valor" | "Durable" | "Unbreakable";
+export type TraitId = "Agile" | "Valor" | "Durable" | "Unbreakable" | "Invincible";
 export type StyleId = "Basic" | "Berserker" | "Balanced";
 export type SkillId = "basic_strike" | "viltrumite_strike" | "backbreaker" | "chop";
 export type StatKey = "strength" | "defense" | "speed";
@@ -84,6 +84,7 @@ export interface SaveSlot {
   autoTrain: boolean;
   autoTrainPending: { strength: number; defense: number; speed: number };
   winStreak: number;
+  storyCompleted: string[];
   createdAt: string;
   lastSaved: string;
 }
@@ -134,11 +135,26 @@ export type BattleLogEntry = {
   type: "attack" | "effect" | "info" | "finisher" | "death";
 };
 
+export interface StoryBoss {
+  name: string;
+  spriteType: string;
+  hp: number;
+  atk: number;
+  def: number;
+  skinTone?: string;
+  hairTone?: string;
+  isFather?: boolean;
+  allyName?: string;
+  allyDamagePerRound?: number;
+}
+
 export interface StoryChapter {
   id: string;
   title: string;
   levelReq: number;
   lines: { speaker: string; text: string }[];
+  preBattleLines?: { speaker: string; text: string }[];
+  boss?: StoryBoss;
   reward?: { xp?: number; gold?: number; sp?: number };
   completed?: boolean;
 }
