@@ -7,6 +7,7 @@ import {
   isFinishable,
   getAvailableSkills,
   getPlayerHp,
+  getEffectiveStats,
 } from "@/lib/battleEngine";
 import { SKILLS } from "@/lib/gameData";
 import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
@@ -27,18 +28,30 @@ interface StoryProps {
   onExit: () => void;
 }
 
-function bosToEnemy(boss: StoryBoss): Enemy {
+const VILTRUMITE_NAMES = [
+  "Thragg", "Kregg", "Thaedus", "Bron", "Vidor", "Andar",
+  "Rekt", "Kreig", "Voss", "Katan", "Valen", "Droth",
+];
+
+function pickFatherName(): string {
+  return VILTRUMITE_NAMES[Math.floor(Math.random() * VILTRUMITE_NAMES.length)];
+}
+
+function scaleStoryBoss(boss: StoryBoss, slot: SaveSlot, displayName: string): Enemy {
+  const stats = getEffectiveStats(slot);
+  const scaledAtk = Math.floor(boss.atk + stats.defense * 1.3);
+  const scaledHp  = Math.floor(boss.hp  + stats.defense * 14);
   return {
     id: boss.spriteType.toLowerCase(),
-    name: boss.name,
+    name: displayName,
     type: boss.spriteType as Enemy["type"],
     spriteColor: "#c0392b",
     skinTone: boss.skinTone,
     hairTone: boss.hairTone,
-    maxHp: boss.hp,
-    hp: boss.hp,
-    atk: boss.atk,
-    def: boss.def,
+    maxHp: scaledHp,
+    hp:    scaledHp,
+    atk:   scaledAtk,
+    def:   boss.def,
     weakened: 0,
   };
 }
@@ -56,13 +69,13 @@ function DialogueLine({
   text,
   slotName,
   slot,
-  bossName,
+  fatherName,
 }: {
   speaker: string;
   text: string;
   slotName: string;
   slot: SaveSlot;
-  bossName?: string;
+  fatherName: string;
 }) {
   const isPlayer = speaker === "YOU" || speaker === slotName;
   const isNolan = speaker === "NOLAN";
@@ -73,7 +86,7 @@ function DialogueLine({
   const displayName = isPlayer
     ? slotName
     : isNolan
-    ? "NOLAN"
+    ? fatherName.toUpperCase()
     : isLucan
     ? "LUCAN"
     : isConquest
@@ -103,8 +116,9 @@ function DialogueLine({
           <PlayerAvatar
             size={64}
             race="Viltrumite"
-            hairStyle="slickback"
-            hairColor="#1a1a2e"
+            hairStyle={slot.appearance?.hairStyle ?? "slickback"}
+            hairSides={slot.appearance?.hairSides ?? "none"}
+            hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
             eyeColor="#c0392b"
             beard
           />
@@ -142,6 +156,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
   const [phase, setPhase] = useState<StoryPhase>("list");
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null);
   const [lineIndex, setLineIndex] = useState(0);
+  const [fatherName] = useState(() => pickFatherName());
 
   // Battle state
   const [enemy, setEnemy] = useState<Enemy | null>(null);
@@ -225,7 +240,8 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
 
   const beginBattle = () => {
     if (!chapter?.boss) return;
-    const e = bosToEnemy(chapter.boss);
+    const displayName = chapter.boss.isFather ? fatherName : chapter.boss.name;
+    const e = scaleStoryBoss(chapter.boss, slot, displayName);
     setEnemy(e);
     setPlayerHp(getPlayerHp(slot));
     setLog([]);
@@ -235,7 +251,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
     setBattlePhase("player_turn");
     setPhase("battle");
     setTimeout(() => {
-      addLog({ actor: "player", text: `${chapter.boss!.name} steps forward — the fight begins!`, type: "info" });
+      addLog({ actor: "player", text: `${displayName} steps forward — the fight begins!`, type: "info" });
     }, 300);
   };
 
@@ -332,7 +348,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
           if (!prev) return prev;
           const updatedHp = Math.max(0, prev.hp - finalAllyDmg);
           const updated = { ...prev, hp: updatedHp };
-          addLog({ actor: "player", text: `${chapter.boss!.allyName} slams ${currentEnemy.name} for ${finalAllyDmg}!`, type: "effect" });
+          addLog({ actor: "player", text: `${fatherName} slams ${currentEnemy.name} for ${finalAllyDmg}!`, type: "effect" });
           showAllyFloat(finalAllyDmg);
           if (updatedHp <= 0) {
             handleVictory(updated);
@@ -421,9 +437,13 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                     </div>
                   )}
                   <div style={{ filter: "drop-shadow(0 0 6px #c0392b88)" }}>
-                    <PlayerAvatar size={40} race="Viltrumite" hairStyle="slickback" hairColor="#1a1a2e" eyeColor="#c0392b" beard />
+                    <PlayerAvatar size={40} race="Viltrumite"
+                      hairStyle={slot.appearance?.hairStyle ?? "slickback"}
+                      hairSides={slot.appearance?.hairSides ?? "none"}
+                      hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
+                      eyeColor="#c0392b" beard />
                   </div>
-                  <span className="text-[10px] text-muted-foreground font-bold">{boss.allyName}</span>
+                  <span className="text-[10px] text-muted-foreground font-bold">{fatherName}</span>
                 </div>
               )}
               <div className="w-28">
@@ -446,8 +466,9 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                   <PlayerAvatar
                     size={100}
                     race="Viltrumite"
-                    hairStyle="slickback"
-                    hairColor="#1a1a2e"
+                    hairStyle={slot.appearance?.hairStyle ?? "slickback"}
+                    hairSides={slot.appearance?.hairSides ?? "none"}
+                    hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
                     eyeColor="#c0392b"
                     beard
                     damaged={enemy.hp < enemy.maxHp * 0.5}
@@ -473,7 +494,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                 )}
               </div>
               <div className="w-28">
-                <StatBar label={boss.name} current={enemy.hp} max={enemy.maxHp} color="enemy" showNumbers={false} />
+                <StatBar label={enemy.name} current={enemy.hp} max={enemy.maxHp} color="enemy" showNumbers={false} />
                 <p className="text-center text-xs text-muted-foreground mt-0.5">{enemy.hp}/{enemy.maxHp}</p>
               </div>
             </div>
@@ -510,7 +531,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
               <div className="text-center py-2">
                 <div className="inline-flex items-center gap-2 text-muted-foreground">
                   <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                  <span className="text-sm">{boss.name} is acting...</span>
+                  <span className="text-sm">{enemy.name} is acting...</span>
                 </div>
               </div>
             )}
@@ -630,7 +651,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                 text={line.text}
                 slotName={slot.name}
                 slot={slot}
-                bossName={chapter.boss?.name}
+                fatherName={fatherName}
               />
 
               <div className="flex justify-between items-center">
@@ -699,11 +720,11 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                 )}
               </div>
               {hasBoss && (
-                <p className="text-xs text-destructive font-semibold mb-1">⚔ Boss Fight: {ch.boss!.name}</p>
+                <p className="text-xs text-destructive font-semibold mb-1">⚔ Boss Fight: {ch.boss!.isFather ? fatherName : ch.boss!.name}</p>
               )}
               <p className="text-xs text-muted-foreground mb-3">
                 {ch.lines.length} dialogue lines
-                {ch.boss?.allyName && ` · ${ch.boss.allyName} assists`}
+                {ch.boss?.allyName && ` · ${fatherName} assists`}
                 {" · "}
                 {Object.entries(ch.reward ?? {}).map(([k, v]) => `+${v} ${k}`).join(", ")}
               </p>
