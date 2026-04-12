@@ -33,6 +33,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const [shake, setShake] = useState(false);
   const [playerShake, setPlayerShake] = useState(false);
   const [showChop, setShowChop] = useState(false);
+  const [wasChopped, setWasChopped] = useState(false);
   const [showPlayerChop, setShowPlayerChop] = useState(false);
   const [finisherUsed, setFinisherUsed] = useState(false);
   const [dmgFloat, setDmgFloat] = useState<{ val: number; x: number; y: number; color: string } | null>(null);
@@ -99,6 +100,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     if (phase !== "player_turn" || !isFinishable(enemy)) return;
     setFinisherUsed(true);
     setShowChop(true);
+    setWasChopped(true);
     setTimeout(() => {
       setShowChop(false);
       triggerShake();
@@ -107,7 +109,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
       addLog({ actor: "player", text: `CHOP! ${slot.name} delivers the finishing blow!`, type: "finisher" });
       showDmgFloat(finalDmg, "#e74c3c");
       setTimeout(() => handleVictory({ ...enemy, hp: 0 }), 500);
-    }, 600);
+    }, 800);
   }, [phase, enemy, slot]);
 
   const CHOP_KILLERS = ["Battle-Hardened Viltrumite", "Nolan's Elite"];
@@ -150,6 +152,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     setLog([]);
     setFinisherUsed(false);
     setShowChop(false);
+    setWasChopped(false);
     setPhase("intro");
     addLog({ actor: "player", text: `A wild ${newEnemy.name} appears!`, type: "info" });
     setTimeout(() => setPhase("player_turn"), 400);
@@ -209,6 +212,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
             <div style={{ position: "relative" }}>
               <EnemySprite type={enemy.type} size={100} shake={shake} dead={enemy.hp <= 0}
                 damaged={enemy.hp > 0 && enemy.hp < enemy.maxHp * 0.5}
+                chopped={showChop || wasChopped}
                 skinTone={enemy.skinTone} hairTone={enemy.hairTone} />
               {showChop && (
                 <ChopOverlay
