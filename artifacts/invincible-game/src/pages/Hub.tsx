@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { saveSlot } from "@/lib/storage";
+import { saveSlot, rebirth } from "@/lib/storage";
 import { getEffectiveStats, getPlayerHp, getMoveSlotCount } from "@/lib/battleEngine";
 import { RACES, TRAITS, STYLES, SKILLS, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
 import { PlayerAvatar } from "@/components/EnemySprite";
@@ -83,6 +83,7 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
   const [showCustomize, setShowCustomize] = useState(false);
   const [activeTab, setActiveTab] = useState<"overview" | "character" | "moves" | "world">("overview");
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
+  const [showRebirthConfirm, setShowRebirthConfirm] = useState(false);
 
   const stats = getEffectiveStats(slot);
   const maxHp = getPlayerHp(slot);
@@ -90,19 +91,21 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
   const trait = TRAITS.find((t) => t.id === slot.trait);
   const style = STYLES.find((s) => s.id === slot.style);
 
-  const missionLabel = {
+  const missionLabel: Record<string, string> = {
     skrawlers: "Hunt Skrawlers & Critters",
     rogue_viltrumites: "Defeat Rogue Viltrumites",
     battle_hardened: "Take Down Battle-Hardened Viltrumites",
-    nolans_elite: "Fight Nolan's Elite",
-  }[slot.currentMission];
+    rognarrs: "Fight Rognarrs",
+    supreme_viltrumites: "Engage Supreme Viltrumites",
+  };
 
-  const missionColor = {
+  const missionColor: Record<string, string> = {
     skrawlers: "#e67e22",
     rogue_viltrumites: "#c0392b",
     battle_hardened: "#8e44ad",
-    nolans_elite: "#2c3e50",
-  }[slot.currentMission];
+    rognarrs: "#d35400",
+    supreme_viltrumites: "#d4af37",
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -119,10 +122,16 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 eyeColor={slot.appearance?.eyeColor}
                 bodyType={slot.appearance?.bodyType}
                 skinColor={slot.appearance?.skinColor}
+                beard={slot.hasBeard}
+                isEmperor={slot.isEmperor}
               />
             </div>
             <div>
-              <p className="font-bold text-sm leading-none">{slot.name}</p>
+              <p className="font-bold text-sm leading-none flex items-center gap-1">
+                {slot.name}
+                {slot.isEmperor && <span title="Emperor" style={{ color: "#d4af37", fontSize: "10px" }}>♛</span>}
+                {(slot.rebirths ?? 0) > 0 && <span title={`${slot.rebirths} Rebirths`} style={{ color: "#9b59b6", fontSize: "10px" }}>✦×{slot.rebirths}</span>}
+              </p>
               <p className="text-xs leading-none mt-0.5" style={{ color: race?.color ?? "#888" }}>
                 {slot.race ?? "No Race"} · Lv.{slot.level}
               </p>
@@ -165,15 +174,16 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
 
             <div className="card-base">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: missionColor }} />
+                <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: missionColor[slot.currentMission] ?? "#888" }} />
                 <h3 className="font-bold text-foreground text-sm">Active Mission</h3>
               </div>
-              <p className="font-semibold text-base" style={{ color: missionColor }}>{missionLabel}</p>
+              <p className="font-semibold text-base" style={{ color: missionColor[slot.currentMission] }}>{missionLabel[slot.currentMission] ?? slot.currentMission}</p>
               <p className="text-xs text-muted-foreground mt-1">
                 {slot.currentMission === "skrawlers" && "Level 1–5 zone"}
                 {slot.currentMission === "rogue_viltrumites" && "Level 5–10 zone"}
                 {slot.currentMission === "battle_hardened" && "Level 10–20 zone"}
-                {slot.currentMission === "nolans_elite" && "Level 20+ zone"}
+                {slot.currentMission === "rognarrs" && "Level 20–30 zone"}
+                {slot.currentMission === "supreme_viltrumites" && "Level 30+ zone"}
               </p>
             </div>
 
@@ -201,6 +211,53 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 </button>
               )}
             </div>
+
+            {/* Rebirth Section */}
+            {slot.level >= 30 && (
+              <div className="card-base border" style={{ borderColor: "#9b59b688", background: "#9b59b608" }}>
+                <div className="flex items-center justify-between mb-2">
+                  <div>
+                    <p className="font-bold text-sm" style={{ color: "#9b59b6" }}>✦ Rebirth</p>
+                    <p className="text-xs text-muted-foreground">Reset progress · keep your identity · grow stronger</p>
+                  </div>
+                  <span className="text-xs font-bold px-2 py-1 rounded" style={{ background: "#9b59b622", color: "#9b59b6" }}>
+                    ×{(slot.rebirths ?? 0) + 1}
+                  </span>
+                </div>
+                <div className="text-xs text-muted-foreground space-y-1 mb-3">
+                  <p>• +10% XP gain per rebirth (currently {(slot.rebirths ?? 0) * 10}% bonus)</p>
+                  <p>• +5% all stats per rebirth (currently {(slot.rebirths ?? 0) * 5}% bonus)</p>
+                  <p>• Keeps race, trait, style, appearance, and name</p>
+                  <p className="text-destructive">• Resets level, stats, gold, skills to level 1</p>
+                </div>
+                {!showRebirthConfirm ? (
+                  <button onClick={() => setShowRebirthConfirm(true)}
+                    className="w-full py-2 text-sm font-bold rounded-lg border transition-colors"
+                    style={{ borderColor: "#9b59b6", color: "#9b59b6", background: "transparent" }}>
+                    Begin Rebirth
+                  </button>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-xs text-destructive font-semibold text-center">Are you sure? This cannot be undone.</p>
+                    <div className="flex gap-2">
+                      <button onClick={() => {
+                        const reborn = rebirth(slot);
+                        onSlotUpdate(reborn);
+                        setShowRebirthConfirm(false);
+                      }}
+                        className="flex-1 py-2 text-sm font-bold rounded-lg"
+                        style={{ background: "#9b59b6", color: "#fff" }}>
+                        Confirm Rebirth
+                      </button>
+                      <button onClick={() => setShowRebirthConfirm(false)}
+                        className="flex-1 py-2 text-sm rounded-lg btn-secondary">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </>
         )}
 
@@ -215,6 +272,8 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                   eyeColor={slot.appearance?.eyeColor}
                   bodyType={slot.appearance?.bodyType}
                   skinColor={slot.appearance?.skinColor}
+                  beard={slot.hasBeard}
+                  isEmperor={slot.isEmperor}
                 />
               </div>
               <div className="flex-1">
@@ -232,22 +291,23 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
 
             <div className="card-base space-y-2">
               <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground mb-3">Effective Stats</h3>
-              {[
-                { label: "Strength", base: slot.baseStats.strength, trained: slot.trainedStats.strength, bonus: (race?.bonuses?.strength ?? 0) + (trait?.bonuses?.strength ?? 0) + (style?.bonuses?.strength ?? 0) },
-                { label: "Defense", base: slot.baseStats.defense, trained: slot.trainedStats.defense, bonus: (race?.bonuses?.defense ?? 0) + (trait?.bonuses?.defense ?? 0) + (style?.bonuses?.defense ?? 0) },
-                { label: "Speed", base: slot.baseStats.speed, trained: slot.trainedStats.speed, bonus: (race?.bonuses?.speed ?? 0) + (trait?.bonuses?.speed ?? 0) + (style?.bonuses?.speed ?? 0) },
-              ].map((s) => (
-                <div key={s.label} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
-                  <span className="text-foreground font-semibold">{s.label}</span>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span>{s.base} base</span>
-                    {s.trained > 0 && <span className="text-accent">+{s.trained} trained</span>}
-                    {s.bonus > 0 && <span className="text-chart-3">+{s.bonus} bonus</span>}
-                    {s.bonus < 0 && <span className="text-destructive">{s.bonus} penalty</span>}
-                    <span className="font-bold text-foreground">{s.base + s.trained + s.bonus}</span>
+              {(["strength", "defense", "speed"] as const).map((key) => {
+                const label = key.charAt(0).toUpperCase() + key.slice(1);
+                const multPct = Math.round(((race?.bonuses?.[key] ?? 0) + (trait?.bonuses?.[key] ?? 0) + (style?.bonuses?.[key] ?? 0)) * 100);
+                const rebirthPct = (slot.rebirths ?? 0) * 5;
+                return (
+                  <div key={key} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
+                    <span className="text-foreground font-semibold">{label}</span>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <span>{slot.baseStats[key]} base</span>
+                      {slot.trainedStats[key] > 0 && <span className="text-accent">+{slot.trainedStats[key]} trained</span>}
+                      {multPct !== 0 && <span className={multPct < 0 ? "text-destructive" : "text-chart-3"}>{multPct > 0 ? "+" : ""}{multPct}% mult</span>}
+                      {rebirthPct > 0 && <span style={{ color: "#9b59b6" }}>+{rebirthPct}% rebirth</span>}
+                      <span className="font-bold text-foreground">{stats[key]}</span>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="card-base space-y-3">
@@ -271,11 +331,14 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                   </div>
                   {Object.keys(trait.bonuses).length > 0 && (
                     <div className="flex gap-3 mt-1.5">
-                      {Object.entries(trait.bonuses).map(([stat, val]) => (
-                        <span key={stat} className="text-xs font-semibold capitalize text-accent">
-                          {stat} <span className="text-accent">+{val}</span>
-                        </span>
-                      ))}
+                      {Object.entries(trait.bonuses).map(([stat, val]) => {
+                        const pct = Math.round((val as number) * 100);
+                        return (
+                          <span key={stat} className={`text-xs font-semibold capitalize ${pct < 0 ? "text-destructive" : "text-accent"}`}>
+                            {stat} {pct > 0 ? "+" : ""}{pct}%
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -294,11 +357,14 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                   </div>
                   {Object.keys(style.bonuses).length > 0 && (
                     <div className="flex gap-3 mt-1.5">
-                      {Object.entries(style.bonuses).map(([stat, val]) => (
-                        <span key={stat} className={`text-xs font-semibold capitalize ${(val as number) < 0 ? "text-destructive" : "text-accent"}`}>
-                          {stat} {(val as number) > 0 ? "+" : ""}{val}
-                        </span>
-                      ))}
+                      {Object.entries(style.bonuses).map(([stat, val]) => {
+                        const pct = Math.round((val as number) * 100);
+                        return (
+                          <span key={stat} className={`text-xs font-semibold capitalize ${pct < 0 ? "text-destructive" : "text-accent"}`}>
+                            {stat} {pct > 0 ? "+" : ""}{pct}%
+                          </span>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -320,11 +386,14 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
                 </div>
                 {race && Object.keys(race.bonuses).length > 0 && (
                   <div className="flex gap-3 mt-1.5">
-                    {Object.entries(race.bonuses).map(([stat, val]) => (
-                      <span key={stat} className="text-xs font-semibold capitalize text-accent">
-                        {stat} +{val}
-                      </span>
-                    ))}
+                    {Object.entries(race.bonuses).map(([stat, val]) => {
+                      const pct = Math.round((val as number) * 100);
+                      return (
+                        <span key={stat} className={`text-xs font-semibold capitalize ${pct < 0 ? "text-destructive" : "text-accent"}`}>
+                          {stat} {pct > 0 ? "+" : ""}{pct}%
+                        </span>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -444,10 +513,11 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
           <div className="card-base space-y-3">
             <h3 className="font-bold text-sm uppercase tracking-wide text-muted-foreground mb-2">Mission Zones</h3>
             {[
-              { label: "Skrawlers & Critters", range: "Lv. 1–5", color: "#e67e22", desc: "Small but relentless creatures. Good for warming up." },
-              { label: "Rogue Viltrumites", range: "Lv. 5–10", color: "#c0392b", desc: "Deserters from the Empire. Dangerous and proud." },
+              { label: "Skrawlers & Critters", range: "Lv. 1–5",   color: "#e67e22", desc: "Small but relentless creatures. Good for warming up." },
+              { label: "Rogue Viltrumites",   range: "Lv. 5–10",  color: "#c0392b", desc: "Deserters from the Empire. Dangerous and proud." },
               { label: "Battle-Hardened Viltrumites", range: "Lv. 10–20", color: "#8e44ad", desc: "Veterans who've survived a hundred wars." },
-              { label: "Nolan's Elite", range: "Lv. 20+", color: "#2c3e50", desc: "Hand-picked soldiers of the Viltrum Empire." },
+              { label: "Rognarrs",            range: "Lv. 20–30", color: "#d35400", desc: "Massive orange predators from the outer rim. Feral and ferocious." },
+              { label: "Supreme Viltrumites", range: "Lv. 30+",   color: "#d4af37", desc: "The emperor's hand-picked champions. Nearly unstoppable." },
             ].map((zone) => (
               <div key={zone.label} className="p-3 rounded-lg border"
                 style={{ borderColor: zone.color + "44", background: zone.color + "08" }}>

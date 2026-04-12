@@ -565,6 +565,9 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     return (
       <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         {!chopped && <>
+          {/* Crown hair tuft */}
+          <rect x="12" y="0"  width="8"  height="2"  fill={HAIR}/>
+          <rect x="11" y="1"  width="10" height="1"  fill={HAIR}/>
           {/* Black swept-back hair */}
           <rect x="10" y="2"  width="12" height="2"  fill={HAIR}/>
           <rect x="8"  y="2"  width="3"  height="5"  fill={HAIR}/>
@@ -584,6 +587,9 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           <rect x="19" y="7"  width="1"  height="1"  fill="#1a1a2e"/>
           {/* Nose bridge */}
           <rect x="15" y="9"  width="2"  height="1"  fill="#b09070"/>
+          {/* Mustache — thick, dark */}
+          <rect x="13" y="10" width="6"  height="2"  fill={HAIR}/>
+          <rect x="12" y="11" width="8"  height="1"  fill={HAIR}/>
           {/* Strong jaw */}
           <rect x="10" y="12" width="12" height="1"  fill="#a08060"/>
           {/* Neck */}
@@ -629,6 +635,167 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
         <rect x="18" y="29" width="4"  height="1"  fill="#9b3428"/>
         <rect x="9"  y="31" width="5"  height="1"  fill="#5a1a10"/>
         <rect x="18" y="31" width="5"  height="1"  fill="#5a1a10"/>
+        {damaged && <ViltruDamageMarks/>}
+      </svg>
+    );
+  }
+
+  // ─── ROGNARR ────────────────────────────────────────────────────────────────
+  if (type === "Rognarr") {
+    const SKIN_R  = "#e67e22";
+    const SKIN_D  = "#c05b1a";
+    const BACK_R  = "#a84300";
+    const EYE_R   = "#f1c40f";
+    const TOOTH_R = "#f5f5f5";
+    const CLAW_R  = "#d4b483";
+    return (
+      <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
+        {!chopped && <>
+          {/* Head */}
+          <rect x="10" y="2"  width="12" height="8"  fill={SKIN_R}/>
+          {/* Brow ridge */}
+          <rect x="10" y="5"  width="4"  height="1"  fill={BACK_R}/>
+          <rect x="18" y="5"  width="4"  height="1"  fill={BACK_R}/>
+          {/* Eyes — yellow */}
+          <rect x="11" y="5"  width="3"  height="3"  fill="#fff"/>
+          <rect x="11" y="5"  width="3"  height="3"  fill={EYE_R} opacity="0.85"/>
+          <rect x="12" y="6"  width="1"  height="1"  fill="#333"/>
+          <rect x="19" y="5"  width="3"  height="3"  fill="#fff"/>
+          <rect x="19" y="5"  width="3"  height="3"  fill={EYE_R} opacity="0.85"/>
+          <rect x="20" y="6"  width="1"  height="1"  fill="#333"/>
+          {/* Back ridge on head */}
+          <rect x="12" y="2"  width="8"  height="1"  fill={BACK_R}/>
+          {/* Snout */}
+          <rect x="11" y="9"  width="10" height="3"  fill={SKIN_R}/>
+          {/* Teeth */}
+          <rect x="12" y="11" width="1"  height="2"  fill={TOOTH_R}/>
+          <rect x="14" y="11" width="1"  height="2"  fill={TOOTH_R}/>
+          <rect x="17" y="11" width="1"  height="2"  fill={TOOTH_R}/>
+          <rect x="19" y="11" width="1"  height="2"  fill={TOOTH_R}/>
+          {/* Neck */}
+          <rect x="13" y="12" width="6"  height="2"  fill={SKIN_R}/>
+        </>}
+        {/* Body */}
+        <rect x="8"  y="14" width="16" height="9"  fill={SKIN_R}/>
+        {/* Dark back/ridges across top of body */}
+        <rect x="8"  y="14" width="16" height="2"  fill={BACK_R}/>
+        {/* Belly shading */}
+        <rect x="13" y="16" width="6"  height="7"  fill={SKIN_D}/>
+        {/* Left arm */}
+        <rect x="3"  y="14" width="5"  height="7"  fill={SKIN_R}/>
+        <rect x="3"  y="14" width="5"  height="1"  fill={BACK_R}/>
+        {/* Right arm */}
+        <rect x="24" y="14" width="5"  height="7"  fill={SKIN_R}/>
+        <rect x="24" y="14" width="5"  height="1"  fill={BACK_R}/>
+        {/* Left claws */}
+        <rect x="2"  y="21" width="1"  height="4"  fill={CLAW_R}/>
+        <rect x="4"  y="21" width="1"  height="3"  fill={CLAW_R}/>
+        <rect x="6"  y="21" width="1"  height="3"  fill={CLAW_R}/>
+        {/* Right claws */}
+        <rect x="25" y="21" width="1"  height="3"  fill={CLAW_R}/>
+        <rect x="27" y="21" width="1"  height="3"  fill={CLAW_R}/>
+        <rect x="29" y="21" width="1"  height="4"  fill={CLAW_R}/>
+        {/* Midsection */}
+        <rect x="9"  y="22" width="14" height="2"  fill={SKIN_D}/>
+        {/* Left leg */}
+        <rect x="9"  y="23" width="6"  height="8"  fill={SKIN_R}/>
+        <rect x="9"  y="23" width="6"  height="1"  fill={BACK_R}/>
+        {/* Right leg */}
+        <rect x="17" y="23" width="6"  height="8"  fill={SKIN_R}/>
+        <rect x="17" y="23" width="6"  height="1"  fill={BACK_R}/>
+        {/* Foot claws */}
+        <rect x="8"  y="30" width="1"  height="3"  fill={CLAW_R}/>
+        <rect x="10" y="30" width="1"  height="3"  fill={CLAW_R}/>
+        <rect x="12" y="30" width="1"  height="2"  fill={CLAW_R}/>
+        <rect x="17" y="30" width="1"  height="2"  fill={CLAW_R}/>
+        <rect x="19" y="30" width="1"  height="3"  fill={CLAW_R}/>
+        <rect x="21" y="30" width="1"  height="3"  fill={CLAW_R}/>
+        {/* Tail — curls down-right from body */}
+        <rect x="23" y="19" width="6"  height="3"  fill={SKIN_R}/>
+        <rect x="24" y="22" width="5"  height="2"  fill={SKIN_R}/>
+        <rect x="25" y="24" width="4"  height="2"  fill={SKIN_D}/>
+        <rect x="27" y="26" width="3"  height="1"  fill={BACK_R}/>
+      </svg>
+    );
+  }
+
+  // ─── SUPREME VILTRUMITE ──────────────────────────────────────────────────────
+  if (type === "Supreme Viltrumite") {
+    const SUIT  = "#0d0d1a";
+    const SUIT2 = "#1a1a3a";
+    const GOLD  = "#d4af37";
+    const GOLDD = "#a07c1a";
+    const SKIN_SV = skinTone ?? "#c0a888";
+    const HAIR_SV = hairTone ?? "#1a1a2e";
+    const RED_SV  = "#7b0000";
+    return (
+      <svg width={s} height={s} viewBox="0 0 32 32" style={{ imageRendering: "pixelated", opacity }} className={cls}>
+        {!chopped && <>
+          {/* Swept back hair */}
+          <rect x="10" y="2"  width="12" height="2"  fill={HAIR_SV}/>
+          <rect x="8"  y="2"  width="3"  height="5"  fill={HAIR_SV}/>
+          <rect x="21" y="2"  width="3"  height="5"  fill={HAIR_SV}/>
+          {/* Face */}
+          <rect x="10" y="4"  width="12" height="9"  fill={SKIN_SV}/>
+          <rect x="9"  y="6"  width="1"  height="6"  fill={SKIN_SV}/>
+          <rect x="22" y="6"  width="1"  height="6"  fill={SKIN_SV}/>
+          {/* Heavy brows */}
+          <rect x="11" y="7"  width="3"  height="1"  fill={HAIR_SV}/>
+          <rect x="18" y="7"  width="3"  height="1"  fill={HAIR_SV}/>
+          {/* Cold red eyes */}
+          <rect x="11" y="8"  width="3"  height="2"  fill="#e8e8e8"/>
+          <rect x="12" y="8"  width="1"  height="1"  fill={RED_SV}/>
+          <rect x="18" y="8"  width="3"  height="2"  fill="#e8e8e8"/>
+          <rect x="19" y="8"  width="1"  height="1"  fill={RED_SV}/>
+          {/* Nose */}
+          <rect x="15" y="10" width="2"  height="1"  fill="#9a8060"/>
+          {/* Jaw */}
+          <rect x="10" y="13" width="12" height="1"  fill="#9a7050"/>
+          {/* Neck */}
+          <rect x="14" y="14" width="4"  height="2"  fill={SKIN_SV}/>
+        </>}
+        {/* Imposing dark suit body */}
+        <rect x="9"  y="16" width="14" height="9"  fill={SUIT}/>
+        {/* Gold accent across top */}
+        <rect x="9"  y="16" width="14" height="1"  fill={GOLD}/>
+        {/* Center gold seam */}
+        <rect x="15" y="16" width="2"  height="9"  fill={GOLDD}/>
+        {/* Gold Viltrumite circle emblem */}
+        <rect x="12" y="19" width="8"  height="5"  fill={SUIT2}/>
+        <rect x="13" y="19" width="6"  height="1"  fill={GOLD}/>
+        <rect x="13" y="23" width="6"  height="1"  fill={GOLD}/>
+        <rect x="12" y="20" width="1"  height="3"  fill={GOLD}/>
+        <rect x="19" y="20" width="1"  height="3"  fill={GOLD}/>
+        {/* Heavy pauldrons — dark with gold trim */}
+        <rect x="5"  y="14" width="5"  height="7"  fill={SUIT}/>
+        <rect x="22" y="14" width="5"  height="7"  fill={SUIT}/>
+        <rect x="5"  y="14" width="5"  height="1"  fill={GOLD}/>
+        <rect x="22" y="14" width="5"  height="1"  fill={GOLD}/>
+        {/* Arms */}
+        <rect x="8"  y="21" width="2"  height="5"  fill={SKIN_SV}/>
+        <rect x="22" y="21" width="2"  height="5"  fill={SKIN_SV}/>
+        {/* Gold bracers */}
+        <rect x="5"  y="22" width="3"  height="4"  fill={GOLDD}/>
+        <rect x="24" y="22" width="3"  height="4"  fill={GOLDD}/>
+        <rect x="5"  y="22" width="3"  height="1"  fill={GOLD}/>
+        <rect x="24" y="22" width="3"  height="1"  fill={GOLD}/>
+        {/* Dark belt with gold buckle */}
+        <rect x="10" y="25" width="12" height="2"  fill={SUIT}/>
+        <rect x="14" y="25" width="4"  height="2"  fill={GOLD}/>
+        {/* Dark waist cloth */}
+        <rect x="12" y="27" width="8"  height="4"  fill={SUIT}/>
+        <rect x="12" y="27" width="8"  height="1"  fill={GOLDD}/>
+        <rect x="15" y="27" width="2"  height="4"  fill={GOLDD}/>
+        {/* Legs */}
+        <rect x="10" y="27" width="2"  height="4"  fill={SUIT}/>
+        <rect x="20" y="27" width="2"  height="4"  fill={SUIT}/>
+        {/* Dark boots with gold */}
+        <rect x="10" y="29" width="4"  height="3"  fill={SUIT}/>
+        <rect x="18" y="29" width="4"  height="3"  fill={SUIT}/>
+        <rect x="10" y="29" width="4"  height="1"  fill={GOLD}/>
+        <rect x="18" y="29" width="4"  height="1"  fill={GOLD}/>
+        <rect x="9"  y="31" width="5"  height="1"  fill={GOLDD}/>
+        <rect x="18" y="31" width="5"  height="1"  fill={GOLDD}/>
         {damaged && <ViltruDamageMarks/>}
       </svg>
     );

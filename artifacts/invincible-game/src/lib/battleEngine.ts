@@ -19,21 +19,33 @@ export function getEffectiveStats(slot: SaveSlot): Stats {
   const style = STYLES.find((s) => s.id === slot.style);
 
   const base = slot.baseStats;
-  const trained = slot.trainedStats; // No ceiling — all trained points count
+  const trained = slot.trainedStats;
   const raceBon = race?.bonuses ?? {};
   const traitBon = trait?.bonuses ?? {};
   const styleBon = style?.bonuses ?? {};
+  const rebirths = slot.rebirths ?? 0;
+
+  // Multiplier scales with level: at level 1 → 1x base, each 5 levels adds another multiplier stack
+  const levelScale = 1 + (slot.level - 1) * 0.04; // +4% per level
+  // Each rebirth adds +5% all-stat multiplier
+  const rebirthMult = 1 + rebirths * 0.05;
+
+  function applyMult(raw: number, stat: "strength" | "defense" | "speed"): number {
+    const totalMult =
+      (raceBon[stat] ?? 0) + (traitBon[stat] ?? 0) + (styleBon[stat] ?? 0);
+    // Negative mult (e.g. Berserker defense penalty) applied separately
+    const bonus = Math.floor(raw * totalMult * levelScale);
+    return raw + bonus;
+  }
+
+  const str = applyMult(base.strength + trained.strength, "strength");
+  const def = applyMult(base.defense + trained.defense, "defense");
+  const spd = applyMult(base.speed + trained.speed, "speed");
 
   return {
-    strength:
-      base.strength + trained.strength +
-      (raceBon.strength ?? 0) + (traitBon.strength ?? 0) + (styleBon.strength ?? 0),
-    defense:
-      base.defense + trained.defense +
-      (raceBon.defense ?? 0) + (traitBon.defense ?? 0) + (styleBon.defense ?? 0),
-    speed:
-      base.speed + trained.speed +
-      (raceBon.speed ?? 0) + (traitBon.speed ?? 0) + (styleBon.speed ?? 0),
+    strength: Math.max(1, Math.floor(str * rebirthMult)),
+    defense:  Math.max(1, Math.floor(def * rebirthMult)),
+    speed:    Math.max(1, Math.floor(spd * rebirthMult)),
   };
 }
 
@@ -42,17 +54,17 @@ export function getPlayerHp(slot: SaveSlot): number {
   return Math.floor(50 + stats.defense * 5 + slot.level * 8);
 }
 
-const VILTRUMITE_IDS = ["rogue_viltrumite", "battle_hardened", "nolans_elite"];
+const SCALED_IDS = ["rogue_viltrumite", "battle_hardened", "rognarr", "supreme_viltrumite"];
 
 export function spawnEnemy(playerLevel: number): Enemy {
   let pool = ENEMIES.filter((e) => playerLevel >= e.minLevel);
 
   // Tiered progression — higher tiers replace lower enemies
-  if (playerLevel >= 20) {
-    // Nolan's Elite zone: remove Skrawler, Critter, Rogue Viltrumite
-    pool = pool.filter((e) => !["skrawler", "critter", "rogue_viltrumite"].includes(e.id));
+  if (playerLevel >= 30) {
+    pool = pool.filter((e) => e.id === "supreme_viltrumite");
+  } else if (playerLevel >= 20) {
+    pool = pool.filter((e) => e.id === "rognarr");
   } else if (playerLevel >= 10) {
-    // Battle-Hardened zone: remove Skrawler and Critter
     pool = pool.filter((e) => !["skrawler", "critter"].includes(e.id));
   }
 
@@ -62,20 +74,21 @@ export function spawnEnemy(playerLevel: number): Enemy {
 }
 
 export function buildEnemy(template: EnemyTemplate, level: number): Enemy {
-  const isViltrumite = VILTRUMITE_IDS.includes(template.id);
-  // Viltrumites scale freely with player level — no max cap
-  const effectiveLevel = isViltrumite
+  const isScaled = SCALED_IDS.includes(template.id);
+  // Scaled enemies scale freely with player level — no max cap
+  const effectiveLevel = isScaled
     ? Math.max(template.minLevel, level)
     : Math.max(template.minLevel, Math.min(level, template.maxLevel));
 
   const lvlFactor = effectiveLevel - template.minLevel;
+  const isViltru = ["rogue_viltrumite", "battle_hardened", "supreme_viltrumite"].includes(template.id);
   return {
     id: template.id,
     name: template.name,
     type: template.type,
     spriteColor: template.spriteColor,
-    skinTone: isViltrumite ? randFrom(VILTRUM_SKINS) : undefined,
-    hairTone: isViltrumite ? randFrom(VILTRUM_HAIR) : undefined,
+    skinTone: isViltru ? randFrom(VILTRUM_SKINS) : undefined,
+    hairTone: isViltru ? randFrom(VILTRUM_HAIR) : undefined,
     maxHp: Math.floor(template.baseHp + template.hpPerLevel * lvlFactor),
     hp: Math.floor(template.baseHp + template.hpPerLevel * lvlFactor),
     atk: Math.floor(template.baseAtk + template.atkPerLevel * lvlFactor),

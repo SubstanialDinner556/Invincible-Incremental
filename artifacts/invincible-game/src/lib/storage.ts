@@ -37,6 +37,7 @@ export function getDefaultSlot(id: number): SaveSlot {
     autoTrainPending: { strength: 0, defense: 0, speed: 0 },
     winStreak: 0,
     storyCompleted: [],
+    rebirths: 0,
     createdAt: new Date().toISOString(),
     lastSaved: new Date().toISOString(),
   };
@@ -70,6 +71,11 @@ export function loadAllSlots(): (SaveSlot | null)[] {
       }
       if (slot && slot.winStreak === undefined) slot.winStreak = 0;
       if (slot && !slot.storyCompleted) slot.storyCompleted = [];
+      if (slot && slot.rebirths === undefined) slot.rebirths = 0;
+      // Migrate old nolans_elite mission tier
+      if (slot && (slot.currentMission as string) === "nolans_elite") {
+        slot.currentMission = "rognarrs";
+      }
       // fatherName is intentionally left undefined here — Story.tsx assigns it on first visit
       return slot;
     });
@@ -107,16 +113,40 @@ export function deleteSlot(id: number): void {
 }
 
 export function addXp(slot: SaveSlot, amount: number): SaveSlot {
-  let updated = { ...slot, xp: slot.xp + amount };
+  // Each rebirth gives +10% more XP per battle
+  const multiplied = Math.floor(amount * (1 + (slot.rebirths ?? 0) * 0.1));
+  let updated = { ...slot, xp: slot.xp + multiplied };
   while (updated.xp >= updated.xpToNext) {
     updated.xp -= updated.xpToNext;
     updated.level += 1;
     updated.xpToNext = xpToNextLevel(updated.level);
     updated.sp += 2;
-    if (updated.level >= 20) updated.currentMission = "nolans_elite";
+    if (updated.level >= 30)      updated.currentMission = "supreme_viltrumites";
+    else if (updated.level >= 20) updated.currentMission = "rognarrs";
     else if (updated.level >= 10) updated.currentMission = "battle_hardened";
-    else if (updated.level >= 5) updated.currentMission = "rogue_viltrumites";
-    else updated.currentMission = "skrawlers";
+    else if (updated.level >= 5)  updated.currentMission = "rogue_viltrumites";
+    else                          updated.currentMission = "skrawlers";
   }
   return updated;
+}
+
+export function rebirth(slot: SaveSlot): SaveSlot {
+  const rebirths = (slot.rebirths ?? 0) + 1;
+  const reborn: SaveSlot = {
+    ...getDefaultSlot(slot.id),
+    // Kept between rebirths
+    name: slot.name,
+    race: slot.race,
+    trait: slot.trait,
+    style: slot.style,
+    raceUnlocked: slot.raceUnlocked,
+    appearance: slot.appearance,
+    fatherName: slot.fatherName,
+    hasBeard: slot.hasBeard,
+    isEmperor: slot.isEmperor,
+    rebirths,
+    createdAt: slot.createdAt,
+  };
+  saveSlot(reborn);
+  return reborn;
 }

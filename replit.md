@@ -22,17 +22,19 @@ A heavily UI-based incremental RPG game inspired by the Invincible universe.
 **Features:**
 - 3 save slots with wipe/delete (wipe keeps race, delete removes everything)
 - Character creation: custom name + race spinning
-- Races: Viltrumite, Thraxan, Half-Viltrumite (with stat bonuses)
-- Traits: Agile, Valor, Durable, Unbreakable (rollable, non-wipe)
-- Styles: Basic, Berserker, Balanced (rollable, non-wipe)
+- Races: Viltrumite, Thraxan, Half-Viltrumite (stat multipliers scaling with level)
+- Traits: rollable, non-wipe, bonuses shown as % multipliers
+- Styles: rollable, non-wipe, bonuses shown as % multipliers
 - Race spinning: requires typing "SPIN" + wipes all progress
 - Turn-based combat with 8-bit pixel SVG enemy sprites
-- Skill system: Basic Strike, Chop, Viltrumite Strike, Backbreaker
+- Skill system: Basic Strike, Chop, Viltrumite Strike, Backbreaker, Iron Fist, War Cry, Sonic Boom, Power Surge, Ground Pound, Supernova
+- **Rebirth system**: at level 30+, rebirth resets progress but keeps identity; grants +10% XP and +5% stats per rebirth
+- **Effective stats formula**: `(base + trained) × (1 + totalMult × levelScale) × rebirthMult`
 - Race tree unlock (1 SP, Lv.2) gates higher skills
 - Chop finisher when enemy HP is low
 - Dot-clicking training mini-game for stats (Strength/Defense/Speed)
 - Story mode (Lv.5+): Chapter 1 — Train with your Father
-- Mission zones by level: Skrawlers/Critters → Rogue Viltrumites → Battle-Hardened → Nolan's Elite
+- Mission zones by level: Skrawlers/Critters (1-5) → Rogue Viltrumites (5-10) → Battle-Hardened (10-20) → Rognarrs (20-30) → Supreme Viltrumites (30+)
 
 **Files:**
 - `src/types/game.ts` — all TypeScript types

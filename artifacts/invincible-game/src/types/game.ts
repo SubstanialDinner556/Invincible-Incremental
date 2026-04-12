@@ -1,7 +1,17 @@
 export type Race = "Viltrumite" | "Thraxan" | "Half-Viltrumite";
 export type TraitId = "Agile" | "Valor" | "Durable" | "Unbreakable" | "Invincible";
 export type StyleId = "Basic" | "Berserker" | "Balanced";
-export type SkillId = "basic_strike" | "viltrumite_strike" | "backbreaker" | "chop";
+export type SkillId =
+  | "basic_strike"
+  | "chop"
+  | "viltrumite_strike"
+  | "backbreaker"
+  | "power_surge"
+  | "sonic_boom"
+  | "iron_fist"
+  | "ground_pound"
+  | "supernova"
+  | "war_cry";
 export type StatKey = "strength" | "defense" | "speed";
 
 // Primary hair shapes (top of head)
@@ -88,16 +98,17 @@ export interface SaveSlot {
   fatherName?: string;
   hasBeard?: boolean;
   isEmperor?: boolean;
+  rebirths?: number;
   createdAt: string;
   lastSaved: string;
 }
 
-export type MissionTier = "skrawlers" | "rogue_viltrumites" | "battle_hardened" | "nolans_elite";
+export type MissionTier = "skrawlers" | "rogue_viltrumites" | "battle_hardened" | "rognarrs" | "supreme_viltrumites";
 
 export interface EnemyTemplate {
   id: string;
   name: string;
-  type: "Skrawler" | "Critter" | "Rogue Viltrumite" | "Battle-Hardened Viltrumite" | "Nolan's Elite" | "Lucan" | "Conquest" | "Allen" | "TechJacket" | "Thragg" | "Viltrum Empire Elite";
+  type: "Skrawler" | "Critter" | "Rogue Viltrumite" | "Battle-Hardened Viltrumite" | "Rognarr" | "Supreme Viltrumite" | "Lucan" | "Conquest" | "Allen" | "TechJacket" | "Thragg" | "Viltrum Empire Elite";
   spriteColor: string;
   minLevel: number;
   maxLevel: number;
