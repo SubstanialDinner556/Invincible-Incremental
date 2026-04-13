@@ -386,11 +386,19 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     const SCAR_C  = "#8b0000";
     return (
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
-        <g transform="scale(1.15)">
+        <g transform="scale(1.05)">
           {!chopped && <>
-            {/* hair tuft on top */}
-            <rect x="14" y="1"  width="4"  height="1" fill={HAIR_C}/>
-            <rect x="15" y="0"  width="2"  height="1" fill={HAIR_C}/>
+            {/* messy top hair — wider, same height */}
+            <rect x="12" y="1"  width="8"  height="1" fill={HAIR_C}/>
+            <rect x="13" y="0"  width="2"  height="1" fill={HAIR_C}/>
+            <rect x="17" y="0"  width="2"  height="1" fill={HAIR_C}/>
+            <rect x="11" y="1"  width="1"  height="1" fill={HAIR_C} opacity="0.6"/>
+            <rect x="20" y="1"  width="1"  height="1" fill={HAIR_C} opacity="0.6"/>
+            {/* side hair */}
+            <rect x="8"  y="3"  width="3"  height="6" fill={HAIR_C}/>
+            <rect x="21" y="3"  width="3"  height="6" fill={HAIR_C}/>
+            <rect x="8"  y="9"  width="2"  height="2" fill={HAIR_C} opacity="0.5"/>
+            <rect x="22" y="9"  width="2"  height="2" fill={HAIR_C} opacity="0.5"/>
             {/* head */}
             <rect x="10" y="2"  width="12" height="11" fill={cSkin}/>
             <rect x="9"  y="5"  width="1"  height="7"  fill={cSkin}/>
@@ -426,62 +434,60 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
             <rect x="12" y="13" width="8"  height="3" fill={cSkin}/>
           </>}
           {/* white suit torso with grey accent lines */}
-          <rect x="7"  y="16" width="18" height="10" fill={W}/>
+          <rect x="7"  y="16" width="18" height="12" fill={W}/>
           <rect x="7"  y="16" width="18" height="1"  fill={WL}/>
-          <rect x="15" y="17" width="2"  height="9"  fill={WL}/>
-          <rect x="7"  y="20" width="3"  height="1"  fill={WL}/>
-          <rect x="22" y="20" width="3"  height="1"  fill={WL}/>
-          <rect x="10" y="22" width="4"  height="1"  fill={WL}/>
-          <rect x="18" y="22" width="4"  height="1"  fill={WL}/>
-          {/* shoulder pads — white with grey trim */}
-          <rect x="3"  y="14" width="5"  height="8"  fill={W}/>
-          <rect x="3"  y="14" width="5"  height="1"  fill={WL}/>
-          <rect x="3"  y="15" width="1"  height="7"  fill={WL}/>
-          <rect x="24" y="14" width="5"  height="8"  fill={W}/>
-          <rect x="24" y="14" width="5"  height="1"  fill={WL}/>
-          <rect x="28" y="15" width="1"  height="7"  fill={WL}/>
-          {/* arms — white suit */}
-          <rect x="3"  y="17" width="2"  height="5"  fill={W}/>
-          <rect x="27" y="17" width="2"  height="5"  fill={W}/>
-          <rect x="3"  y="19" width="2"  height="1"  fill={WL}/>
-          <rect x="27" y="19" width="2"  height="1"  fill={WL}/>
+          <rect x="15" y="17" width="2"  height="11" fill={WL}/>
+          <rect x="7"  y="21" width="3"  height="1"  fill={WL}/>
+          <rect x="22" y="21" width="3"  height="1"  fill={WL}/>
+          <rect x="10" y="24" width="4"  height="1"  fill={WL}/>
+          <rect x="18" y="24" width="4"  height="1"  fill={WL}/>
+          {/* shoulder pads — white with grey trim, wider */}
+          <rect x="2"  y="14" width="6"  height="8"  fill={W}/>
+          <rect x="2"  y="14" width="6"  height="1"  fill={WL}/>
+          <rect x="2"  y="15" width="1"  height="7"  fill={WL}/>
+          <rect x="24" y="14" width="6"  height="8"  fill={W}/>
+          <rect x="24" y="14" width="6"  height="1"  fill={WL}/>
+          <rect x="29" y="15" width="1"  height="7"  fill={WL}/>
+          {/* arms — white suit, wider (3px) */}
+          <rect x="2"  y="17" width="3"  height="6"  fill={W}/>
+          <rect x="27" y="17" width="3"  height="6"  fill={W}/>
+          <rect x="2"  y="20" width="3"  height="1"  fill={WL}/>
+          <rect x="27" y="20" width="3"  height="1"  fill={WL}/>
           {/* right hand — skin */}
-          <rect x="26" y="22" width="3"  height="5"  fill={cSkin}/>
+          <rect x="26" y="23" width="4"  height="5"  fill={cSkin}/>
           {/* LEFT HAND — big bronze/gold gauntlet */}
-          <rect x="1"  y="21" width="6"  height="7"  fill={GAUNT}/>
-          <rect x="1"  y="21" width="6"  height="1"  fill={GAUNT_L}/>
-          <rect x="1"  y="22" width="1"  height="5"  fill={GAUNT_L}/>
-          <rect x="6"  y="22" width="1"  height="5"  fill={GAUNT_D}/>
-          <rect x="1"  y="27" width="6"  height="1"  fill={GAUNT_D}/>
-          <rect x="2"  y="23" width="1"  height="1"  fill={GAUNT_L}/>
-          <rect x="5"  y="23" width="1"  height="1"  fill={GAUNT_D}/>
-          <rect x="0"  y="24" width="1"  height="3"  fill={GAUNT_D}/>
-          <rect x="7"  y="24" width="1"  height="2"  fill={GAUNT_D}/>
+          <rect x="0"  y="22" width="7"  height="8"  fill={GAUNT}/>
+          <rect x="0"  y="22" width="7"  height="1"  fill={GAUNT_L}/>
+          <rect x="0"  y="23" width="1"  height="6"  fill={GAUNT_L}/>
+          <rect x="6"  y="23" width="1"  height="6"  fill={GAUNT_D}/>
+          <rect x="0"  y="29" width="7"  height="1"  fill={GAUNT_D}/>
+          <rect x="1"  y="24" width="1"  height="1"  fill={GAUNT_L}/>
+          <rect x="5"  y="24" width="1"  height="1"  fill={GAUNT_D}/>
           {/* gauntlet blue gem */}
-          <rect x="3"  y="23" width="2"  height="2"  fill={GAUNT_B}/>
-          <rect x="3"  y="23" width="1"  height="1"  fill="#5a8abf"/>
+          <rect x="2"  y="24" width="3"  height="2"  fill={GAUNT_B}/>
+          <rect x="2"  y="24" width="2"  height="1"  fill="#5a8abf"/>
           {/* gauntlet knuckle plates */}
-          <rect x="1"  y="26" width="2"  height="1"  fill={GAUNT_L}/>
-          <rect x="3"  y="26" width="2"  height="1"  fill={GAUNT_L}/>
-          <rect x="5"  y="26" width="1"  height="1"  fill={GAUNT_L}/>
+          <rect x="0"  y="28" width="2"  height="1"  fill={GAUNT_L}/>
+          <rect x="2"  y="28" width="3"  height="1"  fill={GAUNT_L}/>
+          <rect x="5"  y="28" width="2"  height="1"  fill={GAUNT_L}/>
           {/* waist belt — dark grey with buckle */}
-          <rect x="9"  y="26" width="14" height="2"  fill={BELT_C}/>
-          <rect x="14" y="26" width="4"  height="2"  fill={SASH_C}/>
+          <rect x="9"  y="28" width="14" height="2"  fill={BELT_C}/>
+          <rect x="14" y="28" width="4"  height="2"  fill={SASH_C}/>
           {/* front sash/cloth */}
-          <rect x="11" y="28" width="10" height="5"  fill={SASH_C}/>
-          <rect x="15" y="28" width="2"  height="4"  fill={SASH_D}/>
-          {/* legs — white suit */}
-          <rect x="9"  y="28" width="3"  height="6"  fill={W}/>
-          <rect x="20" y="28" width="3"  height="6"  fill={W}/>
-          <rect x="9"  y="30" width="3"  height="1"  fill={WL}/>
-          <rect x="20" y="30" width="3"  height="1"  fill={WL}/>
+          <rect x="11" y="30" width="10" height="6"  fill={SASH_C}/>
+          <rect x="15" y="30" width="2"  height="5"  fill={SASH_D}/>
+          {/* legs — white suit, taller */}
+          <rect x="9"  y="30" width="3"  height="8"  fill={W}/>
+          <rect x="20" y="30" width="3"  height="8"  fill={W}/>
+          <rect x="9"  y="33" width="3"  height="1"  fill={WL}/>
+          <rect x="20" y="33" width="3"  height="1"  fill={WL}/>
           {/* boots */}
-          <rect x="8"  y="34" width="5"  height="3"  fill={BOOT_C}/>
-          <rect x="19" y="34" width="5"  height="3"  fill={BOOT_C}/>
-          <rect x="8"  y="34" width="5"  height="1"  fill={WL}/>
-          <rect x="19" y="34" width="5"  height="1"  fill={WL}/>
-          <rect x="7"  y="36" width="6"  height="1"  fill={BOOT_C}/>
-          <rect x="19" y="36" width="6"  height="1"  fill={BOOT_C}/>
+          <rect x="8"  y="38" width="5"  height="4"  fill={BOOT_C}/>
+          <rect x="19" y="38" width="5"  height="4"  fill={BOOT_C}/>
+          <rect x="8"  y="38" width="5"  height="1"  fill={WL}/>
+          <rect x="19" y="38" width="5"  height="1"  fill={WL}/>
+          <rect x="7"  y="41" width="6"  height="1"  fill={BOOT_C}/>
+          <rect x="19" y="41" width="6"  height="1"  fill={BOOT_C}/>
         </g>
       </svg>
     );
