@@ -4,6 +4,7 @@ import { getEffectiveStats, getPlayerHp, getMoveSlotCount } from "@/lib/battleEn
 import { RACES, TRAITS, STYLES, SKILLS, LOOT_ITEMS, PLANET_INFO, rollTrait, rollRace, rollStyle } from "@/lib/gameData";
 import { PlayerAvatar } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
+import { getSfxVolume, setSfxVolume, playUiClick } from "@/lib/sfx";
 import type { SaveSlot, HairStyle, HairSides, BodyType, CharacterAppearance, SkillId, Planet, EquipSlot } from "@/types/game";
 
 function GearIcon({ itemId }: { itemId: string }) {
@@ -151,6 +152,8 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
   const [activeTab, setActiveTab] = useState<"overview" | "character" | "moves" | "world" | "gear">("overview");
   const [pickerSlot, setPickerSlot] = useState<number | null>(null);
   const [showRebirthConfirm, setShowRebirthConfirm] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [sfxVol, setSfxVol] = useState(() => getSfxVolume());
 
   const stats = getEffectiveStats(slot);
   const maxHp = getPlayerHp(slot);
@@ -208,8 +211,42 @@ export function Hub({ slot, onSlotUpdate, onBattle, onTrain, onSkillTree, onStor
           {(slot.winStreak ?? 0) > 1 && (
             <span className="text-xs font-bold text-orange-400">🔥×{slot.winStreak}</span>
           )}
+          <button
+            onClick={() => setShowSettings(!showSettings)}
+            className="text-muted-foreground hover:text-foreground transition-colors p-1"
+            title="Settings"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 10a2 2 0 100-4 2 2 0 000 4zm6.32-1.906l-1.018-.588a5.48 5.48 0 000-1.012l1.018-.588a.3.3 0 00.136-.362 6.02 6.02 0 00-1.322-2.286.3.3 0 00-.382-.058l-1.018.588a5.36 5.36 0 00-.876-.506V2.106a.3.3 0 00-.246-.294 6.1 6.1 0 00-2.644 0 .3.3 0 00-.246.294v1.176a5.36 5.36 0 00-.876.506l-1.018-.588a.3.3 0 00-.382.058A6.02 6.02 0 004.13 5.544a.3.3 0 00.136.362l1.018.588a5.48 5.48 0 000 1.012l-1.018.588a.3.3 0 00-.136.362 6.02 6.02 0 001.322 2.286.3.3 0 00.382.058l1.018-.588c.27.204.564.376.876.506v1.176a.3.3 0 00.246.294 6.1 6.1 0 002.644 0 .3.3 0 00.246-.294v-1.176c.312-.13.606-.302.876-.506l1.018.588a.3.3 0 00.382-.058 6.02 6.02 0 001.322-2.286.3.3 0 00-.142-.362z"/>
+            </svg>
+          </button>
         </div>
       </header>
+
+      {showSettings && (
+        <div className="bg-card border-b border-border px-4 py-3">
+          <div className="max-w-md mx-auto">
+            <p className="text-xs uppercase tracking-widest text-muted-foreground mb-2">Settings</p>
+            <div className="flex items-center gap-3">
+              <span className="text-sm text-muted-foreground w-20">SFX Vol</span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value={Math.round(sfxVol * 100)}
+                onChange={(e) => {
+                  const v = parseInt(e.target.value) / 100;
+                  setSfxVol(v);
+                  setSfxVolume(v);
+                }}
+                onPointerUp={() => playUiClick()}
+                className="flex-1 accent-accent h-1"
+              />
+              <span className="text-sm font-bold w-10 text-right">{Math.round(sfxVol * 100)}%</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex border-b border-border overflow-x-auto">
         {([

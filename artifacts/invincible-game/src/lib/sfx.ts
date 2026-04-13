@@ -1,8 +1,35 @@
 let ctx: AudioContext | null = null;
+let masterGain: GainNode | null = null;
+let _volume = 1;
+
+const VOLUME_KEY = "invincible_sfx_volume";
+try {
+  const stored = typeof localStorage !== "undefined" ? localStorage.getItem(VOLUME_KEY) : null;
+  if (stored !== null) _volume = Math.max(0, Math.min(1, parseFloat(stored)));
+} catch (_) {}
+
+export function getSfxVolume(): number { return _volume; }
+
+export function setSfxVolume(v: number) {
+  _volume = Math.max(0, Math.min(1, v));
+  try { localStorage.setItem(VOLUME_KEY, String(_volume)); } catch (_) {}
+  if (masterGain) masterGain.gain.setValueAtTime(_volume, masterGain.context.currentTime);
+}
+
+function getDest(): AudioNode {
+  const ac = getCtx();
+  if (!masterGain || masterGain.context !== ac) {
+    masterGain = ac.createGain();
+    masterGain.gain.setValueAtTime(_volume, ac.currentTime);
+    masterGain.connect(ac.destination);
+  }
+  return masterGain;
+}
 
 function getCtx(): AudioContext {
   if (!ctx || ctx.state === "closed") {
     ctx = new AudioContext();
+    masterGain = null;
   }
   if (ctx.state === "suspended") {
     ctx.resume().catch(() => {});
@@ -37,7 +64,7 @@ function osc(
     g.gain.setValueAtTime(gain, start);
     g.gain.exponentialRampToValueAtTime(0.001, end);
     o.connect(g);
-    g.connect(ac.destination);
+    g.connect(getDest());
     o.start(start);
     o.stop(end);
   } catch (_) {}
@@ -60,7 +87,7 @@ function noise(ac: AudioContext, gain: number, start: number, duration: number, 
     g.gain.exponentialRampToValueAtTime(0.001, start + duration);
     src.connect(filter);
     filter.connect(g);
-    g.connect(ac.destination);
+    g.connect(getDest());
     src.start(start);
     src.stop(start + duration);
   } catch (_) {}
@@ -160,15 +187,15 @@ export function playCritSfx() {
   try {
     if (!critPunchAudio) {
       critPunchAudio = new Audio(import.meta.env.BASE_URL + "crit-punch.mp3");
-      critPunchAudio.volume = 0.9;
     }
     if (!critBloodAudio) {
       critBloodAudio = new Audio(import.meta.env.BASE_URL + "crit-blood.mp3");
-      critBloodAudio.volume = 0.85;
     }
+    critPunchAudio.volume = 0.9 * _volume;
     critPunchAudio.currentTime = 0;
     critPunchAudio.play().catch(() => {});
     setTimeout(() => {
+      critBloodAudio!.volume = 0.85 * _volume;
       critBloodAudio!.currentTime = 0;
       critBloodAudio!.play().catch(() => {});
     }, 120);
@@ -190,8 +217,8 @@ export function playFatherDefianceSfx() {
   try {
     if (!fatherDefianceAudio) {
       fatherDefianceAudio = new Audio("/father-defiance.mp3");
-      fatherDefianceAudio.volume = 0.85;
     }
+    fatherDefianceAudio.volume = 0.85 * _volume;
     fatherDefianceAudio.currentTime = 0;
     fatherDefianceAudio.play().catch(() => {});
   } catch (_) {}
@@ -203,8 +230,8 @@ export function playConquestVoiceLine() {
   try {
     if (!conquestAudio) {
       conquestAudio = new Audio(import.meta.env.BASE_URL + "conquest-stand-ready.mp3");
-      conquestAudio.volume = 0.85;
     }
+    conquestAudio.volume = 0.85 * _volume;
     conquestAudio.currentTime = 0;
     conquestAudio.play().catch(() => {});
   } catch (_) {}
@@ -215,8 +242,8 @@ export function playThraggTauntSfx() {
   try {
     if (!thraggTauntAudio) {
       thraggTauntAudio = new Audio(import.meta.env.BASE_URL + "thragg-taunt.mp3");
-      thraggTauntAudio.volume = 0.95;
     }
+    thraggTauntAudio.volume = 0.95 * _volume;
     thraggTauntAudio.currentTime = 0;
     thraggTauntAudio.play().catch(() => {});
   } catch (_) {}
@@ -234,7 +261,7 @@ export function playUiClick() {
     g.gain.setValueAtTime(0.08, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
     o.connect(g);
-    g.connect(ac.destination);
+    g.connect(getDest());
     o.start(t);
     o.stop(t + 0.06);
   } catch (_) {}
@@ -251,7 +278,7 @@ export function playUiHover() {
     g.gain.setValueAtTime(0.03, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
     o.connect(g);
-    g.connect(ac.destination);
+    g.connect(getDest());
     o.start(t);
     o.stop(t + 0.03);
   } catch (_) {}
@@ -269,7 +296,7 @@ export function playUiBack() {
     g.gain.setValueAtTime(0.07, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
     o.connect(g);
-    g.connect(ac.destination);
+    g.connect(getDest());
     o.start(t);
     o.stop(t + 0.07);
   } catch (_) {}
@@ -286,7 +313,7 @@ export function playUiConfirm() {
     g1.gain.setValueAtTime(0.06, t);
     g1.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
     o1.connect(g1);
-    g1.connect(ac.destination);
+    g1.connect(getDest());
     o1.start(t);
     o1.stop(t + 0.06);
     const o2 = ac.createOscillator();
@@ -296,7 +323,7 @@ export function playUiConfirm() {
     g2.gain.setValueAtTime(0.06, t + 0.06);
     g2.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
     o2.connect(g2);
-    g2.connect(ac.destination);
+    g2.connect(getDest());
     o2.start(t + 0.06);
     o2.stop(t + 0.12);
   } catch (_) {}
@@ -306,7 +333,7 @@ export function playDialogueSfx(sfxId: string): Promise<void> {
   return new Promise((resolve) => {
     try {
       const audio = new Audio(import.meta.env.BASE_URL + sfxId + ".mp3");
-      audio.volume = 0.9;
+      audio.volume = 0.9 * _volume;
       audio.addEventListener("ended", () => resolve());
       audio.addEventListener("error", () => resolve());
       audio.play().catch(() => resolve());
