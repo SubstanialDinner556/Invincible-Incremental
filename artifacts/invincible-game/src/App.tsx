@@ -7,6 +7,7 @@ import { Training } from "@/pages/Training";
 import { SkillTree } from "@/pages/SkillTree";
 import { Story } from "@/pages/Story";
 import { loadAllSlots, saveSlot } from "@/lib/storage";
+import { playUiClick } from "@/lib/sfx";
 import type { SaveSlot } from "@/types/game";
 
 type Screen =
@@ -29,6 +30,21 @@ function App() {
     setSlot(updated);
     saveSlot(updated);
   };
+
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      const s = screenRef.current;
+      if (s === "battle" || s === "story") return;
+      const t = e.target as HTMLElement;
+      if (t.closest("button, [role='button'], a, .card-base")) {
+        playUiClick();
+      }
+    };
+    document.addEventListener("pointerdown", handler, { passive: true });
+    return () => document.removeEventListener("pointerdown", handler);
+  }, []);
 
   // Global auto-train interval — directly applies stats every 2s
   useEffect(() => {

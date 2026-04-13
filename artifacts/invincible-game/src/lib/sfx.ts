@@ -222,6 +222,86 @@ export function playThraggTauntSfx() {
   } catch (_) {}
 }
 
+export function playUiClick() {
+  try {
+    const ac = getCtx();
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(1200, t);
+    o.frequency.exponentialRampToValueAtTime(800, t + 0.04);
+    g.gain.setValueAtTime(0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + 0.06);
+  } catch (_) {}
+}
+
+export function playUiHover() {
+  try {
+    const ac = getCtx();
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(900, t);
+    g.gain.setValueAtTime(0.03, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + 0.03);
+  } catch (_) {}
+}
+
+export function playUiBack() {
+  try {
+    const ac = getCtx();
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(600, t);
+    o.frequency.exponentialRampToValueAtTime(400, t + 0.06);
+    g.gain.setValueAtTime(0.07, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(t);
+    o.stop(t + 0.07);
+  } catch (_) {}
+}
+
+export function playUiConfirm() {
+  try {
+    const ac = getCtx();
+    const t = ac.currentTime;
+    const o1 = ac.createOscillator();
+    const g1 = ac.createGain();
+    o1.type = "sine";
+    o1.frequency.setValueAtTime(800, t);
+    g1.gain.setValueAtTime(0.06, t);
+    g1.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+    o1.connect(g1);
+    g1.connect(ac.destination);
+    o1.start(t);
+    o1.stop(t + 0.06);
+    const o2 = ac.createOscillator();
+    const g2 = ac.createGain();
+    o2.type = "sine";
+    o2.frequency.setValueAtTime(1100, t + 0.06);
+    g2.gain.setValueAtTime(0.06, t + 0.06);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o2.connect(g2);
+    g2.connect(ac.destination);
+    o2.start(t + 0.06);
+    o2.stop(t + 0.12);
+  } catch (_) {}
+}
+
 export function playDialogueSfx(sfxId: string): Promise<void> {
   return new Promise((resolve) => {
     try {
