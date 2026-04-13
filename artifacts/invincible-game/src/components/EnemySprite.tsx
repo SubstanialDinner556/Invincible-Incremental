@@ -383,10 +383,10 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     const GAUNT_D = "#8b7320";
     const GAUNT_L = "#e8cc70";
     const GAUNT_B = "#3a5a8a";
-    const SCAR_C  = "#8b0000";
+    const SCAR_C  = "#c47a7a";
     return (
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
-        <g transform="scale(1.05)">
+        <g transform="translate(0,3) scale(1.05)">
           {!chopped && <>
             {/* messy top hair — wider, same height */}
             <rect x="12" y="1"  width="8"  height="1" fill={HAIR_C}/>
@@ -413,16 +413,17 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
             <rect x="18" y="8"  width="3"  height="2" fill="#f8f8f8"/>
             <rect x="19" y="8"  width="1"  height="1" fill="#2980b9"/>
             <rect x="19" y="9"  width="1"  height="1" fill="#74b9ff"/>
-            {/* scar - from under left eye across to right top of head */}
-            <rect x="11" y="10" width="1"  height="1" fill={SCAR_C} opacity="0.9"/>
+            {/* scar - starts under left eye, goes straight up, curves to right side top of head */}
+            <rect x="12" y="10" width="1"  height="1" fill={SCAR_C} opacity="0.9"/>
             <rect x="12" y="9"  width="1"  height="1" fill={SCAR_C} opacity="0.9"/>
-            <rect x="13" y="8"  width="1"  height="1" fill={SCAR_C} opacity="0.8"/>
-            <rect x="14" y="7"  width="1"  height="1" fill={SCAR_C} opacity="0.8"/>
-            <rect x="15" y="6"  width="1"  height="1" fill={SCAR_C} opacity="0.7"/>
-            <rect x="16" y="5"  width="1"  height="1" fill={SCAR_C} opacity="0.7"/>
-            <rect x="17" y="4"  width="1"  height="1" fill={SCAR_C} opacity="0.6"/>
-            <rect x="18" y="3"  width="1"  height="1" fill={SCAR_C} opacity="0.6"/>
-            <rect x="19" y="2"  width="1"  height="1" fill={SCAR_C} opacity="0.5"/>
+            <rect x="12" y="8"  width="1"  height="1" fill={SCAR_C} opacity="0.85"/>
+            <rect x="12" y="7"  width="1"  height="1" fill={SCAR_C} opacity="0.8"/>
+            <rect x="12" y="6"  width="1"  height="1" fill={SCAR_C} opacity="0.75"/>
+            <rect x="13" y="5"  width="1"  height="1" fill={SCAR_C} opacity="0.7"/>
+            <rect x="14" y="4"  width="1"  height="1" fill={SCAR_C} opacity="0.65"/>
+            <rect x="15" y="3"  width="1"  height="1" fill={SCAR_C} opacity="0.6"/>
+            <rect x="17" y="2"  width="2"  height="1" fill={SCAR_C} opacity="0.55"/>
+            <rect x="19" y="2"  width="2"  height="1" fill={SCAR_C} opacity="0.5"/>
             {/* mustache */}
             <rect x="13" y="10" width="2"  height="1" fill={HAIR_C}/>
             <rect x="17" y="10" width="2"  height="1" fill={HAIR_C}/>
@@ -473,14 +474,13 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
           {/* waist belt — dark grey with buckle */}
           <rect x="9"  y="28" width="14" height="2"  fill={BELT_C}/>
           <rect x="14" y="28" width="4"  height="2"  fill={SASH_C}/>
-          {/* front sash/cloth */}
-          <rect x="11" y="30" width="10" height="6"  fill={SASH_C}/>
-          <rect x="15" y="30" width="2"  height="5"  fill={SASH_D}/>
-          {/* legs — white suit, taller */}
-          <rect x="9"  y="30" width="3"  height="8"  fill={W}/>
-          <rect x="20" y="30" width="3"  height="8"  fill={W}/>
-          <rect x="9"  y="33" width="3"  height="1"  fill={WL}/>
-          <rect x="20" y="33" width="3"  height="1"  fill={WL}/>
+          {/* front sash/cloth — covers legs */}
+          <rect x="9"  y="30" width="14" height="8"  fill={SASH_C}/>
+          <rect x="15" y="30" width="2"  height="7"  fill={SASH_D}/>
+          <rect x="9"  y="30" width="14" height="1"  fill={SASH_D}/>
+          {/* legs peek out at bottom */}
+          <rect x="9"  y="37" width="3"  height="1"  fill={W}/>
+          <rect x="20" y="37" width="3"  height="1"  fill={W}/>
           {/* boots */}
           <rect x="8"  y="38" width="5"  height="4"  fill={BOOT_C}/>
           <rect x="19" y="38" width="5"  height="4"  fill={BOOT_C}/>
