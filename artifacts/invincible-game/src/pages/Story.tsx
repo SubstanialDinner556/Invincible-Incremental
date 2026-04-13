@@ -96,15 +96,22 @@ function scaleStoryBoss(boss: StoryBoss, slot: SaveSlot, displayName: string): E
   };
 }
 
-function interpolateText(text: string, slot: SaveSlot): string {
-  if (!text.includes("{HEIR_INSULT}")) return text;
-  const insult =
-    slot.race === "Half-Viltrumite"
-      ? "Raising a half-blood as your heir — the Empire won't stand for it."
-      : slot.race === "Viltrumite"
-      ? "Wasting a pure Viltrumite on this backwater rock — you dishonor the Empire."
-      : "Raising this weakling as your heir — you shame everything we stand for.";
-  return text.replace("{HEIR_INSULT}", insult);
+function interpolateText(text: string, slot: SaveSlot, resolvedFatherName?: string): string {
+  let result = text;
+  if (result.includes("{HEIR_INSULT}")) {
+    const insult =
+      slot.race === "Half-Viltrumite"
+        ? "Raising a half-blood as your heir — the Empire won't stand for it."
+        : slot.race === "Viltrumite"
+        ? "Wasting a pure Viltrumite on this backwater rock — you dishonor the Empire."
+        : "Raising this weakling as your heir — you shame everything we stand for.";
+    result = result.replace("{HEIR_INSULT}", insult);
+  }
+  const fName = resolvedFatherName ?? slot.fatherName ?? "Nolan";
+  if (fName !== "Nolan") {
+    result = result.replace(/\bNolan\b/g, fName);
+  }
+  return result;
 }
 
 function getSpeakerColor(speaker: string, slotName: string): string {
@@ -118,6 +125,35 @@ function getSpeakerColor(speaker: string, slotName: string): string {
   if (speaker === "DARKER") return "#2c2c2c";
   if (speaker === "YOU" || speaker === slotName) return "#5dade2";
   return "#ecf0f1";
+}
+
+function FatherSprite({ size, slot, damaged = false, chopped = false }: { size: number; slot: SaveSlot; damaged?: boolean; chopped?: boolean }) {
+  const hairColor = slot.appearance?.hairColor ?? "#1a1a2e";
+  return (
+    <div style={{ position: "relative", display: "inline-block" }}>
+      <PlayerAvatar
+        size={size}
+        race="Viltrumite"
+        hairStyle={slot.appearance?.hairStyle ?? "slickback"}
+        hairSides={slot.appearance?.hairSides ?? "none"}
+        hairColor={hairColor}
+        eyeColor="#c0392b"
+        damaged={damaged}
+        chopped={chopped}
+      />
+      {!chopped && (
+        <svg width={size} height={size} viewBox="0 0 32 32" style={{ position: "absolute", top: 0, left: 0, imageRendering: "pixelated", pointerEvents: "none" }}>
+          <rect x="11" y="14" width="10" height="1" fill={hairColor}/>
+          <rect x="10" y="15" width="12" height="2" fill={hairColor}/>
+          <rect x="11" y="17" width="10" height="1" fill={hairColor}/>
+          <rect x="12" y="18" width="8"  height="1" fill={hairColor} opacity="0.7"/>
+          <rect x="9"  y="4"  width="14" height="3" fill={hairColor}/>
+          <rect x="8"  y="5"  width="2"  height="6" fill={hairColor}/>
+          <rect x="22" y="5"  width="2"  height="6" fill={hairColor}/>
+        </svg>
+      )}
+    </div>
+  );
 }
 
 function DialogueLine({
@@ -184,25 +220,7 @@ function DialogueLine({
             skinColor={slot.appearance?.skinColor}
           />
         ) : isNolan ? (
-          <div style={{ position: "relative" }}>
-            <PlayerAvatar
-              size={64}
-              race="Viltrumite"
-              hairStyle={slot.appearance?.hairStyle ?? "slickback"}
-              hairSides={slot.appearance?.hairSides ?? "none"}
-              hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-              eyeColor="#c0392b"
-            />
-            <svg width={64} height={64} viewBox="0 0 32 32" style={{ position: "absolute", top: 0, left: 0, imageRendering: "pixelated", pointerEvents: "none" }}>
-              <rect x="11" y="14" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-              <rect x="10" y="15" width="12" height="2" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-              <rect x="11" y="17" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-              <rect x="12" y="18" width="8"  height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"} opacity="0.7"/>
-              <rect x="9"  y="4"  width="14" height="3" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-              <rect x="8"  y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-              <rect x="22" y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-            </svg>
-          </div>
+          <FatherSprite size={72} slot={slot} />
         ) : isLucan ? (
           <EnemySprite type="Lucan" size={64} skinTone="#8B5E3C" />
         ) : isConquest ? (
@@ -232,7 +250,7 @@ function DialogueLine({
         <p className="text-xs font-black uppercase tracking-wide mb-1" style={{ color }}>
           {displayName}
         </p>
-        <p className="text-foreground text-sm leading-relaxed">"{interpolateText(text, slot)}"</p>
+        <p className="text-foreground text-sm leading-relaxed">"{interpolateText(text, slot, fatherName)}"</p>
       </div>
     </div>
   );
@@ -836,13 +854,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                     return (
                       <div key={ally.name} className="flex flex-col items-center gap-0.5" style={{ opacity: down ? 0.3 : 1 }}>
                         {ally.spriteType === "Nolan" ? (
-                          <PlayerAvatar size={40} race="Viltrumite"
-                            hairStyle={slot.appearance?.hairStyle ?? "slickback"}
-                            hairSides={slot.appearance?.hairSides ?? "none"}
-                            hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-                            eyeColor="#c0392b"
-                            damaged={hp < maxHp * 0.5 && !down}
-                          />
+                          <FatherSprite size={48} slot={slot} damaged={hp < maxHp * 0.5 && !down} />
                         ) : (
                           <EnemySprite type={ally.spriteType} size={40} damaged={hp < maxHp * 0.5 && !down} />
                         )}
@@ -871,13 +883,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                     </div>
                   )}
                   <div style={{ filter: `drop-shadow(0 0 8px ${allyDown ? "#555" : "#c0392b"}88)` }}>
-                    <PlayerAvatar size={72} race="Viltrumite"
-                      hairStyle={slot.appearance?.hairStyle ?? "slickback"}
-                      hairSides={slot.appearance?.hairSides ?? "none"}
-                      hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-                      eyeColor="#c0392b"
-                      damaged={allyHp < allyMaxHp * 0.5 && !allyDown}
-                    />
+                    <FatherSprite size={84} slot={slot} damaged={allyHp < allyMaxHp * 0.5 && !allyDown} />
                   </div>
                   <div className="w-20">
                     <StatBar label={allyDown ? "DOWN" : fatherName} current={allyDown ? 0 : allyHp} max={allyMaxHp} color="hp" showNumbers={false} />
@@ -948,29 +954,7 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                   <div style={{ position: "absolute", inset: -8, borderRadius: 8, backgroundColor: "#fff", opacity: 0.7, zIndex: 20, pointerEvents: "none", animation: "critFlashAnim 350ms ease-out forwards" }} />
                 )}
                 {boss?.isFather ? (
-                  <>
-                    <PlayerAvatar
-                      size={100}
-                      race="Viltrumite"
-                      hairStyle={slot.appearance?.hairStyle ?? "slickback"}
-                      hairSides={slot.appearance?.hairSides ?? "none"}
-                      hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-                      eyeColor="#c0392b"
-                      damaged={enemy.hp < enemy.maxHp * 0.5}
-                      chopped={showChop || wasChopped}
-                    />
-                    {!(showChop || wasChopped) && (
-                      <svg width={100} height={100} viewBox="0 0 32 32" style={{ position: "absolute", top: 0, left: 0, imageRendering: "pixelated", pointerEvents: "none" }}>
-                        <rect x="11" y="14" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-                        <rect x="10" y="15" width="12" height="2" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-                        <rect x="11" y="17" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-                        <rect x="12" y="18" width="8"  height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"} opacity="0.7"/>
-                        <rect x="9"  y="4"  width="14" height="3" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-                        <rect x="8"  y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-                        <rect x="22" y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
-                      </svg>
-                    )}
-                  </>
+                  <FatherSprite size={115} slot={slot} damaged={enemy.hp < enemy.maxHp * 0.5} chopped={showChop || wasChopped} />
                 ) : (
                   <EnemySprite
                     type={boss?.spriteType ?? enemy.type}

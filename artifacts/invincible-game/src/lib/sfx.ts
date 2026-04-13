@@ -1,9 +1,22 @@
 let ctx: AudioContext | null = null;
 
 function getCtx(): AudioContext {
-  if (!ctx) ctx = new AudioContext();
-  if (ctx.state === "suspended") ctx.resume();
+  if (!ctx || ctx.state === "closed") {
+    ctx = new AudioContext();
+  }
+  if (ctx.state === "suspended") {
+    ctx.resume().catch(() => {});
+  }
   return ctx;
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => {
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+  }, { once: false, passive: true });
+  document.addEventListener("keydown", () => {
+    if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+  }, { once: false, passive: true });
 }
 
 function osc(
@@ -15,38 +28,42 @@ function osc(
   end: number,
   freqEnd?: number
 ) {
-  const o = ac.createOscillator();
-  const g = ac.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, start);
-  if (freqEnd !== undefined) o.frequency.exponentialRampToValueAtTime(freqEnd, end);
-  g.gain.setValueAtTime(gain, start);
-  g.gain.exponentialRampToValueAtTime(0.001, end);
-  o.connect(g);
-  g.connect(ac.destination);
-  o.start(start);
-  o.stop(end);
+  try {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, start);
+    if (freqEnd !== undefined) o.frequency.exponentialRampToValueAtTime(freqEnd, end);
+    g.gain.setValueAtTime(gain, start);
+    g.gain.exponentialRampToValueAtTime(0.001, end);
+    o.connect(g);
+    g.connect(ac.destination);
+    o.start(start);
+    o.stop(end);
+  } catch (_) {}
 }
 
 function noise(ac: AudioContext, gain: number, start: number, duration: number, lowFreq = 200, highFreq = 2000) {
-  const bufSize = ac.sampleRate * duration;
-  const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1);
-  const src = ac.createBufferSource();
-  src.buffer = buf;
-  const filter = ac.createBiquadFilter();
-  filter.type = "bandpass";
-  filter.frequency.value = (lowFreq + highFreq) / 2;
-  filter.Q.value = 0.5;
-  const g = ac.createGain();
-  g.gain.setValueAtTime(gain, start);
-  g.gain.exponentialRampToValueAtTime(0.001, start + duration);
-  src.connect(filter);
-  filter.connect(g);
-  g.connect(ac.destination);
-  src.start(start);
-  src.stop(start + duration);
+  try {
+    const bufSize = ac.sampleRate * duration;
+    const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1);
+    const src = ac.createBufferSource();
+    src.buffer = buf;
+    const filter = ac.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = (lowFreq + highFreq) / 2;
+    filter.Q.value = 0.5;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(gain, start);
+    g.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(ac.destination);
+    src.start(start);
+    src.stop(start + duration);
+  } catch (_) {}
 }
 
 export function playPunch() {

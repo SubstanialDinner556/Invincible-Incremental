@@ -335,24 +335,29 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
             <rect x="19" y="11" width="1" height="1" fill="#e74c3c"/>
             <rect x="13" y="9"  width="1" height="3" fill="#c0392b" opacity="0.7"/>
             <rect x="14" y="14" width="5" height="1" fill="#5a2a00"/>
+            {/* Mustache */}
+            <rect x="12" y="13" width="3" height="1" fill="#3a1a00"/>
+            <rect x="17" y="13" width="3" height="1" fill="#3a1a00"/>
             <rect x="14" y="15" width="4" height="2" fill={lSkin}/>
           </>}
-          <rect x="10" y="17" width="12" height="5" fill={WHITE}/>
-          <rect x="10" y="17" width="12" height="1" fill={WL}/>
+          {/* Bulkier body */}
+          <rect x="8"  y="17" width="16" height="5" fill={WHITE}/>
+          <rect x="8"  y="17" width="16" height="1" fill={WL}/>
           <rect x="15" y="18" width="2"  height="4" fill={WL}/>
-          <rect x="9"  y="22" width="14" height="2" fill={SASH}/>
-          <rect x="12" y="24" width="8"  height="5" fill={SASH}/>
+          <rect x="8"  y="22" width="16" height="2" fill={SASH}/>
+          <rect x="11" y="24" width="10" height="5" fill={SASH}/>
           <rect x="15" y="24" width="2"  height="4" fill={SASHD}/>
-          <rect x="9"  y="22" width="3"  height="3" fill={SASHD}/>
-          <rect x="20" y="22" width="3"  height="3" fill={SASHD}/>
-          <rect x="8"  y="17" width="2"  height="6" fill={WHITE}/>
-          <rect x="22" y="17" width="2"  height="6" fill={WHITE}/>
-          <rect x="8"  y="20" width="2"  height="1" fill={WL}/>
-          <rect x="22" y="20" width="2"  height="1" fill={WL}/>
-          <rect x="8"  y="23" width="2"  height="2" fill={lSkin}/>
-          <rect x="22" y="23" width="2"  height="2" fill={lSkin}/>
-          <rect x="10" y="29" width="4"  height="3" fill={WHITE}/>
-          <rect x="18" y="29" width="4"  height="3" fill={WHITE}/>
+          <rect x="8"  y="22" width="3"  height="3" fill={SASHD}/>
+          <rect x="21" y="22" width="3"  height="3" fill={SASHD}/>
+          {/* Wider arms */}
+          <rect x="5"  y="17" width="3"  height="6" fill={WHITE}/>
+          <rect x="24" y="17" width="3"  height="6" fill={WHITE}/>
+          <rect x="5"  y="20" width="3"  height="1" fill={WL}/>
+          <rect x="24" y="20" width="3"  height="1" fill={WL}/>
+          <rect x="5"  y="23" width="3"  height="2" fill={lSkin}/>
+          <rect x="24" y="23" width="3"  height="2" fill={lSkin}/>
+          <rect x="10" y="29" width="5"  height="3" fill={WHITE}/>
+          <rect x="17" y="29" width="5"  height="3" fill={WHITE}/>
           {damaged && <>
             <rect x="16" y="9"  width="2" height="4" fill="#8b0000" opacity="0.75"/>
             <rect x="11" y="18" width="3" height="2" fill="#c0392b" opacity="0.85"/>
