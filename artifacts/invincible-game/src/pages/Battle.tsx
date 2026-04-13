@@ -14,7 +14,7 @@ import {
 import { SKILLS, LOOT_ITEMS } from "@/lib/gameData";
 import { addXp, saveSlot } from "@/lib/storage";
 import { playSkillSfx, playChopFinisherSfx, playCritSfx, playPlayerHurtSfx, playThraggTauntSfx } from "@/lib/sfx";
-import { EnemySprite, PlayerAvatar, ChopOverlay } from "@/components/EnemySprite";
+import { EnemySprite, PlayerAvatar, ChopOverlay, ChestPunchOverlay, BloodyFistOverlay } from "@/components/EnemySprite";
 import { StatBar } from "@/components/StatBar";
 import type { SaveSlot, Enemy, BattleLogEntry, SkillId } from "@/types/game";
 
@@ -49,6 +49,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
   const [thraggTaunted, setThraggTaunted] = useState(false);
   const [thraggBulge, setThraggBulge] = useState(false);
   const [playerBattered, setPlayerBattered] = useState(false);
+  const [chestPunchVictim, setChestPunchVictim] = useState<"enemy" | "player" | null>(null);
 
   const addLog = (entry: BattleLogEntry) => {
     setLog((prev) => [entry, ...prev].slice(0, 12));
@@ -131,9 +132,15 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     showDmgFloat(damage, crit ? "#f1c40f" : "#f39c12", crit);
     setEnemy(newEnemy);
 
-    const chopBlocked = ["Skrawler", "Critter"].includes(enemy.type);
+    const chopBlocked = ["Skrawler", "Critter", "Rognarr"].includes(enemy.type);
     if (newEnemyHp <= 0) {
-      handleVictory(newEnemy);
+      setPhase("finisher");
+      setChestPunchVictim("enemy");
+      addLog({ actor: "player", text: `${slot.name} punches through ${enemy.name}'s chest!`, type: "finisher" });
+      setTimeout(() => {
+        setChestPunchVictim(null);
+        handleVictory(newEnemy);
+      }, 1500);
     } else {
       if (!chopRollMade && !chopBlocked && newEnemyHp <= Math.floor(newEnemy.maxHp * 0.20)) {
         setChopRollMade(true);
@@ -149,6 +156,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
 
   const handleFinisher = useCallback(() => {
     if (phase !== "player_turn" || !chopAvailable) return;
+    setPhase("finisher");
     setFinisherUsed(true);
     playChopFinisherSfx();
     setShowChop(true);
@@ -161,7 +169,7 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
       addLog({ actor: "player", text: `CHOP! ${slot.name} delivers the finishing blow!`, type: "finisher" });
       showDmgFloat(finalDmg, "#e74c3c");
       setTimeout(() => handleVictory({ ...enemy, hp: 0 }), 500);
-    }, 800);
+    }, 2000);
   }, [phase, enemy, slot, chopAvailable]);
 
   const CHOP_KILLERS = ["Battle-Hardened Viltrumite", "Nolan's Elite"];
@@ -191,10 +199,11 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
       if (CHOP_KILLERS.includes(currentEnemy.type)) {
         setShowPlayerChop(true);
         addLog({ actor: "enemy", text: `${currentEnemy.name} delivers the final CHOP!`, type: "finisher" });
-        setTimeout(() => { setShowPlayerChop(false); setPhase("defeat"); }, 900);
+        setTimeout(() => { setShowPlayerChop(false); setPhase("defeat"); }, 2000);
       } else {
-        addLog({ actor: "enemy", text: `${slot.name} has fallen!`, type: "death" });
-        setPhase("defeat");
+        setChestPunchVictim("player");
+        addLog({ actor: "enemy", text: `${currentEnemy.name} punches through ${slot.name}'s chest!`, type: "finisher" });
+        setTimeout(() => { setChestPunchVictim(null); setPhase("defeat"); }, 1500);
       }
     } else {
       setPhase("player_turn");
@@ -241,13 +250,14 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
     setThraggTaunted(false);
     setThraggBulge(false);
     setPlayerBattered(false);
+    setChestPunchVictim(null);
     setPhase("intro");
     addLog({ actor: "player", text: `A wild ${newEnemy.name} appears!`, type: "info" });
     setTimeout(() => setPhase("player_turn"), 400);
   };
 
   const availableSkills = getAvailableSkills(slot);
-  const canFinish = chopAvailable && !finisherUsed && phase === "player_turn" && enemy.hp > 0 && !["Skrawler", "Critter"].includes(enemy.type);
+  const canFinish = chopAvailable && !finisherUsed && phase === "player_turn" && enemy.hp > 0 && !["Skrawler", "Critter", "Rognarr"].includes(enemy.type);
   const stats = getEffectiveStats(slot);
   const race = slot.race;
 
@@ -298,6 +308,8 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                   flipped
                 />
               )}
+              {chestPunchVictim === "player" && <ChestPunchOverlay />}
+              {chestPunchVictim === "enemy" && <BloodyFistOverlay size={100} />}
             </div>
             <div className="w-28">
               <StatBar label={slot.name} current={playerHp} max={maxPlayerHp} color="hp" showNumbers={false} />
@@ -331,6 +343,8 @@ export function Battle({ slot, onSlotUpdate, onExit }: BattleProps) {
                   enemyType={enemy.type}
                 />
               )}
+              {chestPunchVictim === "enemy" && <ChestPunchOverlay />}
+              {chestPunchVictim === "player" && <BloodyFistOverlay size={100} flipped />}
             </div>
             <div className="w-28">
               <StatBar label={enemy.name} current={enemy.hp} max={enemy.maxHp} color="enemy" showNumbers={false} />

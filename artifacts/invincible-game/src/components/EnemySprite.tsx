@@ -956,7 +956,200 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
 }
 
 // ─── CHOP OVERLAY ────────────────────────────────────────────────────────────
-// (uses 32x32 coordinate system internally — purely animation overlay)
+
+function EnemyHead({ type, skinColor, hairColor }: { type?: string; skinColor: string; hairColor: string }) {
+  if (type === "Battle-Hardened Viltrumite") {
+    return (
+      <>
+        <rect x="15" y="1" width="2" height="3" fill={hairColor}/>
+        <rect x="14" y="3" width="4" height="2" fill={hairColor}/>
+        <rect x="13" y="5" width="6" height="2" fill={hairColor}/>
+        <rect x="10" y="7" width="12" height="8" fill={skinColor}/>
+        <rect x="9" y="9" width="1" height="4" fill={skinColor}/>
+        <rect x="22" y="9" width="1" height="4" fill={skinColor}/>
+        <rect x="13" y="8" width="1" height="4" fill="#c0392b" opacity="0.75"/>
+        <rect x="11" y="9" width="4" height="1" fill="#1a1a2e"/>
+        <rect x="17" y="9" width="4" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="10" width="3" height="2" fill="#f8f8f8"/>
+        <rect x="12" y="11" width="1" height="1" fill="#f39c12"/>
+        <rect x="18" y="10" width="3" height="2" fill="#f8f8f8"/>
+        <rect x="19" y="11" width="1" height="1" fill="#f39c12"/>
+        <rect x="15" y="13" width="2" height="1" fill="#c8a07a"/>
+        <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+        <rect x="11" y="15" width="10" height="2" fill="#c0392b"/>
+        <rect x="12" y="17" width="8" height="1" fill="#8b0000"/>
+      </>
+    );
+  }
+  if (type === "Lucan") {
+    const lSkin = skinColor || "#8B5E3C";
+    return (
+      <>
+        <rect x="10" y="5" width="12" height="10" fill={lSkin}/>
+        <rect x="9" y="7" width="1" height="7" fill={lSkin}/>
+        <rect x="22" y="7" width="1" height="7" fill={lSkin}/>
+        <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="12" y="11" width="1" height="1" fill="#e74c3c"/>
+        <rect x="19" y="11" width="1" height="1" fill="#e74c3c"/>
+        <rect x="13" y="9" width="1" height="3" fill="#c0392b" opacity="0.7"/>
+        <rect x="12" y="13" width="3" height="1" fill="#3a1a00"/>
+        <rect x="17" y="13" width="3" height="1" fill="#3a1a00"/>
+        <rect x="14" y="14" width="5" height="1" fill="#5a2a00"/>
+        <rect x="14" y="15" width="4" height="2" fill="#c0392b"/>
+        <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
+      </>
+    );
+  }
+  if (type === "Conquest") {
+    const cSkin = skinColor || "#d0b89a";
+    const cHair = hairColor || "#9e9ea8";
+    return (
+      <>
+        <rect x="12" y="1" width="8" height="1" fill={cHair}/>
+        <rect x="13" y="0" width="2" height="1" fill={cHair}/>
+        <rect x="17" y="0" width="2" height="1" fill={cHair}/>
+        <rect x="8" y="3" width="3" height="6" fill={cHair}/>
+        <rect x="21" y="3" width="3" height="6" fill={cHair}/>
+        <rect x="10" y="2" width="12" height="11" fill={cSkin}/>
+        <rect x="9" y="5" width="1" height="7" fill={cSkin}/>
+        <rect x="22" y="5" width="1" height="7" fill={cSkin}/>
+        <rect x="10" y="7" width="5" height="1" fill="#b89a7a"/>
+        <rect x="17" y="7" width="5" height="1" fill="#b89a7a"/>
+        <rect x="11" y="8" width="3" height="2" fill="#e8e0d8"/>
+        <rect x="18" y="8" width="3" height="2" fill="#f8f8f8"/>
+        <rect x="19" y="8" width="1" height="1" fill="#2980b9"/>
+        <rect x="12" y="10" width="1" height="1" fill="#c47a7a" opacity="0.9"/>
+        <rect x="12" y="7" width="1" height="3" fill="#c47a7a" opacity="0.8"/>
+        <rect x="13" y="5" width="1" height="2" fill="#c47a7a" opacity="0.7"/>
+        <rect x="15" y="3" width="2" height="2" fill="#c47a7a" opacity="0.6"/>
+        <rect x="13" y="10" width="2" height="1" fill={cHair}/>
+        <rect x="17" y="10" width="2" height="1" fill={cHair}/>
+        <rect x="13" y="11" width="6" height="1" fill="#5a2a00"/>
+        <rect x="12" y="13" width="8" height="2" fill="#c0392b"/>
+        <rect x="13" y="15" width="6" height="1" fill="#8b0000"/>
+      </>
+    );
+  }
+  if (type === "Allen") {
+    const aSkin = skinColor || "#f5cba7";
+    const aHair = hairColor || "#3d2b1f";
+    return (
+      <>
+        <rect x="13" y="3" width="6" height="2" fill={aHair}/>
+        <rect x="11" y="5" width="10" height="2" fill={aHair}/>
+        <rect x="10" y="7" width="12" height="1" fill={aHair}/>
+        <rect x="10" y="7" width="1" height="4" fill={aHair}/>
+        <rect x="21" y="7" width="1" height="4" fill={aHair}/>
+        <rect x="10" y="7" width="12" height="8" fill={aSkin}/>
+        <rect x="11" y="9" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="18" y="9" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="10" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="18" y="10" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="12" y="10" width="1" height="1" fill="#ff1744"/>
+        <rect x="19" y="10" width="1" height="1" fill="#ff1744"/>
+        <rect x="15" y="12" width="2" height="1" fill="#c09070"/>
+        <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+        <rect x="14" y="15" width="4" height="2" fill="#c0392b"/>
+        <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
+      </>
+    );
+  }
+  if (type === "TechJacket") {
+    const tSkin = skinColor || "#e8d5b7";
+    const tHair = hairColor || "#1a1a2e";
+    return (
+      <>
+        <rect x="13" y="3" width="6" height="2" fill={tHair}/>
+        <rect x="11" y="5" width="10" height="2" fill={tHair}/>
+        <rect x="10" y="7" width="12" height="1" fill={tHair}/>
+        <rect x="10" y="7" width="1" height="4" fill={tHair}/>
+        <rect x="21" y="7" width="1" height="4" fill={tHair}/>
+        <rect x="10" y="7" width="12" height="8" fill={tSkin}/>
+        <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="12" y="11" width="1" height="1" fill="#00e5ff"/>
+        <rect x="19" y="11" width="1" height="1" fill="#00e5ff"/>
+        <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+        <rect x="14" y="15" width="4" height="2" fill="#c0392b"/>
+        <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
+      </>
+    );
+  }
+  if (type === "Nolan") {
+    const nSkin = skinColor || "#a0784a";
+    const nHair = hairColor || "#2a2a2a";
+    return (
+      <>
+        <rect x="9" y="2" width="14" height="2" fill={nHair}/>
+        <rect x="8" y="3" width="16" height="3" fill={nHair}/>
+        <rect x="10" y="3" width="8" height="2" fill="#888"/>
+        <rect x="7" y="5" width="3" height="6" fill={nHair}/>
+        <rect x="22" y="5" width="3" height="6" fill="#888"/>
+        <rect x="9" y="6" width="14" height="9" fill={nSkin}/>
+        <rect x="11" y="8" width="3" height="1" fill={nHair}/>
+        <rect x="18" y="8" width="3" height="1" fill={nHair}/>
+        <rect x="11" y="9" width="3" height="2" fill="#f0f0f0"/>
+        <rect x="12" y="9" width="1" height="1" fill="#cc0000"/>
+        <rect x="18" y="9" width="3" height="2" fill="#f0f0f0"/>
+        <rect x="19" y="9" width="1" height="1" fill="#cc0000"/>
+        <rect x="11" y="13" width="10" height="1" fill={nHair}/>
+        <rect x="10" y="14" width="12" height="2" fill={nHair}/>
+        <rect x="12" y="13" width="3" height="1" fill="#888"/>
+        <rect x="17" y="13" width="3" height="1" fill="#888"/>
+        <rect x="14" y="16" width="4" height="2" fill="#c0392b"/>
+        <rect x="13" y="18" width="6" height="1" fill="#8b0000"/>
+      </>
+    );
+  }
+  if (type === "Nolan's Elite") {
+    return (
+      <>
+        <rect x="12" y="3" width="9" height="2" fill={hairColor}/>
+        <rect x="10" y="5" width="12" height="2" fill={hairColor}/>
+        <rect x="8" y="7" width="3" height="5" fill={hairColor}/>
+        <rect x="10" y="7" width="12" height="1" fill={hairColor}/>
+        <rect x="10" y="7" width="12" height="8" fill={skinColor}/>
+        <rect x="9" y="11" width="1" height="1" fill={skinColor}/>
+        <rect x="22" y="11" width="1" height="1" fill={skinColor}/>
+        <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+        <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+        <rect x="12" y="11" width="1" height="1" fill="#c0392b"/>
+        <rect x="19" y="11" width="1" height="1" fill="#c0392b"/>
+        <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+        <rect x="14" y="15" width="4" height="2" fill="#c0392b"/>
+        <rect x="13" y="17" width="6" height="1" fill="#8b0000"/>
+      </>
+    );
+  }
+  return (
+    <>
+      <rect x="13" y="3" width="6" height="2" fill={hairColor}/>
+      <rect x="11" y="5" width="10" height="2" fill={hairColor}/>
+      <rect x="10" y="7" width="12" height="1" fill={hairColor}/>
+      <rect x="10" y="7" width="1" height="4" fill={hairColor}/>
+      <rect x="21" y="7" width="1" height="4" fill={hairColor}/>
+      <rect x="10" y="7" width="12" height="8" fill={skinColor}/>
+      <rect x="9" y="11" width="1" height="1" fill={skinColor}/>
+      <rect x="22" y="11" width="1" height="1" fill={skinColor}/>
+      <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
+      <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
+      <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
+      <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
+      <rect x="12" y="11" width="1" height="1" fill="#c0392b"/>
+      <rect x="19" y="11" width="1" height="1" fill="#c0392b"/>
+      <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
+      <rect x="11" y="15" width="10" height="2" fill="#c0392b"/>
+      <rect x="12" y="17" width="8" height="1" fill="#8b0000"/>
+    </>
+  );
+}
 
 export function ChopOverlay({
   skinColor = "#e8d5b7",
@@ -970,7 +1163,6 @@ export function ChopOverlay({
   enemyType?: string;
 }) {
   const headCls = flipped ? "chop-head-fly-left" : "chop-head-fly";
-  const isRognarr = enemyType === "Rognarr";
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 20, overflow: "visible" }}>
       <svg
@@ -979,48 +1171,7 @@ export function ChopOverlay({
         viewBox="0 0 32 32"
         style={{ imageRendering: "pixelated", position: "absolute", top: 0, left: 0 }}
       >
-        {isRognarr ? <>
-          <rect x="12" y="2"  width="2"  height="2"  fill="#a84300"/>
-          <rect x="18" y="2"  width="2"  height="2"  fill="#a84300"/>
-          <rect x="9"  y="3"  width="14" height="5"  fill="#e67e22"/>
-          <rect x="8"  y="4"  width="2"  height="3"  fill="#e67e22"/>
-          <rect x="22" y="4"  width="2"  height="3"  fill="#e67e22"/>
-          <rect x="10" y="3"  width="12" height="1"  fill="#a84300"/>
-          <rect x="8"  y="5"  width="5"  height="1"  fill="#a84300"/>
-          <rect x="19" y="5"  width="5"  height="1"  fill="#a84300"/>
-          <rect x="9"  y="5"  width="4"  height="3"  fill="#fff9d0"/>
-          <rect x="9"  y="5"  width="4"  height="3"  fill="#f1c40f" opacity="0.85"/>
-          <rect x="10" y="6"  width="2"  height="2"  fill="#333"/>
-          <rect x="19" y="5"  width="4"  height="3"  fill="#fff9d0"/>
-          <rect x="19" y="5"  width="4"  height="3"  fill="#f1c40f" opacity="0.85"/>
-          <rect x="21" y="6"  width="2"  height="2"  fill="#333"/>
-          <rect x="11" y="8"  width="10" height="3"  fill="#e67e22"/>
-          <rect x="11" y="8"  width="10" height="1"  fill="#c05b1a"/>
-          <rect x="11" y="10" width="10" height="2"  fill="#c05b1a"/>
-          <rect x="12" y="10" width="2"  height="3"  fill="#f5f5f5"/>
-          <rect x="16" y="10" width="2"  height="2"  fill="#f5f5f5"/>
-          <rect x="19" y="10" width="2"  height="3"  fill="#f5f5f5"/>
-          <rect x="11" y="13" width="10" height="2"  fill="#c0392b"/>
-          <rect x="12" y="15" width="8"  height="1"  fill="#8b0000"/>
-        </> : <>
-          <rect x="13" y="3" width="6" height="2" fill={hairColor}/>
-          <rect x="11" y="5" width="10" height="2" fill={hairColor}/>
-          <rect x="10" y="7" width="12" height="1" fill={hairColor}/>
-          <rect x="10" y="7" width="1"  height="4" fill={hairColor}/>
-          <rect x="21" y="7" width="1"  height="4" fill={hairColor}/>
-          <rect x="10" y="7" width="12" height="8" fill={skinColor}/>
-          <rect x="9"  y="11" width="1" height="1" fill={skinColor}/>
-          <rect x="22" y="11" width="1" height="1" fill={skinColor}/>
-          <rect x="11" y="10" width="3" height="1" fill="#1a1a2e"/>
-          <rect x="18" y="10" width="3" height="1" fill="#1a1a2e"/>
-          <rect x="11" y="11" width="3" height="1" fill="#f8f8f8"/>
-          <rect x="18" y="11" width="3" height="1" fill="#f8f8f8"/>
-          <rect x="12" y="11" width="1" height="1" fill="#c0392b"/>
-          <rect x="19" y="11" width="1" height="1" fill="#c0392b"/>
-          <rect x="13" y="14" width="6" height="1" fill="#922b21"/>
-          <rect x="11" y="15" width="10" height="2" fill="#c0392b"/>
-          <rect x="12" y="17" width="8"  height="1" fill="#8b0000"/>
-        </>}
+        <EnemyHead type={enemyType} skinColor={skinColor} hairColor={hairColor}/>
       </svg>
       <svg
         width={100} height={100}
@@ -1028,16 +1179,19 @@ export function ChopOverlay({
         style={{ imageRendering: "pixelated", position: "absolute", top: 0, left: 0, overflow: "visible" }}
       >
         {[
-          { x: 11, delay: 0,   size: 3, dark: false },
-          { x: 14, delay: 80,  size: 2, dark: true  },
-          { x: 17, delay: 160, size: 3, dark: false },
-          { x: 12, delay: 240, size: 2, dark: false },
-          { x: 16, delay: 50,  size: 2, dark: true  },
-          { x: 19, delay: 130, size: 3, dark: false },
-          { x: 10, delay: 210, size: 2, dark: false },
-          { x: 15, delay: 290, size: 2, dark: true  },
-          { x: 13, delay: 360, size: 3, dark: false },
-          { x: 18, delay: 20,  size: 2, dark: false },
+          { x: 10, delay: 0,   size: 3, dark: false },
+          { x: 13, delay: 60,  size: 2, dark: true  },
+          { x: 16, delay: 120, size: 3, dark: false },
+          { x: 11, delay: 180, size: 2, dark: false },
+          { x: 15, delay: 30,  size: 2, dark: true  },
+          { x: 19, delay: 100, size: 3, dark: false },
+          { x: 9,  delay: 150, size: 2, dark: false },
+          { x: 14, delay: 220, size: 2, dark: true  },
+          { x: 12, delay: 280, size: 3, dark: false },
+          { x: 18, delay: 10,  size: 2, dark: false },
+          { x: 17, delay: 200, size: 4, dark: true  },
+          { x: 10, delay: 320, size: 3, dark: false },
+          { x: 20, delay: 90,  size: 2, dark: true  },
         ].map(({ x, delay, size, dark }, i) => (
           <rect
             key={i}
@@ -1048,7 +1202,108 @@ export function ChopOverlay({
             style={{ animationDelay: `${delay}ms` }}
           />
         ))}
+        {[
+          { x: 12, delay: 50,  size: 2 },
+          { x: 15, delay: 200, size: 3 },
+          { x: 18, delay: 350, size: 2 },
+          { x: 11, delay: 500, size: 2 },
+          { x: 16, delay: 100, size: 3 },
+        ].map(({ x, delay, size }, i) => (
+          <rect
+            key={`trail-${i}`}
+            x={x} y={14}
+            width={size} height={size + 2}
+            fill="#8b0000"
+            className="blood-trail"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
       </svg>
+    </div>
+  );
+}
+
+// ─── CHEST PUNCH OVERLAY ─────────────────────────────────────────────────────
+
+const SPURT_ANIMS = [
+  "bloodSpurtUp", "bloodSpurtUpLeft", "bloodSpurtUpRight",
+  "bloodSpurtDown", "bloodSpurtLeft", "bloodSpurtRight",
+];
+
+export function ChestPunchOverlay({ size = 100 }: { size?: number }) {
+  const spurts = [
+    { x: 42, y: 52, anim: 0, delay: 0,   sz: 5 },
+    { x: 48, y: 50, anim: 2, delay: 80,  sz: 4 },
+    { x: 55, y: 54, anim: 1, delay: 160, sz: 5 },
+    { x: 45, y: 56, anim: 3, delay: 50,  sz: 4 },
+    { x: 50, y: 48, anim: 0, delay: 200, sz: 3 },
+    { x: 38, y: 55, anim: 4, delay: 120, sz: 4 },
+    { x: 56, y: 52, anim: 5, delay: 240, sz: 3 },
+    { x: 46, y: 58, anim: 3, delay: 300, sz: 5 },
+    { x: 52, y: 46, anim: 1, delay: 100, sz: 4 },
+    { x: 40, y: 50, anim: 4, delay: 180, sz: 3 },
+  ];
+  return (
+    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 25, overflow: "visible" }}>
+      <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", top: 0, left: 0 }}>
+        <rect x="40" y="55" width="20" height="14" fill="#1a0000" opacity="0.9" rx="1"/>
+        <rect x="42" y="57" width="16" height="10" fill="#0a0000"/>
+        <rect x="38" y="57" width="4" height="8" fill="#8b0000" opacity="0.7"/>
+        <rect x="58" y="57" width="4" height="8" fill="#8b0000" opacity="0.7"/>
+        <rect x="42" y="69" width="16" height="4" fill="#c0392b" opacity="0.5"/>
+        <rect x="44" y="73" width="12" height="3" fill="#8b0000" opacity="0.3"/>
+      </svg>
+      <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", top: 0, left: 0 }}>
+        <rect x="37" y="30" width="10" height="4" fill="#ddd" rx="1" opacity="0.85"/>
+        <rect x="53" y="30" width="10" height="4" fill="#ddd" rx="1" opacity="0.85"/>
+        <rect x="39" y="31" width="3" height="2" fill="#bbb"/>
+        <rect x="55" y="31" width="3" height="2" fill="#bbb"/>
+      </svg>
+      <div style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+        {spurts.map((s, i) => (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: `${s.x}%`,
+              top: `${s.y}%`,
+              width: s.sz,
+              height: s.sz,
+              backgroundColor: i % 2 === 0 ? "#c0392b" : "#8b0000",
+              borderRadius: 1,
+              animation: `${SPURT_ANIMS[s.anim]} 0.7s ease-out ${s.delay}ms infinite`,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function BloodyFistOverlay({ size = 100, flipped }: { size?: number; flipped?: boolean }) {
+  const handX = flipped ? "18%" : "72%";
+  return (
+    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 25 }}>
+      <div style={{
+        position: "absolute",
+        left: handX,
+        top: "58%",
+        width: 14,
+        height: 10,
+        backgroundColor: "#c0392b",
+        borderRadius: 2,
+        opacity: 0.85,
+      }}/>
+      <div style={{
+        position: "absolute",
+        left: `calc(${handX} + 2px)`,
+        top: "68%",
+        width: 6,
+        height: 8,
+        backgroundColor: "#8b0000",
+        borderRadius: 1,
+        opacity: 0.6,
+      }}/>
     </div>
   );
 }
