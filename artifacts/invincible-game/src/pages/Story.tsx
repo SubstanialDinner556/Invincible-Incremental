@@ -1176,6 +1176,11 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                     ⚔ Fight Approaching
                   </p>
                 )}
+                {chapter.id === "ch4" && lineIndex === 0 && (
+                  <p className="text-[10px] text-muted-foreground italic mt-1 opacity-70">
+                    Note: Allen and Tech Jacket sprites are subject to change — I know they aren't accurate yet.
+                  </p>
+                )}
               </div>
 
               <DialogueLine
