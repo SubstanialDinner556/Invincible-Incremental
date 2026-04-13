@@ -373,21 +373,17 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
     const cSkin   = skinTone ?? "#d0b89a";
     const cSkinD  = "#b89a7a";
     const HAIR_C  = hairTone ?? "#9e9ea8";
-    const SUIT    = "#b05a3a";
-    const SUIT_D  = "#8c4028";
-    const ARMOR   = "#9eaab4";
-    const ARMOR_D = "#7a8892";
-    const ARMOR_L = "#b8c4cc";
-    const BELT_C  = "#4a4a5a";
-    const PANT    = ARMOR;
-    const PANT_D  = ARMOR_D;
-    const BOOT_C  = ARMOR_D;
-    const BRONZE  = "#b87333";
-    const BRONZE_D = "#8b5a2b";
-    const BRONZE_L = "#d4944a";
-    const SCAR    = "#8b0000";
-    const MEDAL   = "#a0522d";
-    const MEDAL_D = "#6b3410";
+    const W       = "#f0f0f0";
+    const WL      = "#8ea8b2";
+    const SASH_C  = "#8c9fa6";
+    const SASH_D  = "#6b7d83";
+    const BELT_C  = "#5a6a72";
+    const BOOT_C  = "#8c9fa6";
+    const GAUNT   = "#c8a84a";
+    const GAUNT_D = "#8b7320";
+    const GAUNT_L = "#e8cc70";
+    const GAUNT_B = "#3a5a8a";
+    const SCAR_C  = "#8b0000";
     return (
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         <g transform="scale(1.15)">
@@ -407,82 +403,85 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
             <rect x="11" y="8"  width="3"  height="1" fill="#d0c8c0"/>
             {/* right eye - normal */}
             <rect x="18" y="8"  width="3"  height="2" fill="#f8f8f8"/>
-            <rect x="19" y="8"  width="1"  height="1" fill="#8b0000"/>
-            <rect x="19" y="9"  width="1"  height="1" fill="#a52a2a"/>
-            {/* scar - from under left eye diagonally across to right top of head */}
-            <rect x="11" y="10" width="1"  height="1" fill={SCAR} opacity="0.9"/>
-            <rect x="12" y="9"  width="1"  height="1" fill={SCAR} opacity="0.9"/>
-            <rect x="13" y="8"  width="1"  height="1" fill={SCAR} opacity="0.8"/>
-            <rect x="14" y="7"  width="1"  height="1" fill={SCAR} opacity="0.8"/>
-            <rect x="15" y="6"  width="1"  height="1" fill={SCAR} opacity="0.7"/>
-            <rect x="16" y="5"  width="1"  height="1" fill={SCAR} opacity="0.7"/>
-            <rect x="17" y="4"  width="1"  height="1" fill={SCAR} opacity="0.6"/>
-            <rect x="18" y="3"  width="1"  height="1" fill={SCAR} opacity="0.6"/>
-            <rect x="19" y="2"  width="1"  height="1" fill={SCAR} opacity="0.5"/>
+            <rect x="19" y="8"  width="1"  height="1" fill="#2980b9"/>
+            <rect x="19" y="9"  width="1"  height="1" fill="#74b9ff"/>
+            {/* scar - from under left eye across to right top of head */}
+            <rect x="11" y="10" width="1"  height="1" fill={SCAR_C} opacity="0.9"/>
+            <rect x="12" y="9"  width="1"  height="1" fill={SCAR_C} opacity="0.9"/>
+            <rect x="13" y="8"  width="1"  height="1" fill={SCAR_C} opacity="0.8"/>
+            <rect x="14" y="7"  width="1"  height="1" fill={SCAR_C} opacity="0.8"/>
+            <rect x="15" y="6"  width="1"  height="1" fill={SCAR_C} opacity="0.7"/>
+            <rect x="16" y="5"  width="1"  height="1" fill={SCAR_C} opacity="0.7"/>
+            <rect x="17" y="4"  width="1"  height="1" fill={SCAR_C} opacity="0.6"/>
+            <rect x="18" y="3"  width="1"  height="1" fill={SCAR_C} opacity="0.6"/>
+            <rect x="19" y="2"  width="1"  height="1" fill={SCAR_C} opacity="0.5"/>
+            {/* mustache */}
+            <rect x="13" y="10" width="2"  height="1" fill={HAIR_C}/>
+            <rect x="17" y="10" width="2"  height="1" fill={HAIR_C}/>
             {/* nose */}
             <rect x="15" y="10" width="2"  height="1" fill="#c09070"/>
-            {/* mouth - angry */}
+            {/* mouth */}
             <rect x="13" y="11" width="6"  height="1" fill="#5a2a00"/>
-            <rect x="14" y="11" width="4"  height="1" fill="#3a1a00"/>
             {/* thick neck */}
             <rect x="12" y="13" width="8"  height="3" fill={cSkin}/>
           </>}
-          {/* torso - Viltrumite suit (rust/red-brown) */}
-          <rect x="7"  y="16" width="18" height="10" fill={SUIT}/>
-          <rect x="7"  y="16" width="18" height="1"  fill={SUIT_D}/>
-          <rect x="7"  y="17" width="1"  height="9"  fill={SUIT_D}/>
-          <rect x="24" y="17" width="1"  height="9"  fill={SUIT_D}/>
-          {/* armor shoulder pads */}
-          <rect x="3"  y="14" width="5"  height="8"  fill={ARMOR}/>
-          <rect x="3"  y="14" width="5"  height="1"  fill={ARMOR_L}/>
-          <rect x="3"  y="15" width="1"  height="7"  fill={ARMOR_L}/>
-          <rect x="7"  y="21" width="1"  height="1"  fill={ARMOR_D}/>
-          <rect x="24" y="14" width="5"  height="8"  fill={ARMOR}/>
-          <rect x="24" y="14" width="5"  height="1"  fill={ARMOR_L}/>
-          <rect x="28" y="15" width="1"  height="7"  fill={ARMOR_L}/>
-          <rect x="24" y="21" width="1"  height="1"  fill={ARMOR_D}/>
-          {/* arm wraps - rust suit color */}
-          <rect x="3"  y="17" width="2"  height="2"  fill={ARMOR_D}/>
-          <rect x="27" y="17" width="2"  height="2"  fill={ARMOR_D}/>
-          <rect x="3"  y="19" width="2"  height="3"  fill={SUIT}/>
-          <rect x="27" y="19" width="2"  height="3"  fill={SUIT}/>
-          {/* forearms/hands */}
-          <rect x="3"  y="22" width="3"  height="5"  fill={cSkin}/>
+          {/* white suit torso with grey accent lines */}
+          <rect x="7"  y="16" width="18" height="10" fill={W}/>
+          <rect x="7"  y="16" width="18" height="1"  fill={WL}/>
+          <rect x="15" y="17" width="2"  height="9"  fill={WL}/>
+          <rect x="7"  y="20" width="3"  height="1"  fill={WL}/>
+          <rect x="22" y="20" width="3"  height="1"  fill={WL}/>
+          <rect x="10" y="22" width="4"  height="1"  fill={WL}/>
+          <rect x="18" y="22" width="4"  height="1"  fill={WL}/>
+          {/* shoulder pads — white with grey trim */}
+          <rect x="3"  y="14" width="5"  height="8"  fill={W}/>
+          <rect x="3"  y="14" width="5"  height="1"  fill={WL}/>
+          <rect x="3"  y="15" width="1"  height="7"  fill={WL}/>
+          <rect x="24" y="14" width="5"  height="8"  fill={W}/>
+          <rect x="24" y="14" width="5"  height="1"  fill={WL}/>
+          <rect x="28" y="15" width="1"  height="7"  fill={WL}/>
+          {/* arms — white suit */}
+          <rect x="3"  y="17" width="2"  height="5"  fill={W}/>
+          <rect x="27" y="17" width="2"  height="5"  fill={W}/>
+          <rect x="3"  y="19" width="2"  height="1"  fill={WL}/>
+          <rect x="27" y="19" width="2"  height="1"  fill={WL}/>
+          {/* right hand — skin */}
           <rect x="26" y="22" width="3"  height="5"  fill={cSkin}/>
-          {/* LEFT hand bronze gauntlet */}
-          <rect x="3"  y="24" width="3"  height="3"  fill={BRONZE}/>
-          <rect x="3"  y="24" width="3"  height="1"  fill={BRONZE_L}/>
-          <rect x="3"  y="26" width="3"  height="1"  fill={BRONZE_D}/>
-          <rect x="2"  y="25" width="1"  height="2"  fill={BRONZE_D}/>
-          {/* medallion/pendant chain */}
-          <rect x="15" y="17" width="2"  height="1"  fill={MEDAL_D}/>
-          <rect x="15" y="18" width="1"  height="1"  fill={MEDAL_D} opacity="0.6"/>
-          <rect x="16" y="18" width="1"  height="1"  fill={MEDAL_D} opacity="0.6"/>
-          {/* circular medallion body */}
-          <rect x="14" y="19" width="4"  height="1"  fill={MEDAL}/>
-          <rect x="13" y="20" width="6"  height="2"  fill={MEDAL}/>
-          <rect x="14" y="22" width="4"  height="1"  fill={MEDAL}/>
-          {/* symbol inside medallion - vertical line with dot (like reference) */}
-          <rect x="15" y="19" width="2"  height="1"  fill={MEDAL_D}/>
-          <rect x="16" y="20" width="1"  height="2"  fill="#e8c870"/>
-          <rect x="15" y="20" width="1"  height="1"  fill="#e8c870" opacity="0.7"/>
-          <rect x="14" y="21" width="1"  height="1"  fill="#e8c870" opacity="0.5"/>
-          {/* belt */}
+          {/* LEFT HAND — big bronze/gold gauntlet */}
+          <rect x="1"  y="21" width="6"  height="7"  fill={GAUNT}/>
+          <rect x="1"  y="21" width="6"  height="1"  fill={GAUNT_L}/>
+          <rect x="1"  y="22" width="1"  height="5"  fill={GAUNT_L}/>
+          <rect x="6"  y="22" width="1"  height="5"  fill={GAUNT_D}/>
+          <rect x="1"  y="27" width="6"  height="1"  fill={GAUNT_D}/>
+          <rect x="2"  y="23" width="1"  height="1"  fill={GAUNT_L}/>
+          <rect x="5"  y="23" width="1"  height="1"  fill={GAUNT_D}/>
+          <rect x="0"  y="24" width="1"  height="3"  fill={GAUNT_D}/>
+          <rect x="7"  y="24" width="1"  height="2"  fill={GAUNT_D}/>
+          {/* gauntlet blue gem */}
+          <rect x="3"  y="23" width="2"  height="2"  fill={GAUNT_B}/>
+          <rect x="3"  y="23" width="1"  height="1"  fill="#5a8abf"/>
+          {/* gauntlet knuckle plates */}
+          <rect x="1"  y="26" width="2"  height="1"  fill={GAUNT_L}/>
+          <rect x="3"  y="26" width="2"  height="1"  fill={GAUNT_L}/>
+          <rect x="5"  y="26" width="1"  height="1"  fill={GAUNT_L}/>
+          {/* waist belt — dark grey with buckle */}
           <rect x="9"  y="26" width="14" height="2"  fill={BELT_C}/>
-          <rect x="14" y="26" width="4"  height="2"  fill={ARMOR_L}/>
-          {/* pants - grey armor color */}
-          <rect x="9"  y="28" width="6"  height="6"  fill={PANT}/>
-          <rect x="17" y="28" width="6"  height="6"  fill={PANT}/>
-          <rect x="15" y="28" width="2"  height="5"  fill={PANT_D}/>
-          <rect x="9"  y="28" width="6"  height="1"  fill={PANT_D}/>
-          <rect x="17" y="28" width="6"  height="1"  fill={PANT_D}/>
+          <rect x="14" y="26" width="4"  height="2"  fill={SASH_C}/>
+          {/* front sash/cloth */}
+          <rect x="11" y="28" width="10" height="5"  fill={SASH_C}/>
+          <rect x="15" y="28" width="2"  height="4"  fill={SASH_D}/>
+          {/* legs — white suit */}
+          <rect x="9"  y="28" width="3"  height="6"  fill={W}/>
+          <rect x="20" y="28" width="3"  height="6"  fill={W}/>
+          <rect x="9"  y="30" width="3"  height="1"  fill={WL}/>
+          <rect x="20" y="30" width="3"  height="1"  fill={WL}/>
           {/* boots */}
-          <rect x="8"  y="34" width="7"  height="3"  fill={BOOT_C}/>
-          <rect x="17" y="34" width="7"  height="3"  fill={BOOT_C}/>
-          <rect x="8"  y="34" width="7"  height="1"  fill={ARMOR_L}/>
-          <rect x="17" y="34" width="7"  height="1"  fill={ARMOR_L}/>
-          <rect x="7"  y="36" width="8"  height="1"  fill={BOOT_C}/>
-          <rect x="17" y="36" width="8"  height="1"  fill={BOOT_C}/>
+          <rect x="8"  y="34" width="5"  height="3"  fill={BOOT_C}/>
+          <rect x="19" y="34" width="5"  height="3"  fill={BOOT_C}/>
+          <rect x="8"  y="34" width="5"  height="1"  fill={WL}/>
+          <rect x="19" y="34" width="5"  height="1"  fill={WL}/>
+          <rect x="7"  y="36" width="6"  height="1"  fill={BOOT_C}/>
+          <rect x="19" y="36" width="6"  height="1"  fill={BOOT_C}/>
         </g>
       </svg>
     );
