@@ -794,11 +794,14 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
       <svg width={s} height={s} viewBox="0 0 48 48" style={{ imageRendering: "pixelated", opacity }} className={cls}>
         <g transform="scale(1.5)">
           {!chopped && <>
-            {/* Grey-streaked swept hair */}
-            <rect x="10" y="4"  width="12" height="2" fill={NHAIR}/>
-            <rect x="11" y="3"  width="6"  height="2" fill={NGREY}/>
-            <rect x="8"  y="6"  width="2"  height="6" fill={NHAIR}/>
-            <rect x="22" y="6"  width="2"  height="6" fill={NGREY}/>
+            {/* Bigger swept hair with volume */}
+            <rect x="9"  y="2"  width="14" height="2" fill={NHAIR}/>
+            <rect x="8"  y="3"  width="16" height="3" fill={NHAIR}/>
+            <rect x="10" y="3"  width="8"  height="2" fill={NGREY}/>
+            <rect x="7"  y="5"  width="3"  height="8" fill={NHAIR}/>
+            <rect x="22" y="5"  width="3"  height="8" fill={NGREY}/>
+            <rect x="9"  y="4"  width="2"  height="2" fill={NHAIR}/>
+            <rect x="21" y="4"  width="2"  height="2" fill={NGREY}/>
             {/* Face */}
             <rect x="9"  y="6"  width="14" height="9" fill={NSKIN}/>
             {/* Heavy brow */}
@@ -811,12 +814,17 @@ export function EnemySprite({ type, size = 120, shake = false, dead = false, dam
             <rect x="19" y="9"  width="1"  height="1" fill="#cc0000"/>
             {/* Nose */}
             <rect x="15" y="12" width="2"  height="1" fill="#7a5a30"/>
-            {/* Goatee / beard */}
-            <rect x="13" y="13" width="6"  height="1" fill={NHAIR}/>
-            <rect x="12" y="14" width="8"  height="2" fill={NHAIR}/>
-            <rect x="14" y="16" width="4"  height="1" fill={NGREY}/>
+            {/* Full beard */}
+            <rect x="11" y="13" width="10" height="1" fill={NHAIR}/>
+            <rect x="10" y="14" width="12" height="2" fill={NHAIR}/>
+            <rect x="11" y="16" width="10" height="1" fill={NHAIR}/>
+            <rect x="12" y="17" width="8"  height="1" fill={NGREY}/>
+            <rect x="13" y="18" width="6"  height="1" fill={NGREY}/>
+            {/* Mustache accent */}
+            <rect x="12" y="13" width="3"  height="1" fill={NGREY}/>
+            <rect x="17" y="13" width="3"  height="1" fill={NGREY}/>
             {/* Neck */}
-            <rect x="15" y="16" width="2"  height="2" fill={NSKIN}/>
+            <rect x="15" y="18" width="2"  height="1" fill={NSKIN}/>
           </>}
           {/* Dark-red Viltrumite suit body */}
           <rect x="7"  y="18" width="18" height="8"  fill={NRED}/>

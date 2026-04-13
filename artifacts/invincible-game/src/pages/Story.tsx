@@ -184,14 +184,25 @@ function DialogueLine({
             skinColor={slot.appearance?.skinColor}
           />
         ) : isNolan ? (
-          <PlayerAvatar
-            size={64}
-            race="Viltrumite"
-            hairStyle={slot.appearance?.hairStyle ?? "slickback"}
-            hairSides={slot.appearance?.hairSides ?? "none"}
-            hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-            eyeColor="#c0392b"
-          />
+          <div style={{ position: "relative" }}>
+            <PlayerAvatar
+              size={64}
+              race="Viltrumite"
+              hairStyle={slot.appearance?.hairStyle ?? "slickback"}
+              hairSides={slot.appearance?.hairSides ?? "none"}
+              hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
+              eyeColor="#c0392b"
+            />
+            <svg width={64} height={64} viewBox="0 0 32 32" style={{ position: "absolute", top: 0, left: 0, imageRendering: "pixelated", pointerEvents: "none" }}>
+              <rect x="11" y="14" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+              <rect x="10" y="15" width="12" height="2" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+              <rect x="11" y="17" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+              <rect x="12" y="18" width="8"  height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"} opacity="0.7"/>
+              <rect x="9"  y="4"  width="14" height="3" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+              <rect x="8"  y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+              <rect x="22" y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+            </svg>
+          </div>
         ) : isLucan ? (
           <EnemySprite type="Lucan" size={64} skinTone="#8B5E3C" />
         ) : isConquest ? (
@@ -937,16 +948,29 @@ export function Story({ slot, onSlotUpdate, onExit }: StoryProps) {
                   <div style={{ position: "absolute", inset: -8, borderRadius: 8, backgroundColor: "#fff", opacity: 0.7, zIndex: 20, pointerEvents: "none", animation: "critFlashAnim 350ms ease-out forwards" }} />
                 )}
                 {boss?.isFather ? (
-                  <PlayerAvatar
-                    size={100}
-                    race="Viltrumite"
-                    hairStyle={slot.appearance?.hairStyle ?? "slickback"}
-                    hairSides={slot.appearance?.hairSides ?? "none"}
-                    hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
-                    eyeColor="#c0392b"
-                    damaged={enemy.hp < enemy.maxHp * 0.5}
-                    chopped={showChop || wasChopped}
-                  />
+                  <>
+                    <PlayerAvatar
+                      size={100}
+                      race="Viltrumite"
+                      hairStyle={slot.appearance?.hairStyle ?? "slickback"}
+                      hairSides={slot.appearance?.hairSides ?? "none"}
+                      hairColor={slot.appearance?.hairColor ?? "#1a1a2e"}
+                      eyeColor="#c0392b"
+                      damaged={enemy.hp < enemy.maxHp * 0.5}
+                      chopped={showChop || wasChopped}
+                    />
+                    {!(showChop || wasChopped) && (
+                      <svg width={100} height={100} viewBox="0 0 32 32" style={{ position: "absolute", top: 0, left: 0, imageRendering: "pixelated", pointerEvents: "none" }}>
+                        <rect x="11" y="14" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+                        <rect x="10" y="15" width="12" height="2" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+                        <rect x="11" y="17" width="10" height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+                        <rect x="12" y="18" width="8"  height="1" fill={slot.appearance?.hairColor ?? "#1a1a2e"} opacity="0.7"/>
+                        <rect x="9"  y="4"  width="14" height="3" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+                        <rect x="8"  y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+                        <rect x="22" y="5"  width="2"  height="6" fill={slot.appearance?.hairColor ?? "#1a1a2e"}/>
+                      </svg>
+                    )}
+                  </>
                 ) : (
                   <EnemySprite
                     type={boss?.spriteType ?? enemy.type}
